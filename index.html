@@ -7253,24 +7253,15 @@ function lcLiveRender() {
       ${field('Senior Amortisation End Date', 'send', d('seniorEnd'), 'lcl-h-send')}
       ${field('Final Buyback Date', 'buy', d('buyback'), 'lcl-h-buy')}
     </div>
-    <div id="lcl-shift" style="display:none;font-size:12px;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:6px;padding:8px 12px;margin-top:12px;"></div>
     <div class="form-hint" style="margin-top:12px;">Initial Cutoff Date, Closing Date and Initial Reporting Date are set for each drawdown in the Drawdown Schedule above. Changes go through a ticket.</div>`;
   lcLiveUpdate();
 }
-/* Updates the field checks, the "moves" note and the Save button without rebuilding the inputs (keeps focus) */
+/* Updates the field checks and the Save button without rebuilding the inputs (keeps focus) */
 function lcLiveUpdate() {
   const v = lcLiveEdit ? lcLiveDraft : LC_LIVE;
   const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
   const msg = lcCheck(ddLiveFirst(), v.last, v.revEnd, 'first Initial Cutoff Date', { lclose: v.lclose, sStart: v.seniorStart, sEnd: v.seniorEnd, buy: v.buyback });
   set('lcl-h-last', lcLiveEdit ? msg.last : ''); set('lcl-h-lclose', lcLiveEdit ? msg.lclose : ''); set('lcl-h-rev', lcLiveEdit ? msg.rev : ''); set('lcl-h-sstart', lcLiveEdit ? msg.sstart : ''); set('lcl-h-send', lcLiveEdit ? msg.send : ''); set('lcl-h-buy', lcLiveEdit ? msg.buy : '');
-  const note = document.getElementById('lcl-shift');
-  if (note) {
-    const names = { last: 'Last Cutoff Date', lclose: 'Last Closing Date', revEnd: 'Revolving End Date', seniorStart: 'Senior Amortisation Start Date', seniorEnd: 'Senior Amortisation End Date', buyback: 'Final Buyback Date' };
-    const f = iso => iso ? lcFmt(lcParse(iso)) : '—';
-    const moves = lcLiveEdit ? Object.keys(names).filter(k => v[k] !== LC_LIVE[k]).map(k => names[k] + ' ' + f(LC_LIVE[k]) + ' → ' + f(v[k])) : [];
-    note.style.display = moves.length ? '' : 'none';
-    note.textContent = moves.length ? '⚠ ' + moves.join(' · ') + '. Scheduled batches follow these dates.' : '';
-  }
   const btn = document.getElementById('lc-live-save');
   if (btn) {
     const bad = msg.last || msg.lclose || msg.rev || msg.sstart || msg.send || msg.buy;
@@ -7330,11 +7321,10 @@ function ddLiveRender() {
           <td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ddl-total">${sum}</td><td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ddl-total-pct">${pct(sum)}</td></tr>
       </tbody></table>
     <div id="ddl-status" style="font-size:12px;margin-top:10px;color:#DC2626;"></div>
-    <div id="ddl-shift" style="display:none;font-size:12px;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:6px;padding:8px 12px;margin-top:12px;"></div>
     <div class="form-hint" style="margin-top:12px;">Initial Loan List Date is the same date as the Initial Cutoff Date. Closing Date is the sold date of the drawdown's initial batch. Initial Reporting Date is the date its first report is generated. Amounts together must not exceed the issued pool size. Changes go through a ticket.</div>`;
   ddLiveUpdate();
 }
-/* Checks, the "moves" note and the Save button, without rebuilding the inputs (keeps focus) */
+/* Checks and the Save button, without rebuilding the inputs (keeps focus) */
 function ddLiveUpdate() {
   const rows = ddLiveEdit ? ddLiveDraft : DD_LIVE;
   const dates = rows.map(r => r.date).filter(Boolean);   // every date is optional; the checks run on the filled ones
@@ -7368,19 +7358,6 @@ function ddLiveUpdate() {
     st.textContent = parts.join(' · ');
     st.style.color = '#DC2626';
     if (ddLiveEdit && !over && diff > 0 && !parts.length) { st.style.color = '#D97706'; st.textContent = '⚠ ' + diff + ' ' + issUnit(ISSUE.currency) + ' of the issued pool is not scheduled yet'; }
-  }
-  const note = document.getElementById('ddl-shift');
-  if (note) {
-    const f = iso => iso ? lcFmt(lcParse(iso)) : '—';
-    const moves = [];
-    if (ddLiveEdit) rows.forEach((r, i) => {
-      if (r.date !== DD_LIVE[i].date) moves.push('Drawdown ' + (i + 1) + ' Initial Cutoff Date ' + f(DD_LIVE[i].date) + ' → ' + f(r.date));
-      if (r.closing !== DD_LIVE[i].closing) moves.push('Drawdown ' + (i + 1) + ' Closing Date ' + f(DD_LIVE[i].closing) + ' → ' + f(r.closing));
-      if ((r.report || '') !== (DD_LIVE[i].report || '')) moves.push('Drawdown ' + (i + 1) + ' Initial Reporting Date ' + f(DD_LIVE[i].report) + ' → ' + f(r.report));
-      if (r.amt !== DD_LIVE[i].amt) moves.push('Drawdown ' + (i + 1) + " Amount " + DD_LIVE[i].amt + ' → ' + r.amt + ' ' + issUnit(ISSUE.currency));
-    });
-    note.style.display = moves.length ? '' : 'none';
-    note.textContent = moves.length ? '⚠ ' + moves.join(' · ') + '. Scheduled batches follow these changes.' : '';
   }
   const btn = document.getElementById('dd-live-save');
   if (btn) { btn.disabled = !!bad; btn.style.opacity = bad ? '0.45' : ''; btn.style.cursor = bad ? 'not-allowed' : ''; }
