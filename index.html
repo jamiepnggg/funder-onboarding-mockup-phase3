@@ -5530,6 +5530,8 @@ function lcAddMonths(iso, n) {
   const last = new Date(p[0], p[1] - 1 + n + 1, 0).getDate();   // clamp 31st to a shorter month
   return new Date(p[0], p[1] - 1 + n, Math.min(p[2], last));
 }
+/* dd/mm/yyyy, the same format the date inputs show */
+function ddDmy(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : '—'; }
 function lcFmt(d) {
   return d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + d.getFullYear();
 }
@@ -7066,7 +7068,7 @@ function ddRender() {
       <td style="padding:12px 8px;font-size:12px;color:#9CA3AF;">${i + 1}</td>
       <td style="padding:12px 8px;"><div style="display:flex;align-items:center;gap:12px;font-size:13px;color:#374151;flex-wrap:wrap;">
         <input type="date" class="form-input" value="${d.date}" style="width:128px;" oninput="ddSet(${i},'date',this)" /><span id="dd-date-${i}" style="font-size:12px;color:#9CA3AF;"></span></div></td>
-      <td style="padding:12px 8px;font-size:13px;color:#6B7280;white-space:nowrap;" id="dd-ll-${i}">${d.date ? lcFmt(lcParse(d.date)) : '—'}</td>
+      <td style="padding:12px 8px;font-size:13px;color:#6B7280;white-space:nowrap;" id="dd-ll-${i}">${ddDmy(d.date)}</td>
       <td style="padding:12px 8px;"><input type="date" class="form-input" value="${d.closing || ''}" style="width:128px;" oninput="ddSet(${i},'closing',this)" /></td>
       <td style="padding:12px 8px;"><input type="date" class="form-input" value="${d.report || ''}" style="width:128px;" oninput="ddSet(${i},'report',this)" /></td>
       <td style="padding:12px 8px;"><div style="display:flex;gap:0;align-items:center;">
@@ -7080,7 +7082,7 @@ function ddRender() {
 
 function ddSet(i, field, el) {
   DRAWDOWNS[i][field] = field === 'amt' ? (parseFloat(el.value) || 0) : el.value;
-  if (field === 'date') { const ll = document.getElementById('dd-ll-' + i); if (ll) ll.textContent = el.value ? lcFmt(lcParse(el.value)) : '—'; }   // Initial Loan List Date is the Initial Cutoff Date
+  if (field === 'date') { const ll = document.getElementById('dd-ll-' + i); if (ll) ll.textContent = ddDmy(el.value); }   // Initial Loan List Date is the Initial Cutoff Date
   if (field === 'date') lcRecalc(); else ddUpdate();
 }
 function ddAdd() {
@@ -7365,7 +7367,7 @@ function ddLiveRender() {
       <tbody>${rows.map((r, i) => `<tr style="border-bottom:1px solid #F3F4F6;">
         <td style="${td}color:#9CA3AF;font-size:12px;">${i + 1}</td>
         <td style="${td}">${ddLiveEdit ? input(i, 'date') : f(r.date)} <span id="ddl-msg-${i}" style="font-size:12px;color:#DC2626;"></span></td>
-        <td style="${td}">${f(r.date)}</td>
+        <td style="${td}">${ddLiveEdit ? ddDmy(r.date) : f(r.date)}</td>
         <td style="${td}">${closing(r, i)}</td>
         <td style="${td}">${report(r, i)}</td>
         <td style="${td}">${ddLiveEdit ? `<div style="display:flex;align-items:center;"><input type="number" min="0" class="form-input" id="ddl-amt-${i}" value="${r.amt}" style="width:90px;border-radius:6px 0 0 6px;border-right:none;" oninput="ddLiveSet(${i},'amt',this.value)" /><span style="background:#F9FAFB;border:1px solid #D1D5DB;border-left:none;border-radius:0 6px 6px 0;padding:0 10px;display:flex;align-items:center;font-size:12px;color:#6B7280;align-self:stretch;">${issUnit(ISSUE.currency)}</span></div>` : r.amt}</td>
