@@ -9592,7 +9592,6 @@ function ifApplyPrefill(d) {
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Ops flow <span class="req">*</span></label><select class="form-select" id="rb-c-flow" style="width:100%;" onchange="rbCfgFlow()"></select><div class="form-hint" style="margin-top:4px;">Each ops flow has its own funders and its own revolving milestones. Monthly milestones exist only in Flow B.</div></div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Milestone <span class="req">*</span></label><div class="rb-ms-wrap"><div class="rb-ms-box" id="rb-ms-box" onclick="document.getElementById('rb-ms-q').focus()"><span id="rb-ms-chips" style="display:contents;"></span><input id="rb-ms-q" placeholder="Select milestones" autocomplete="off" onfocus="rbMsShow(true)" oninput="rbMsRender()" /></div><div class="rb-ms-dd" id="rb-ms-dd"></div></div><div class="form-hint" id="rb-f-hint" style="margin-top:4px;"></div></div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Funders</label><div id="rb-f-funders" style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#374151;"></div><div class="form-hint" style="margin-top:4px;">Leave all ticked to apply the config to every funder in the flow.</div></div>
-        <div class="form-group" id="rb-g-owners" style="margin-bottom:12px;display:none;"><label class="form-label">Who is tagged</label><div id="rb-f-owners"></div></div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Daily Reminders <span class="req">*</span></label><div id="rb-f-leads" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div>
           <div class="form-hint" style="margin-top:6px;">Lead times come from the Rules Library. Tick several to send more than one reminder, for example the day before and on the day. Need another? <span class="rb-link" onclick="rbClose();rbTab('rules');rbOpenLib(undefined, 'lead')">Add a lead time in the Rules Library</span></div></div>
         <div class="form-group" style="margin-bottom:4px;"><label class="form-label">EOD Escalation</label><div class="form-hint">Not in this version.</div></div>
@@ -9810,7 +9809,7 @@ function rbModalHint() {
   el.textContent = 'Sent for Ready and Live funders only. A Life cycle milestone is skipped for a funder whose date is empty' + (n > 1 ? '. These ' + n + ' milestones share this one config.' : '');
 }
 let rbEdit = null, rbIsEdit = false;
-/* "Who is tagged" in the config modal: ops flow milestones take their PIC from the table (nothing to show); Life cycle ones tag @all */
+/* The config modal has no "Who is tagged" part (removed): ops flow milestones take their PIC from the table, and a milestone with no PIC, or a Life cycle one, tags @all */
 function rbTagInfo() {
   const el = document.getElementById('rb-f-owners'), grp = document.getElementById('rb-g-owners'); if (!el) return;
   const free = rbMsSel.filter(k => !rbColOf(rbMsFlow, k));
