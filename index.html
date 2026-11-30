@@ -775,26 +775,16 @@ tr.drag-over { border-top: 2px solid #2563EB; }
       <div class="section-body">
         <div class="form-grid">
 
-          <!-- Funder Name -->
-          <div class="form-group" style="grid-column:1/-1;">
-            <label class="form-label">Funder Name <span class="req">*</span></label>
-            <input id="s1-funder-name" class="form-input" style="max-width:420px;" placeholder="e.g. TH_SPL_Starlight_ABS_01" />
-          </div>
-
-          <!-- Funder Scheme -->
+                    <!-- SPV Name -->
           <div class="form-group">
-            <label class="form-label">Funder Scheme <span class="req">*</span></label>
-            <select id="s1-funder-scheme" class="form-select">
-              <option value="">Select scheme</option>
-              <option>ABS</option>
-              <option>ABL</option>
-            </select>
+            <label class="form-label">SPV Name <span class="req">*</span></label>
+            <input class="form-input" id="s1-spv" placeholder="e.g. Starlight" oninput="s1BuildName()" />
           </div>
 
-          <!-- Product -->
+<!-- Product -->
           <div class="form-group">
             <label class="form-label">Product <span class="req">*</span></label>
-            <select id="s1-product" class="form-select">
+            <select id="s1-product" class="form-select" onchange="s1BuildName()">
               <option value="">Select product</option>
               <option>BCL</option>
               <option>SPL</option>
@@ -804,7 +794,36 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             <div class="field-note">Pulled from BE's biz_type</div>
           </div>
 
-          <!-- Loan Type (MY only) — multi-select dropdown -->
+          <!-- Tranche -->
+          <div class="form-group">
+            <label class="form-label">Tranche <span class="req">*</span></label>
+            <input class="form-input" id="s1-tranche" type="number" placeholder="e.g. 1" min="1" oninput="s1BuildName()" />
+          </div>
+
+<!-- Investor -->
+          <div class="form-group">
+            <label class="form-label">Investor <span class="req">*</span></label>
+            <input id="s1-investor" class="form-input" placeholder="e.g. JPM" />
+          </div>
+
+<!-- Funder Scheme -->
+          <div class="form-group">
+            <label class="form-label">Funder Scheme <span class="req">*</span></label>
+            <select id="s1-funder-scheme" class="form-select" onchange="s1BuildName()">
+              <option value="">Select scheme</option>
+              <option>ABS</option>
+              <option>ABL</option>
+            </select>
+          </div>
+
+          <!-- Funder Name: generated from the fields above (SPV Name, Product, Tranche, Funder Scheme), so it sits right below them -->
+          <div class="form-group" style="grid-column:1/-1;">
+            <label class="form-label">Funder Name <span class="req">*</span></label>
+            <input id="s1-funder-name" class="form-input" style="max-width:420px;background:#F3F4F6;color:#6B7280;cursor:not-allowed;" placeholder="Made from the fields above" readonly />
+            <div class="field-note">Made by the system from Region, Product, SPV Name, Funder Scheme and Tranche</div>
+          </div>
+
+<!-- Loan Type (MY only) — multi-select dropdown -->
           <div class="form-group" style="grid-column:1/-1;">
             <label class="form-label">Loan Type <span class="req">*</span> <span style="font-size:11px;color:#9CA3AF;font-weight:400;">(MY only)</span></label>
             <div class="multi-dd" id="loanTypeDD">
@@ -820,7 +839,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             <div class="field-note">Pulled from BE's sub_biz_type · Multiple selection allowed</div>
           </div>
 
-          <!-- Originator -->
+<!-- Originator -->
           <div class="form-group">
             <label class="form-label">Originator <span class="req">*</span></label>
             <select id="s1-originator" class="form-select">
@@ -830,13 +849,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             </select>
           </div>
 
-          <!-- Investor -->
-          <div class="form-group">
-            <label class="form-label">Investor <span class="req">*</span></label>
-            <input id="s1-investor" class="form-input" placeholder="e.g. JPM" />
-          </div>
-
-          <!-- License (TH only) -->
+<!-- License (TH only) -->
           <div class="form-group">
             <label class="form-label">License <span class="req">*</span> <span style="font-size:11px;color:#9CA3AF;font-weight:400;">(TH only)</span></label>
             <select id="s1-license" class="form-select">
@@ -846,7 +859,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             </select>
           </div>
 
-          <!-- Supported Tenors -->
+<!-- Supported Tenors -->
           <div class="form-group" style="grid-column:1/-1;">
             <label class="form-label">Supported Tenors <span class="req">*</span></label>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;" id="tenor-chips">
@@ -866,26 +879,6 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             <div class="field-note">Determines which tenors appear in Funder Fee Config · Multiple selection allowed</div>
           </div>
 
-        </div>
-      </div>
-    </div>
-
-    <!-- SPV & Tranche Info -->
-    <div class="section-card">
-      <div class="section-header">
-        <div class="section-title">SPV &amp; Tranche Info</div>
-        <div class="section-sub">Define the SPV entity and tranche number for this funder.</div>
-      </div>
-      <div class="section-body">
-        <div class="form-grid">
-          <div class="form-group">
-            <label class="form-label">SPV Name</label>
-            <input class="form-input" id="s1-spv" placeholder="e.g. TH_SPL_ABS_01" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Tranche</label>
-            <input class="form-input" id="s1-tranche" type="number" placeholder="e.g. 1" min="1" />
-          </div>
         </div>
       </div>
     </div>
@@ -913,9 +906,9 @@ tr.drag-over { border-top: 2px solid #2563EB; }
     </div>
 
     <div class="footer-nav">
-      <span style="font-size:13px;color:#374151;cursor:pointer;" onclick="switchFlow('list')">Back</span>
+      <span style="font-size:13px;color:#374151;cursor:pointer;" onclick="obConfirm('exit')">Back</span>
       <div style="display:flex;gap:10px;">
-        <button class="btn-outline-sm" style="padding:10px 20px;font-size:13px;">Save draft</button>
+        <button class="btn-outline-sm" style="padding:10px 20px;font-size:13px;" onclick="obConfirm('save')">Save draft</button>
         <button class="btn-primary-lg" onclick="s1Next()">Next: Portfolio Setting →</button>
       </div>
     </div>
@@ -1329,7 +1322,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
     <div class="footer-nav">
       <button class="btn-outline-sm" style="padding:10px 20px;font-size:13px;" onclick="showPage('s1',document.getElementById('tab-s1'))">← Back</button>
       <div style="display:flex;gap:10px;">
-        <button class="btn-outline-sm" style="padding:10px 20px;font-size:13px;">Save draft</button>
+        <button class="btn-outline-sm" style="padding:10px 20px;font-size:13px;" onclick="obConfirm('save')">Save draft</button>
         <button class="btn-primary-lg" onclick="s2Next()">Next: ABS Plan →</button>
       </div>
     </div>
@@ -1618,7 +1611,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
       <button class="btn-outline-sm" style="padding:10px 20px;font-size:13px;" onclick="showPage('s4',null)">← Back: Management Plan</button>
       <div style="display:flex;gap:10px;">
         <button class="btn-outline-sm" style="padding:10px 20px;font-size:13px;" onclick="showPage('s5',document.getElementById('tab-s5'))">Skip</button>
-        <button class="btn-outline-sm" style="padding:10px 20px;font-size:13px;">Save draft</button>
+        <button class="btn-outline-sm" style="padding:10px 20px;font-size:13px;" onclick="obConfirm('save')">Save draft</button>
         <button class="btn-primary-lg" onclick="showPage('s5',document.getElementById('tab-s5'))">Next: Review →</button>
       </div>
     </div>
@@ -1685,11 +1678,11 @@ tr.drag-over { border-top: 2px solid #2563EB; }
           <div class="ops-flow-card" id="flow-card-abl" data-region="TH" onclick="selectOpsFlow('abl')">
             <div class="ops-flow-card-top">
               <div class="radio-dot" id="flow-dot-abl"></div>
-              <div class="ops-flow-card-title">Flow C · ABL</div>
+              <div class="ops-flow-card-title">Flow C · ABL Gross</div>
             </div>
             <div class="ops-flow-stats">
               <div class="ops-stat"><span class="ops-stat-label">Region</span><span class="ops-stat-val">Thailand</span></div>
-              <div class="ops-stat"><span class="ops-stat-label">Mode</span><span class="ops-stat-val">Non-Net</span></div>
+              <div class="ops-stat"><span class="ops-stat-label">Mode</span><span class="ops-stat-val">Gross</span></div>
               <div class="ops-stat" style="grid-column:1/-1;"><span class="ops-stat-label">Milestones</span><span class="ops-stat-val">8</span></div>
             </div>
           </div>
@@ -2187,7 +2180,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
     <div class="footer-nav">
       <button class="btn-outline-sm" style="padding:10px 20px;font-size:13px;" onclick="showPage('s3',null)">← Back: Report Management</button>
       <div style="display:flex;gap:10px;">
-        <button class="btn-outline-sm" style="padding:10px 20px;font-size:13px;">Save draft</button>
+        <button class="btn-outline-sm" style="padding:10px 20px;font-size:13px;" onclick="obConfirm('save')">Save draft</button>
         <button class="btn-primary-lg" style="padding:10px 24px;">Submit</button>
       </div>
     </div>
@@ -2494,7 +2487,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
                 <td class="num-col">4</td><td class="num-col">1040011</td>
                 <td style="font-weight:500;">USD4_SPL_ABS_01</td>
                 <td><span class="status-badge" style="background:#F3F4F6;color:#9CA3AF;">INACTIVE</span></td>
-                <td><span style="font-size:11px;font-weight:600;color:#6B7280;background:#F3F4F6;padding:2px 7px;border-radius:4px;">ABL</span></td>
+                <td><span style="font-size:11px;font-weight:600;color:#6B7280;background:#F3F4F6;padding:2px 7px;border-radius:4px;">ABL Gross</span></td>
                 <td><span class="scheme-badge" style="background:#F3F4F6;color:#6B7280;">ABL</span></td>
                 <td style="color:#9CA3AF;font-size:12px;">2024-01-27 09:11:53</td>
                 <td><div class="tbl-actions"><button class="tbl-act-link">View</button><span class="tbl-act-sep">|</span><div class="more-dd-wrap" id="more-4"><button class="tbl-act-link" onclick="toggleMoreDD('more-4',event)">More ▾</button><div class="more-dd-menu"><button class="more-dd-item disabled">Export JSON</button></div></div></div></td>
@@ -2528,7 +2521,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
                 <td class="num-col">7</td><td class="num-col">1061001</td>
                 <td style="font-weight:500;">TH_MND_SPL_ABS_01_2024</td>
                 <td><span class="status-badge" style="background:#F3F4F6;color:#6B7280;">DRAFT</span></td>
-                <td><span style="font-size:11px;font-weight:600;color:#6B7280;background:#F3F4F6;padding:2px 7px;border-radius:4px;">ABL</span></td>
+                <td><span style="font-size:11px;font-weight:600;color:#6B7280;background:#F3F4F6;padding:2px 7px;border-radius:4px;">ABL Gross</span></td>
                 <td><span class="scheme-badge" style="background:#F3F4F6;color:#6B7280;">ABL</span></td>
                 <td style="color:#9CA3AF;font-size:12px;">2024-11-18 16:41:53</td>
                 <td><div class="tbl-actions"><button class="tbl-act-link" onclick="editDraft('TH_MND_SPL_ABS_01_2024')">Edit</button><span class="tbl-act-sep">|</span><div class="more-dd-wrap" id="more-7"><button class="tbl-act-link" onclick="toggleMoreDD('more-7',event)">More ▾</button><div class="more-dd-menu"><button class="more-dd-item disabled">Export JSON</button><button class="more-dd-item" onclick="showConfirmPopup('Mark Ready','TH_MND_SPL_ABS_01_2024')">Mark Ready</button></div></div></div></td>
@@ -2538,7 +2531,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
                 <td class="num-col">8</td><td class="num-col">1085111</td>
                 <td style="font-weight:500;">TH_SPL_SPL_01</td>
                 <td><span class="status-badge" style="background:#F3F4F6;color:#6B7280;">DRAFT</span></td>
-                <td><span style="font-size:11px;font-weight:600;color:#6B7280;background:#F3F4F6;padding:2px 7px;border-radius:4px;">ABL</span></td>
+                <td><span style="font-size:11px;font-weight:600;color:#6B7280;background:#F3F4F6;padding:2px 7px;border-radius:4px;">ABL Gross</span></td>
                 <td><span class="scheme-badge" style="background:#F3F4F6;color:#6B7280;">ABL</span></td>
                 <td style="color:#9CA3AF;font-size:12px;">2024-11-19 17:40:48</td>
                 <td><div class="tbl-actions"><button class="tbl-act-link" onclick="editDraft('TH_SPL_SPL_01')">Edit</button><span class="tbl-act-sep">|</span><div class="more-dd-wrap" id="more-8"><button class="tbl-act-link" onclick="toggleMoreDD('more-8',event)">More ▾</button><div class="more-dd-menu"><button class="more-dd-item disabled">Export JSON</button><button class="more-dd-item" onclick="showConfirmPopup('Mark Ready','TH_SPL_SPL_01')">Mark Ready</button></div></div></div></td>
@@ -3501,7 +3494,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
           </div>
           <div class="list-filter">
             <select class="form-select" style="width:160px;"><option>Status: All</option><option>Active</option><option>Draft</option><option>Disabled</option></select>
-            <select class="form-select" style="width:200px;"><option>Ops Flow: All</option><option>ABS Non-Net</option><option>ABS Net</option><option>ABL</option><option>MY Gross Basis</option></select>
+            <select class="form-select" style="width:200px;"><option>Ops Flow: All</option><option>ABS Non-Net</option><option>ABS Net</option><option>ABL Gross</option><option>MY Gross Basis</option></select>
             <input class="form-input" style="width:240px;" placeholder="🔍  Search template name…" />
             <button class="btn-outline-sm" style="padding:7px 14px;">Reset</button>
             <button class="btn btn-edit" style="padding:7px 14px;">Query</button>
@@ -3552,7 +3545,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
                   <td style="padding:11px 10px 11px 16px;"><input type="checkbox" class="wft-row-chk" onchange="wftUpdateSelection()" /></td>
                   <td class="num-col" style="cursor:pointer;color:#2563EB;" onclick="wftShowDetail('abl')">WFT-0003</td>
                   <td style="font-weight:500;cursor:pointer;" onclick="wftShowDetail('abl')">MY_BCL_ABL_BiMonthly</td>
-                  <td><span class="status-badge" style="background:#FEF3C7;color:#92400E;">ABL</span></td>
+                  <td><span class="status-badge" style="background:#FEF3C7;color:#92400E;">ABL Gross</span></td>
                   <td style="font-size:12px;color:#374151;font-family:monospace;letter-spacing:0.02em;">1–EOM</td>
                   <td style="text-align:center;"><span style="background:#EFF6FF;color:#2563EB;font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;">5</span></td>
                   <td style="text-align:center;font-size:13px;color:#374151;">0</td>
@@ -4516,9 +4509,10 @@ function renderSpMilestoneTable(cycleNum) {
     const nameCell = `<span class="cal-chip" style="background:${m.bg};color:${m.color};">${m.label}</span>`;
     const ruleCell = `<select class="ms-rule-sel" onchange="onSpRuleChange(${i},this)">${
       ['relative'].map(r => `<option value="${r}"${m.rule===r?' selected':''}>${RULE_LABEL[r]}</option>`).join('')}</select>`;
-    const offsetFromOptions = ['<option value="T"'+(m.offsetFrom==='T'?' selected':'')+'>Cycle Start</option>', '<option value="END"'+(m.offsetFrom==='END'?' selected':'')+'>End Date</option>']
-      .concat(ms.slice(0,i).map((prev,j)=>`<option value="${j+1}"${m.offsetFrom==='milestone'&&m.offsetRef===j+1?' selected':''}>M${j+1} ${prev.short}</option>`)).join('');
-    const offsetFromCell = `<select class="offset-from-sel" onchange="onSpOffsetFromChange(${i},this)">${offsetFromOptions}</select>`;
+    const offsetFromOptions = [].concat(ms.slice(0,i).map((prev,j)=>`<option value="${j+1}"${m.offsetFrom==='milestone'&&m.offsetRef===j+1?' selected':''}>M${j+1} ${prev.short}</option>`)).join('');
+    const offsetFromCell = (i === 0 || m.offsetFrom === 'T' || m.offsetFrom === 'END')
+      ? `<span style="font-size:12px;color:#6B7280;">${m.offsetFrom === 'END' ? 'Cycle End Days (Revolving setting)' : 'Revolving Start Date'}</span>`
+      : `<select class="offset-from-sel" onchange="onSpOffsetFromChange(${i},this)">${offsetFromOptions}</select>`;
     const offsetCell = `<div style="display:flex;align-items:center;gap:6px;"><span style="font-size:12px;color:#9CA3AF;">+</span><input class="ms-offset-input" type="number" value="${m.offset||0}" min="0" onchange="onSpOffsetChange(${i},this)" /><span style="font-size:12px;font-weight:600;color:#374151;">T</span></div>`;
     const holCell = `<div class="hol-chk-group">${spHolRegions.map(r=>`<label class="hol-chk-label"><input type="checkbox" checked><span class="hol-chk-box"></span>${r.code}</label>`).join('')}</div>`;
     return `<tr>
@@ -4537,7 +4531,7 @@ function onSpRuleChange(idx, sel) {
   const m = SP_MS[idx];
   m.rule = sel.value;
   if (m.rule === 'anchor') { m.offsetFrom='T'; m.offsetRef=null; }
-  else if (m.offsetFrom == null || m.offsetFrom === 'formula') { m.offsetFrom='T'; m.offsetRef=null; }
+  else if (m.offsetFrom == null || m.offsetFrom === 'formula') { if (idx > 0) { m.offsetFrom='milestone'; m.offsetRef=idx; } else { m.offsetFrom='T'; m.offsetRef=null; } }
   renderSpMilestoneTable(spCurrentCycle);
 }
 function onSpOffsetFromChange(idx, sel) {
@@ -4801,7 +4795,7 @@ const WFT_DATA = {
   },
   'abl': {
     id: 'WFT-0003', name: 'MY_BCL_ABL_BiMonthly', flow: 'ABL',
-    flowBadge: '<span class="badge badge-active" style="background:#FEF3C7;color:#92400E;">ABL</span>',
+    flowBadge: '<span class="badge badge-active" style="background:#FEF3C7;color:#92400E;">ABL Gross</span>',
     dayType: 'Business Days', region: 'Malaysia (MY)',
     segments: [{ from:1,toEOM:true }],
     status: 'Draft', statusBadge: '<span class="badge badge-pending">Draft</span>',
@@ -4959,11 +4953,10 @@ function wftShowDetail(type) {
   tbody.innerHTML = milestones.map((m, i) => {
     const isSystem = m.type === 'system';
     const typeBadge = isSystem ? `<span class="ms-type-tag ms-type-system">System</span>` : `<span class="ms-type-tag ms-type-operation">Operation</span>`;
-    const offsetFromOptions = ['<option value="T" selected>Cycle Start</option>', '<option value="END">End Date</option>']
-      .concat(milestones.slice(0, i).map((_, j) => `<option value="${j+1}">Milestone ${j+1}</option>`)).join('');
+    const offsetFromOptions = [].concat(milestones.slice(0, i).map((_, j) => `<option value="${j+1}">Milestone ${j+1}</option>`)).join('');
     const offsetFromCell = isSystem
-      ? `<span style="font-size:12px;color:#9CA3AF;">🔒 ${m.offsetFrom === 'T' ? 'T' : 'Milestone ' + m.offsetRef}</span>`
-      : (i === 0 ? `<span style="font-size:12px;font-weight:600;color:#374151;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:4px;padding:2px 8px;">T</span>`
+      ? `<span style="font-size:12px;color:#9CA3AF;">🔒 ${m.offsetFrom === 'T' ? 'Revolving Start Date' : 'Milestone ' + m.offsetRef}</span>`
+      : (i === 0 ? `<span style="font-size:12px;font-weight:600;color:#374151;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:4px;padding:2px 8px;">Revolving Start Date</span>`
                  : `<select class="offset-from-sel">${offsetFromOptions}</select>`);
     const offsetCell = isSystem
       ? `<span style="color:#9CA3AF;font-size:13px;">🔒 +${m.offset}d auto</span>`
@@ -5676,7 +5669,7 @@ const OPS_FLOW_MILESTONES = {
     { label: 'Weekly Sale Date', short: 'Weekly Sale', type: 'operation', rule:'relative', offsetFrom:'milestone', offsetRef:6, offset:3, bg: '#FFEDD5', color: '#C2410C' },
     { label: 'Weekly Collection Deposit Date', short: 'Weekly Collection Deposit', type: 'operation', rule:'relative', offsetFrom:'milestone', offsetRef:6, offset:3, bg: '#F1F5F9', color: '#475569' }
   ],
-  // Flow C — ABL
+  // Flow C — ABL Gross
   'abl': [
     { label: 'Periodic Collection Start Date', short: 'Periodic Collection Start', type: 'operation', rule:'relative', offsetFrom:'T', offset:0, bg: '#DBEAFE', color: '#1D4ED8' },
     { label: 'Periodic Collection End Date', short: 'Periodic Collection End', type: 'operation', rule:'relative', offsetFrom:'END', offset:0, bg: '#EDE9FE', color: '#6D28D9' },
@@ -5704,6 +5697,19 @@ const OPS_FLOW_MILESTONES = {
     { label: 'Last Collection End Date', short: 'Last Collection End', type: 'operation', rule:'relative', offsetFrom:'milestone', offsetRef:12, offset:1, bg: '#F5F3FF', color: '#7C3AED' }
   ],
 };
+/* Cycle Start (T) and End Date are no longer offset options: they were the same as the first two milestones (Weekly Collection Start / End).
+   Every later milestone that hung on T or END now hangs on M1 or M2, with the offset reduced by the offset of that milestone so its date does not move.
+   M1 and M2 keep hanging on the plan itself (Revolving Start Date, Cycle End Days). */
+function normalizeMsOffsets(list) {
+  list.forEach((m, i) => {
+    if (i < 2 || (m.offsetFrom !== 'T' && m.offsetFrom !== 'END')) return;
+    const base = m.offsetFrom === 'END' ? 1 : 0;
+    m.offset = Math.max(0, (m.offset || 0) - ((list[base].offset) || 0));
+    m.offsetFrom = 'milestone'; m.offsetRef = base + 1;
+  });
+}
+Object.keys(OPS_FLOW_MILESTONES).forEach(k => normalizeMsOffsets(OPS_FLOW_MILESTONES[k]));
+
 
 let currentOpsFlow = 'abs';
 
@@ -5888,7 +5894,7 @@ function monthlyMilestonesForMonth(y, mth) {
   return out;
 }
 
-const RULE_LABEL = { anchor: 'Fixed', relative: 'Relative', max: 'Max', min: 'Min' };
+const RULE_LABEL = { anchor: 'Fixed', relative: 'Relative', max: 'Later of', min: 'Earlier of' };   // Max = the later date, Min = the earlier date; only the label changed
 
 function curUnit() {
   return (document.getElementById('daytype-biz') && document.getElementById('daytype-biz').checked) ? 'T' : 'D';
@@ -5909,7 +5915,7 @@ function ensureMsMeta(m, i) {
 
 function msFormula(m, unit) {
   const parts = (m.formulaRefs || []).map((ref, k) => `M${ref}+${(m.refOffsets && m.refOffsets[k]) || 0}${unit}`);
-  return `${m.rule || 'max'}(${parts.join(', ')})`;
+  return `${RULE_LABEL[m.rule || 'max']} (${parts.join(', ')})`;
 }
 
 function renderMilestoneTable(type) {
@@ -5932,8 +5938,7 @@ function renderMilestoneTable(type) {
         }</select>`;
 
     // Offset from — depends on rule
-    const offsetFromOptions = ['<option value="T"' + (m.offsetFrom === 'T' ? ' selected' : '') + '>Cycle Start</option>', '<option value="END"' + (m.offsetFrom === 'END' ? ' selected' : '') + '>End Date</option>']
-      .concat(milestones.slice(0, i).map((prev, j) =>
+    const offsetFromOptions = [].concat(milestones.slice(0, i).map((prev, j) =>
         `<option value="${j+1}"${m.offsetFrom === 'milestone' && m.offsetRef === j+1 ? ' selected' : ''}>M${j+1} ${prev.short}</option>`
       )).join('');
     let offsetFromCell;
@@ -5942,8 +5947,9 @@ function renderMilestoneTable(type) {
           const r = milestones[ref-1];
           return r ? `<span style="background:${r.bg};color:${r.color};padding:2px 7px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap;">M${ref} ${r.short}</span>` : '';
         }).join('')}</div>`;
-    } else if (i === 0 || m.rule === 'anchor') {
-      offsetFromCell = `<select class="offset-from-sel" onchange="onOffsetFromChange(${i},this)">${offsetFromOptions}</select>`;
+    } else if (i === 0 || m.offsetFrom === 'T' || m.offsetFrom === 'END') {
+      // the milestones that are the cycle start and the cycle end themselves: they hang on the plan, there is no Cycle Start / End Date option to pick
+      offsetFromCell = `<span style="font-size:12px;color:#6B7280;">${m.offsetFrom === 'END' ? 'Cycle End Days (Revolving setting)' : 'Revolving Start Date'}</span>`;
     } else {
       offsetFromCell = `<select class="offset-from-sel" onchange="onOffsetFromChange(${i},this)">${offsetFromOptions}</select>`;
     }
@@ -6005,6 +6011,7 @@ function onRuleChange(idx, sel) {
     if (m.offsetFrom === 'formula' || m.offsetFrom == null) {
       const first = (m.formulaRefs && m.formulaRefs[0]) || null;
       if (first && first !== idx + 1) { m.offsetFrom = 'milestone'; m.offsetRef = first; }
+      else if (idx > 0) { m.offsetFrom = 'milestone'; m.offsetRef = idx; }   // no Cycle Start option any more: default to the milestone before
       else { m.offsetFrom = 'T'; m.offsetRef = null; }
     }
     if (m.offset == null) m.offset = 0;
@@ -6051,12 +6058,12 @@ function renderRefEditor() {
       <button onclick="removeRef(${k})" aria-label="Remove reference" style="border:1px solid #E5E7EB;background:#fff;border-radius:6px;padding:6px 9px;cursor:pointer;color:#DC2626;">✕</button>
     </div>`).join('');
   const warn = (m.formulaRefs || []).length < 2
-    ? `<div style="font-size:12px;color:#D97706;margin:8px 0;">⚠ ${m.rule.toUpperCase()} needs at least 2 references.</div>` : '';
+    ? `<div style="font-size:12px;color:#D97706;margin:8px 0;">⚠ ${RULE_LABEL[m.rule]} needs at least 2 references.</div>` : '';
   host.innerHTML = `
     <div style="position:fixed;inset:0;background:rgba(17,24,39,0.45);z-index:1000;display:flex;align-items:center;justify-content:center;" onclick="if(event.target===this)closeRefEditor()">
       <div style="background:#fff;border-radius:12px;width:480px;max-width:92vw;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,0.2);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-          <div style="font-size:15px;font-weight:700;color:#111827;">M${refEditIdx + 1} · ${m.short} — ${m.rule.toUpperCase()} references</div>
+          <div style="font-size:15px;font-weight:700;color:#111827;">M${refEditIdx + 1} · ${m.short} — ${RULE_LABEL[m.rule]} references</div>
           <button onclick="closeRefEditor()" aria-label="Close" style="border:none;background:none;font-size:18px;cursor:pointer;color:#9CA3AF;">✕</button>
         </div>
         ${rows}
@@ -8890,7 +8897,7 @@ function ifLists() {
     trafficDim: ['Target OS', 'Loan Count'], currency: ['Mil USD', 'Mil MYR', 'Mil THB'],
     dayType: ['Business Days (T)', 'Calendar Days (D)'],
     milestoneFrom: ['T (Cycle Start)', 'M1 Weekly Collection Start Date', 'M2 Weekly Collection End Date', 'M3 Weekly Collection Report Generation Date', 'M4 Weekly Batch Creation Date', 'M5 Weekly Collection Report Date', 'M6 Weekly Cutoff Date', 'M7 Weekly Sale Notice Date', 'M8 Weekly Sale Date', 'M9 Weekly Collection Deposit Date'],
-    opsFlow: { thabsnonnet: 'abs', thabsnet: 'abs-net', thabl: 'abl', myabsgross: 'my', '1': 'abs', '2': 'abs-net', '3': 'abl', '4': 'my' },
+    opsFlow: { thabsnonnet: 'abs', thabsnet: 'abs-net', thabl: 'abl', thablgross: 'abl', myabsgross: 'my', '1': 'abs', '2': 'abs-net', '3': 'abl', '4': 'my' },
     opsRegion: { abs: 'TH', 'abs-net': 'TH', abl: 'TH', my: 'MY' }
   };
 }
@@ -9129,7 +9136,7 @@ function ifCheck(tabs) {
     const g = l => { const kv = ifKV(pl, l, '3!'); need(T3, kv, l); return kv; };
     const of = g('Ops Flow'), rs = g('Revolving Start Date'), dt = g('Offset Day Type');
     const ofk = of.v ? ifPick(of.v, [], L.opsFlow) : '';
-    if (of.v && !ofk) add(T3, of.ref, 'error', '"' + of.v + '" is not an ops flow. Use 1 = TH ABS Non Net, 2 = TH ABS Net, 3 = TH ABL, 4 = MY ABS Gross.'); else if (!of.v && of.found) add(T3, of.ref, 'warn', 'Ops Flow is empty (compulsory before Mark Ready).');
+    if (of.v && !ofk) add(T3, of.ref, 'error', '"' + of.v + '" is not an ops flow. Use 1 = TH ABS Non Net, 2 = TH ABS Net, 3 = TH ABL Gross, 4 = MY ABS Gross.'); else if (!of.v && of.found) add(T3, of.ref, 'warn', 'Ops Flow is empty (compulsory before Mark Ready).');
     draft.opsFlow = ofk || '';
     if (ofk && draft.region && L.opsRegion[ofk] !== draft.region) add(T3, of.ref, 'error', 'Ops Flow "' + of.v + '" is a ' + L.opsRegion[ofk] + ' flow but the funder region is ' + draft.region + '.');
     if (rs.v) { if (!/^\d{4}-\d{2}-\d{2}$/.test(rs.v) || isNaN(Date.parse(rs.v))) add(T3, rs.ref, 'error', 'Revolving Start Date "' + rs.v + '" must be a date like 2026-11-01.'); else draft.revolvingStart = rs.v; }
@@ -9263,7 +9270,7 @@ function ifRender() {
   const r = ifState.result, d = r.draft, errs = r.issues.filter(i => i.sev === 'error'), warns = r.issues.filter(i => i.sev === 'warn');
   const tabs = ['1. Basic Info', '2. Portfolio Setting', '3. Management Plan', '4. Report Management'];
   const v = x => (x === undefined || x === null || x === '' || (Array.isArray(x) && !x.length)) ? '<span style="color:#D1D5DB;">—</span>' : ecEsc(Array.isArray(x) ? x.join(', ') : x);
-  const flowName = { abs: 'Flow A · ABS Gross', 'abs-net': 'Flow B · ABS Net', abl: 'Flow C · ABL', my: 'Flow D · MY ABS Gross' };
+  const flowName = { abs: 'Flow A · ABS Gross', 'abs-net': 'Flow B · ABS Net', abl: 'Flow C · ABL Gross', my: 'Flow D · MY ABS Gross' };
   const prev = [['Funder name', d.name ? ecEsc(d.name) + (d.nameDerived ? ' <span class="if-chip" style="background:#EFF6FF;color:#1D4ED8;font-size:10px;">built</span>' : '') : v('')], ['Region', v(d.region)], ['Scheme', v(d.scheme)], ['Product', v(d.product)],
     ['Originator', v(d.originator)], ['Investor', v(d.investor)], [d.region === 'MY' ? 'Loan type' : 'License', v(d.region === 'MY' ? d.loanTypes : d.license)], ['Supported tenors', v(d.tenors)],
     ['SPV · Tranche', v([d.spv, d.tranche].filter(Boolean).join(' · '))], ['Pricing mode', v(d.pricing)], ['Issued pool', d.pool != null ? ecEsc(d.pool + ' ' + (d.currency || '')) : v('')], ['Senior tranche', v(d.senior)],
@@ -9339,7 +9346,7 @@ function ifDoCreate(d) {
   IF_IMPORTED[d.name] = d;
   DRAFT_SAVED[d.name] = { scheme: d.scheme, product: d.product, originator: d.originator, investor: d.investor };
   const tbody = document.querySelector('#flow-list .lender-table tbody');
-  const ops = { abs: 'ABS', 'abs-net': 'ABS Net', abl: 'ABL', my: 'ABS' }[d.opsFlow] || d.scheme || 'ABS';
+  const ops = { abs: 'ABS', 'abs-net': 'ABS Net', abl: 'ABL Gross', my: 'ABS' }[d.opsFlow] || d.scheme || 'ABS';
   const n = tbody.rows.length + 1, id = 1200000 + Math.floor(Math.random() * 90000), now = new Date(), p2 = x => String(x).padStart(2, '0');
   const ts = now.getFullYear() + '-' + p2(now.getMonth() + 1) + '-' + p2(now.getDate()) + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes()) + ':' + p2(now.getSeconds());
   const tr = document.createElement('tr'); tr.id = 'lrow-imp-' + id;
@@ -9533,7 +9540,7 @@ function ifApplyPrefill(d) {
       <div id="rb-sec-pa"><div class="form-hint">Unchanged from today: pick the Operation Modules, the Daily Reminders and the EOD Escalation Interval for pending approval tickets.</div></div>
 
       <div id="rb-sec-mr">
-        <div class="form-hint" style="margin:-4px 0 12px;">Reminds DE, BE or ops of a saved milestone of a funder (ABS Plan or Life cycle), and replaces the weekly schedule email. It is only sent inside the funder's Life cycle window.</div>
+        <div class="form-hint" style="margin:-4px 0 12px;">Reminds DE, BE or ops of a saved milestone of a funder (ABS Plan or Life cycle), and replaces the weekly schedule email. It is only sent inside the funder's Life cycle window. A Life cycle milestone is skipped for a funder whose date is not filled in.</div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Ops flow <span class="req">*</span></label><select class="form-select" id="rb-c-flow" style="width:100%;" onchange="rbCfgFlow()"></select><div class="form-hint" style="margin-top:4px;">Each ops flow has its own funders and its own revolving milestones. Monthly milestones exist only in Flow B.</div></div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Milestone <span class="req">*</span></label><div class="rb-ms-wrap"><div class="rb-ms-box" id="rb-ms-box" onclick="document.getElementById('rb-ms-q').focus()"><span id="rb-ms-chips" style="display:contents;"></span><input id="rb-ms-q" placeholder="Select milestones" autocomplete="off" onfocus="rbMsShow(true)" oninput="rbMsRender()" /></div><div class="rb-ms-dd" id="rb-ms-dd"></div></div><div class="form-hint" id="rb-f-hint" style="margin-top:4px;"></div></div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Funders</label><div id="rb-f-funders" style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#374151;"></div><div class="form-hint" style="margin-top:4px;">Leave all ticked to apply the config to every funder in the flow.</div></div>
@@ -9573,7 +9580,7 @@ function ifApplyPrefill(d) {
 const RB_FLOWS = [
   { k: 'abs',     name: 'Flow A · ABS Gross' },
   { k: 'abs-net', name: 'Flow B · ABS Net' },
-  { k: 'abl',     name: 'Flow C · ABL' }
+  { k: 'abl',     name: 'Flow C · ABL Gross' }
 ];
 const RB_SRC = {
   rev: { label: 'ABS Plan · revolving', win: 'Revolving period' },
@@ -9586,11 +9593,13 @@ const RB_FIXED = {
   lc: [{ k: 'lc:last', name: 'Last Cutoff Date' }, { k: 'lc:lclose', name: 'Last Closing Date' }, { k: 'lc:rev', name: 'Revolving End Date' }, { k: 'lc:buy', name: 'Final Buyback Date' }]
 };
 const RB_FUNDERS = [
-  { k: 'pacific',   name: 'Pacific',     flow: 'abs',     c: '#1D4ED8', bg: '#DBEAFE' },
-  { k: 'pacific2',  name: 'Pacific Two', flow: 'abs',     c: '#6D28D9', bg: '#EDE9FE' },
-  { k: 'pioneer',   name: 'Pioneer',     flow: 'abs-net', c: '#047857', bg: '#D1FAE5' },
-  { k: 'starlight', name: 'Starlight',   flow: 'abl',     c: '#B45309', bg: '#FEF3C7' }
+  { k: 'pacific',   name: 'Pacific',     flow: 'abs',     c: '#1D4ED8', bg: '#DBEAFE', lc: { last: 1, lclose: 1, rev: 1, buy: 1 } },
+  { k: 'pacific2',  name: 'Pacific Two', flow: 'abs',     c: '#6D28D9', bg: '#EDE9FE', lc: { last: 1, lclose: 1, rev: 1 } },
+  { k: 'pioneer',   name: 'Pioneer',     flow: 'abs-net', c: '#047857', bg: '#D1FAE5', lc: {} },   // no Life cycle date filled in: no Life cycle reminder
+  { k: 'starlight', name: 'Starlight',   flow: 'abl',     c: '#B45309', bg: '#FEF3C7', lc: { rev: 1 } }
 ];
+/* A Life cycle milestone is only sent for a funder whose date is filled in (the Life cycle dates are optional). Other milestones are not affected. */
+const rbLcSet = (f, ms) => !/^lc:/.test(ms) || !!(f.lc && f.lc[ms.slice(3)]);
 const rbFunder = k => RB_FUNDERS.find(f => f.k === k) || { name: k, c: '#374151', bg: '#F3F4F6', flow: '' };
 const rbFlowLetter = k => 'ABC'[RB_FLOWS.findIndex(f => f.k === k)] || '';
 const rbFundersOf = flow => RB_FUNDERS.filter(f => f.flow === flow);
@@ -9648,7 +9657,7 @@ let RB_RULES = [
   rb(11, 'abs-net', 'mon:pay', ['OPS'], '', [1], '09:00', '', false, true),
   rb(12, 'abs-net', 'dd:iloan', ['DE'], '', [1], '09:00', '06:00', true, true),
   rb(13, 'abs-net', 'dd:icut', ['BE'], '', [1], '09:00', '', true, true),
-  // Flow C · ABL
+  // Flow C · ABL Gross
   rb(14, 'abl', 'rev:Weekly Eligible Loan List Date', ['DE'], 'Loan list', [0], '09:00', '', false, true),
   rb(15, 'abl', 'rev:Weekly Sale Notice Date', ['OPS'], '', [0], '09:00', '', false, true),
   rb(16, 'abl', 'rev:Weekly Deposit Date', ['OPS'], '', [0], '09:00', '', false, true),
@@ -9673,7 +9682,9 @@ const RB_EVENTS = [
   { d: 20, f: 'pacific',   ms: 'rev:Weekly Collection Deposit Date' },
   { d: 20, f: 'pioneer',   ms: 'rev:Weekly Collection Deposit Date' },
   { d: 20, f: 'starlight', ms: 'rev:Weekly Sale Notice Date' },
-  { d: 20, f: 'starlight', ms: 'rev:Weekly Deposit Date' }
+  { d: 20, f: 'starlight', ms: 'rev:Weekly Deposit Date' },
+  { d: 19, f: 'pacific',   ms: 'lc:last' },
+  { d: 19, f: 'pioneer',   ms: 'lc:last' }   // Pioneer has no Last Cutoff Date, so this one is never sent
 ];
 /* Weekly digest: not configurable. Sent on SeaTalk every Monday at 09:30 SGT, listing all milestones of that week (Mon to Sun). This portal is TH, so there is one digest. */
 const RB_DIGEST = { day: 'Mon', time: '09:30' };
@@ -9745,7 +9756,7 @@ function rbModalHint() {
   rbTagInfo();
   if (!n) { el.textContent = 'Pick one or more. Several milestones share one config, with the same funders and reminders.'; return; }
   const wins = [...new Set(rbMsSel.map(k => RB_SRC[rbMs(k).src].win))];
-  el.textContent = 'Runs during: ' + wins.join(', ') + ' (from the funder\'s Life cycle dates)' + (n > 1 ? '. These ' + n + ' milestones share this one config.' : '');
+  el.textContent = 'Runs during: ' + wins.join(', ') + ' (from the funder\'s Life cycle dates; a Life cycle milestone is skipped for a funder whose date is empty)' + (n > 1 ? '. These ' + n + ' milestones share this one config.' : '');
 }
 let rbEdit = null, rbIsEdit = false;
 /* "Who is tagged" in the config modal: ops flow milestones take their PIC from the table (nothing to show); Life cycle ones tag @all */
@@ -9864,7 +9875,7 @@ function rbSendDay(d, days) { let x = d; while (days > 0) { x--; const wd = (x -
 /* every active rule of the funder's ops flow that matches the event gives one reminder line */
 function rbEventsFor(ev) {
   const f = rbFunder(ev.f);
-  if (!rbFilter.includes(ev.f)) return [];
+  if (!rbFilter.includes(ev.f) || !rbLcSet(f, ev.ms)) return [];
   const m = rbMs(ev.ms);
   const out = [];
   RB_RULES.filter(r => r.on && r.flow === f.flow && r.ms === ev.ms && (!r.funders || !r.funders.length || r.funders.includes(ev.f)))
@@ -9876,7 +9887,7 @@ function rbPreview() {
   document.getElementById('rb-fbar').innerHTML = '<span style="font-size:12px;color:#6B7280;margin-right:10px;">Funders</span>' + RB_FUNDERS.map(f => `<span class="rb-fbtn${rbFilter.includes(f.k) ? ' on' : ''}" onclick="rbFilt('${f.k}')"><span class="rb-fdot" style="background:${f.c};"></span>${f.name}<span style="color:#9CA3AF;font-weight:400;">· ${rbFlowLetter(f.flow)}</span></span>`).join('');
   const dg = RB_DIGEST;
   /* the digest lists every milestone of the week for the ticked funders, whether or not a reminder config exists */
-  const dayEvs = d => RB_EVENTS.filter(e => e.d === d && rbFilter.includes(e.f)).map(e => { const m = rbMs(e.ms); return { e: e, m: m, fn: rbFunder(e.f), special: !!e.initial || m.src === 'dd' }; }).sort((a, b) => RB_FUNDERS.findIndex(f => f.k === a.fn.k) - RB_FUNDERS.findIndex(f => f.k === b.fn.k));
+  const dayEvs = d => RB_EVENTS.filter(e => e.d === d && rbFilter.includes(e.f) && rbLcSet(rbFunder(e.f), e.ms)).map(e => { const m = rbMs(e.ms); return { e: e, m: m, fn: rbFunder(e.f), special: !!e.initial || m.src === 'dd' }; }).sort((a, b) => RB_FUNDERS.findIndex(f => f.k === a.fn.k) - RB_FUNDERS.findIndex(f => f.k === b.fn.k));
   document.getElementById('rb-dg-line').innerHTML = `<b>Weekly digest</b> · fixed, no config needed · sent on SeaTalk every Monday at ${dg.time} SGT · lists all milestones of that week, Mon to Sun`;
   // the weekly digest is a plain text message (SeaTalk), grouped by day
   const dl = ['[Weekly milestone digest · TH] Mon 16 to Sun 22 Nov 2026'];
@@ -10155,5 +10166,36 @@ function tcEditSubmit() {
   setTimeout(() => toast.classList.remove('show'), 3000);
 }
 </script>
+<script>
+/* Funder Name is made by the system: Region_Product_SPVName_Scheme_Tranche (Tranche as 2 digits), e.g. TH_SPL_dffd_ABS_01 */
+function s1BuildName() {
+  const v = id => ((document.getElementById(id) || {}).value || '').trim();
+  const tr = v('s1-tranche'), parts = ['TH', v('s1-product'), v('s1-spv'), v('s1-funder-scheme'), tr ? tr.padStart(2, '0') : ''];
+  const el = document.getElementById('s1-funder-name');
+  if (el) el.value = parts.slice(1).every(Boolean) ? parts.join('_') : '';
+}
+/* Confirmation pop-up: only on Save draft and on Exit (Back on step 1). Back and Next between steps move straight on. */
+let obConfirmAction = null;
+function obConfirm(kind) {
+  obConfirmAction = kind;
+  document.getElementById('ob-confirm-title').textContent = kind === 'exit' ? 'Exit this funder setup?' : 'Save as a draft?';
+  document.getElementById('ob-confirm-body').textContent = kind === 'exit' ? 'Anything not saved as a draft is lost.' : 'The funder is saved as a Draft. You can continue it later from the Lender List.';
+  document.getElementById('ob-confirm-ok').textContent = kind === 'exit' ? 'Exit' : 'Save draft';
+  document.getElementById('ob-confirm-modal').classList.add('open');
+}
+function obConfirmClose() { document.getElementById('ob-confirm-modal').classList.remove('open'); }
+function obConfirmOk() {
+  const k = obConfirmAction; obConfirmClose();
+  if (k === 'exit') { switchFlow('list'); return; }
+  const t = document.getElementById('update-toast'); if (t) { t.textContent = '✓ Saved as a draft'; t.classList.add('visible'); setTimeout(() => t.classList.remove('visible'), 2400); }
+}
+</script>
+<div class="modal-overlay" id="ob-confirm-modal">
+  <div class="modal" style="width:420px;">
+    <div class="modal-header"><span class="modal-title" id="ob-confirm-title">Save as a draft?</span><button class="modal-close" onclick="obConfirmClose()">✕</button></div>
+    <div class="modal-body" style="padding:8px 24px 18px;font-size:13px;color:#374151;" id="ob-confirm-body"></div>
+    <div class="modal-footer"><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;" onclick="obConfirmClose()">Cancel</button><button class="btn-primary-lg" style="font-size:13px;padding:8px 20px;" id="ob-confirm-ok" onclick="obConfirmOk()">Save draft</button></div>
+  </div>
+</div>
 </body>
 </html>
