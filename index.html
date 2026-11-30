@@ -1821,7 +1821,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
                     <span class="tip">ⓘ<span class="tip-box"><strong>T = cycle end date + 1</strong><br>The day after the current cycle's last day. Example: if cycle is Day 1–5, T = Day 6.</span></span>
                   </span>
                 </th>
-                <th style="width:200px;"><span style="display:inline-flex;align-items:center;gap:5px;">PIC <span class="tip">ⓘ<span class="tip-box"><strong>Who gets tagged</strong><br>Emails of the people @-mentioned when a reminder is sent for this milestone. SeaTalk finds each person from the email. Leave empty to tag nobody.</span></span></span></th>
+                <th style="width:200px;"><span style="display:inline-flex;align-items:center;gap:5px;">PIC</span></th>
                 <th style="width:240px;">
   <label class="hol-header-chk" id="hol-header-lbl" aria-label="Select all holiday regions">
     <input type="checkbox" id="hol-select-all-header" checked onclick="onHolHeaderClick(this)">
@@ -1857,7 +1857,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
                 <th style="width:112px;">Rule</th>
                 <th style="width:150px;">Offset from</th>
                 <th style="width:140px;">Offset (days)</th>
-                <th style="width:200px;"><span style="display:inline-flex;align-items:center;gap:5px;">PIC <span class="tip">ⓘ<span class="tip-box"><strong>Who gets tagged</strong><br>Emails of the people @-mentioned when a reminder is sent for this milestone. SeaTalk finds each person from the email. Leave empty to tag nobody.</span></span></span></th>
+                <th style="width:200px;"><span style="display:inline-flex;align-items:center;gap:5px;">PIC</span></th>
                 <th style="width:240px;">Skip Holidays of</th>
               </tr>
             </thead>
@@ -9760,7 +9760,7 @@ const rbNextCfg = () => Math.max(10, ...RB_RULES.map(r => r.cfg)) + 1;
 let rbSel = 17;
 /* everyone who is tagged: the milestone's PIC emails (ops flow Milestone Configuration); Life cycle milestones tag @all */
 const rbPicOf = r => { const c = rbColOf(r.flow, r.ms); return c ? (c.pic || []) : (r.pic || []); };
-const rbTags = r => { if (!rbColOf(r.flow, r.ms)) return '@all'; const p = rbPicOf(r); return p.length ? p.map(e => '@' + e.split('@')[0]).join(' ') : '(no PIC set)'; };   // Life cycle milestones tag @all
+const rbTags = r => { if (!rbColOf(r.flow, r.ms)) return '@all'; const p = rbPicOf(r); return p.length ? p.map(e => '@' + e.split('@')[0]).join(' ') : '@all'; };   // Life cycle milestones tag @all, and so does a milestone with no PIC
 const rbLeadN = n => n ? n + ' business day' + (n > 1 ? 's' : '') + ' before' : 'Same day';
 const rbLead = id => RB_LEADS.find(l => l.id === id) || { id: id, n: 0, time: '09:00' };
 const rbLeadText = l => rbLeadN(l.n) + ' · ' + l.time;
