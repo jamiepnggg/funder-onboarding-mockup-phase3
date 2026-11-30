@@ -775,16 +775,26 @@ tr.drag-over { border-top: 2px solid #2563EB; }
       <div class="section-body">
         <div class="form-grid">
 
-                    <!-- SPV Name -->
-          <div class="form-group">
-            <label class="form-label">SPV Name <span class="req">*</span></label>
-            <input class="form-input" id="s1-spv" placeholder="e.g. Starlight" oninput="s1BuildName()" />
+          <!-- Funder Name -->
+          <div class="form-group" style="grid-column:1/-1;">
+            <label class="form-label">Funder Name <span class="req">*</span></label>
+            <input id="s1-funder-name" class="form-input" style="max-width:420px;" placeholder="e.g. TH_SPL_Starlight_ABS_01" />
           </div>
 
-<!-- Product -->
+          <!-- Funder Scheme -->
+          <div class="form-group">
+            <label class="form-label">Funder Scheme <span class="req">*</span></label>
+            <select id="s1-funder-scheme" class="form-select">
+              <option value="">Select scheme</option>
+              <option>ABS</option>
+              <option>ABL</option>
+            </select>
+          </div>
+
+          <!-- Product -->
           <div class="form-group">
             <label class="form-label">Product <span class="req">*</span></label>
-            <select id="s1-product" class="form-select" onchange="s1BuildName()">
+            <select id="s1-product" class="form-select">
               <option value="">Select product</option>
               <option>BCL</option>
               <option>SPL</option>
@@ -794,36 +804,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             <div class="field-note">Pulled from BE's biz_type</div>
           </div>
 
-          <!-- Tranche -->
-          <div class="form-group">
-            <label class="form-label">Tranche <span class="req">*</span></label>
-            <input class="form-input" id="s1-tranche" type="number" placeholder="e.g. 1" min="1" oninput="s1BuildName()" />
-          </div>
-
-<!-- Investor -->
-          <div class="form-group">
-            <label class="form-label">Investor <span class="req">*</span></label>
-            <input id="s1-investor" class="form-input" placeholder="e.g. JPM" />
-          </div>
-
-<!-- Funder Scheme -->
-          <div class="form-group">
-            <label class="form-label">Funder Scheme <span class="req">*</span></label>
-            <select id="s1-funder-scheme" class="form-select" onchange="s1BuildName()">
-              <option value="">Select scheme</option>
-              <option>ABS</option>
-              <option>ABL</option>
-            </select>
-          </div>
-
-          <!-- Funder Name: generated from the fields above (SPV Name, Product, Tranche, Funder Scheme), so it sits right below them -->
-          <div class="form-group" style="grid-column:1/-1;">
-            <label class="form-label">Funder Name <span class="req">*</span></label>
-            <input id="s1-funder-name" class="form-input" style="max-width:420px;background:#F3F4F6;color:#6B7280;cursor:not-allowed;" placeholder="Made from the fields above" readonly />
-            <div class="field-note">Made by the system from Region, Product, SPV Name, Funder Scheme and Tranche</div>
-          </div>
-
-<!-- Loan Type (MY only) — multi-select dropdown -->
+          <!-- Loan Type (MY only) — multi-select dropdown -->
           <div class="form-group" style="grid-column:1/-1;">
             <label class="form-label">Loan Type <span class="req">*</span> <span style="font-size:11px;color:#9CA3AF;font-weight:400;">(MY only)</span></label>
             <div class="multi-dd" id="loanTypeDD">
@@ -839,7 +820,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             <div class="field-note">Pulled from BE's sub_biz_type · Multiple selection allowed</div>
           </div>
 
-<!-- Originator -->
+          <!-- Originator -->
           <div class="form-group">
             <label class="form-label">Originator <span class="req">*</span></label>
             <select id="s1-originator" class="form-select">
@@ -849,7 +830,13 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             </select>
           </div>
 
-<!-- License (TH only) -->
+          <!-- Investor -->
+          <div class="form-group">
+            <label class="form-label">Investor <span class="req">*</span></label>
+            <input id="s1-investor" class="form-input" placeholder="e.g. JPM" />
+          </div>
+
+          <!-- License (TH only) -->
           <div class="form-group">
             <label class="form-label">License <span class="req">*</span> <span style="font-size:11px;color:#9CA3AF;font-weight:400;">(TH only)</span></label>
             <select id="s1-license" class="form-select">
@@ -859,7 +846,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             </select>
           </div>
 
-<!-- Supported Tenors -->
+          <!-- Supported Tenors -->
           <div class="form-group" style="grid-column:1/-1;">
             <label class="form-label">Supported Tenors <span class="req">*</span></label>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;" id="tenor-chips">
@@ -879,6 +866,26 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             <div class="field-note">Determines which tenors appear in Funder Fee Config · Multiple selection allowed</div>
           </div>
 
+        </div>
+      </div>
+    </div>
+
+    <!-- SPV & Tranche Info -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">SPV &amp; Tranche Info</div>
+        <div class="section-sub">Define the SPV entity and tranche number for this funder.</div>
+      </div>
+      <div class="section-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">SPV Name</label>
+            <input class="form-input" id="s1-spv" placeholder="e.g. TH_SPL_ABS_01" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tranche</label>
+            <input class="form-input" id="s1-tranche" type="number" placeholder="e.g. 1" min="1" />
+          </div>
         </div>
       </div>
     </div>
@@ -9540,7 +9547,7 @@ function ifApplyPrefill(d) {
       <div id="rb-sec-pa"><div class="form-hint">Unchanged from today: pick the Operation Modules, the Daily Reminders and the EOD Escalation Interval for pending approval tickets.</div></div>
 
       <div id="rb-sec-mr">
-        <div class="form-hint" style="margin:-4px 0 12px;">Reminds DE, BE or ops of a saved milestone of a funder (ABS Plan or Life cycle), and replaces the weekly schedule email. It is only sent inside the funder's Life cycle window. A Life cycle milestone is skipped for a funder whose date is not filled in.</div>
+        <div class="form-hint" style="margin:-4px 0 12px;">Reminds DE, BE or ops of a saved milestone of a funder (ABS Plan or Life cycle), and replaces the weekly schedule email. It is only sent for Ready and Live funders. A Life cycle milestone is skipped for a funder whose date is not filled in.</div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Ops flow <span class="req">*</span></label><select class="form-select" id="rb-c-flow" style="width:100%;" onchange="rbCfgFlow()"></select><div class="form-hint" style="margin-top:4px;">Each ops flow has its own funders and its own revolving milestones. Monthly milestones exist only in Flow B.</div></div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Milestone <span class="req">*</span></label><div class="rb-ms-wrap"><div class="rb-ms-box" id="rb-ms-box" onclick="document.getElementById('rb-ms-q').focus()"><span id="rb-ms-chips" style="display:contents;"></span><input id="rb-ms-q" placeholder="Select milestones" autocomplete="off" onfocus="rbMsShow(true)" oninput="rbMsRender()" /></div><div class="rb-ms-dd" id="rb-ms-dd"></div></div><div class="form-hint" id="rb-f-hint" style="margin-top:4px;"></div></div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Funders</label><div id="rb-f-funders" style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#374151;"></div><div class="form-hint" style="margin-top:4px;">Leave all ticked to apply the config to every funder in the flow.</div></div>
@@ -9593,17 +9600,20 @@ const RB_FIXED = {
   lc: [{ k: 'lc:last', name: 'Last Cutoff Date' }, { k: 'lc:lclose', name: 'Last Closing Date' }, { k: 'lc:rev', name: 'Revolving End Date' }, { k: 'lc:buy', name: 'Final Buyback Date' }]
 };
 const RB_FUNDERS = [
-  { k: 'pacific',   name: 'Pacific',     flow: 'abs',     c: '#1D4ED8', bg: '#DBEAFE', lc: { last: 1, lclose: 1, rev: 1, buy: 1 } },
-  { k: 'pacific2',  name: 'Pacific Two', flow: 'abs',     c: '#6D28D9', bg: '#EDE9FE', lc: { last: 1, lclose: 1, rev: 1 } },
-  { k: 'pioneer',   name: 'Pioneer',     flow: 'abs-net', c: '#047857', bg: '#D1FAE5', lc: {} },   // no Life cycle date filled in: no Life cycle reminder
-  { k: 'starlight', name: 'Starlight',   flow: 'abl',     c: '#B45309', bg: '#FEF3C7', lc: { rev: 1 } }
+  { k: 'pacific',   name: 'Pacific',     flow: 'abs',     status: 'Live', c: '#1D4ED8', bg: '#DBEAFE', lc: { last: 1, lclose: 1, rev: 1, buy: 1 } },
+  { k: 'pacific2',  name: 'Pacific Two', flow: 'abs',     status: 'Ready', c: '#6D28D9', bg: '#EDE9FE', lc: { last: 1, lclose: 1, rev: 1 } },
+  { k: 'pioneer',   name: 'Pioneer',     flow: 'abs-net', status: 'Live', c: '#047857', bg: '#D1FAE5', lc: {} },   // no Life cycle date filled in: no Life cycle reminder
+  { k: 'starlight', name: 'Starlight',   flow: 'abl',     status: 'Ready', c: '#B45309', bg: '#FEF3C7', lc: { rev: 1 } },
+  { k: 'sunrise',   name: 'Sunrise',     flow: 'abs',     status: 'Draft', c: '#BE185D', bg: '#FCE7F3', lc: {} }   // a Draft funder: no reminder is sent for it
 ];
+/* Reminders are only sent for Ready and Live funders. Draft funders are not listed in the pickers and never get a message. */
+const rbIsReady = f => f.status === 'Ready' || f.status === 'Live';
 /* A Life cycle milestone is only sent for a funder whose date is filled in (the Life cycle dates are optional). Other milestones are not affected. */
 const rbLcSet = (f, ms) => !/^lc:/.test(ms) || !!(f.lc && f.lc[ms.slice(3)]);
 const rbFunder = k => RB_FUNDERS.find(f => f.k === k) || { name: k, c: '#374151', bg: '#F3F4F6', flow: '' };
 const rbFlowLetter = k => 'ABC'[RB_FLOWS.findIndex(f => f.k === k)] || '';
-const rbFundersOf = flow => RB_FUNDERS.filter(f => f.flow === flow);
-let rbFilter = RB_FUNDERS.map(f => f.k);   // funders shown in the preview
+const rbFundersOf = flow => RB_FUNDERS.filter(f => f.flow === flow && rbIsReady(f));
+let rbFilter = RB_FUNDERS.filter(rbIsReady).map(f => f.k);   // funders shown in the preview
 let rbFlowF = 'all', rbTE = 'all';         // Notif Config filters: ops flow, target event
 /* Who is tagged lives on the milestone: the PIC column of the ops flow's Milestone Configuration (emails, SeaTalk finds each person).
    Life cycle milestones are not in an ops flow, so they tag @all. */
@@ -9684,7 +9694,8 @@ const RB_EVENTS = [
   { d: 20, f: 'starlight', ms: 'rev:Weekly Sale Notice Date' },
   { d: 20, f: 'starlight', ms: 'rev:Weekly Deposit Date' },
   { d: 19, f: 'pacific',   ms: 'lc:last' },
-  { d: 19, f: 'pioneer',   ms: 'lc:last' }   // Pioneer has no Last Cutoff Date, so this one is never sent
+  { d: 19, f: 'pioneer',   ms: 'lc:last' },   // Pioneer has no Last Cutoff Date, so this one is never sent
+  { d: 17, f: 'sunrise',   ms: 'rev:Weekly Cutoff Date' }   // Sunrise is a Draft funder, so this one is never sent
 ];
 /* Weekly digest: not configurable. Sent on SeaTalk every Monday at 09:30 SGT, listing all milestones of that week (Mon to Sun). This portal is TH, so there is one digest. */
 const RB_DIGEST = { day: 'Mon', time: '09:30' };
@@ -9755,8 +9766,7 @@ function rbModalHint() {
   const el = document.getElementById('rb-f-hint'), n = rbMsSel.length;
   rbTagInfo();
   if (!n) { el.textContent = 'Pick one or more. Several milestones share one config, with the same funders and reminders.'; return; }
-  const wins = [...new Set(rbMsSel.map(k => RB_SRC[rbMs(k).src].win))];
-  el.textContent = 'Runs during: ' + wins.join(', ') + ' (from the funder\'s Life cycle dates; a Life cycle milestone is skipped for a funder whose date is empty)' + (n > 1 ? '. These ' + n + ' milestones share this one config.' : '');
+  el.textContent = 'Sent for Ready and Live funders only. A Life cycle milestone is skipped for a funder whose date is empty' + (n > 1 ? '. These ' + n + ' milestones share this one config.' : '');
 }
 let rbEdit = null, rbIsEdit = false;
 /* "Who is tagged" in the config modal: ops flow milestones take their PIC from the table (nothing to show); Life cycle ones tag @all */
@@ -9875,7 +9885,7 @@ function rbSendDay(d, days) { let x = d; while (days > 0) { x--; const wd = (x -
 /* every active rule of the funder's ops flow that matches the event gives one reminder line */
 function rbEventsFor(ev) {
   const f = rbFunder(ev.f);
-  if (!rbFilter.includes(ev.f) || !rbLcSet(f, ev.ms)) return [];
+  if (!rbFilter.includes(ev.f) || !rbIsReady(f) || !rbLcSet(f, ev.ms)) return [];
   const m = rbMs(ev.ms);
   const out = [];
   RB_RULES.filter(r => r.on && r.flow === f.flow && r.ms === ev.ms && (!r.funders || !r.funders.length || r.funders.includes(ev.f)))
@@ -9884,10 +9894,10 @@ function rbEventsFor(ev) {
 }
 function rbPreview() {
   const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  document.getElementById('rb-fbar').innerHTML = '<span style="font-size:12px;color:#6B7280;margin-right:10px;">Funders</span>' + RB_FUNDERS.map(f => `<span class="rb-fbtn${rbFilter.includes(f.k) ? ' on' : ''}" onclick="rbFilt('${f.k}')"><span class="rb-fdot" style="background:${f.c};"></span>${f.name}<span style="color:#9CA3AF;font-weight:400;">· ${rbFlowLetter(f.flow)}</span></span>`).join('');
+  document.getElementById('rb-fbar').innerHTML = '<span style="font-size:12px;color:#6B7280;margin-right:10px;">Funders</span>' + RB_FUNDERS.filter(rbIsReady).map(f => `<span class="rb-fbtn${rbFilter.includes(f.k) ? ' on' : ''}" onclick="rbFilt('${f.k}')"><span class="rb-fdot" style="background:${f.c};"></span>${f.name}<span style="color:#9CA3AF;font-weight:400;">· ${rbFlowLetter(f.flow)}</span></span>`).join('');
   const dg = RB_DIGEST;
   /* the digest lists every milestone of the week for the ticked funders, whether or not a reminder config exists */
-  const dayEvs = d => RB_EVENTS.filter(e => e.d === d && rbFilter.includes(e.f) && rbLcSet(rbFunder(e.f), e.ms)).map(e => { const m = rbMs(e.ms); return { e: e, m: m, fn: rbFunder(e.f), special: !!e.initial || m.src === 'dd' }; }).sort((a, b) => RB_FUNDERS.findIndex(f => f.k === a.fn.k) - RB_FUNDERS.findIndex(f => f.k === b.fn.k));
+  const dayEvs = d => RB_EVENTS.filter(e => e.d === d && rbFilter.includes(e.f) && rbIsReady(rbFunder(e.f)) && rbLcSet(rbFunder(e.f), e.ms)).map(e => { const m = rbMs(e.ms); return { e: e, m: m, fn: rbFunder(e.f), special: !!e.initial || m.src === 'dd' }; }).sort((a, b) => RB_FUNDERS.findIndex(f => f.k === a.fn.k) - RB_FUNDERS.findIndex(f => f.k === b.fn.k));
   document.getElementById('rb-dg-line').innerHTML = `<b>Weekly digest</b> · fixed, no config needed · sent on SeaTalk every Monday at ${dg.time} SGT · lists all milestones of that week, Mon to Sun`;
   // the weekly digest is a plain text message (SeaTalk), grouped by day
   const dl = ['[Weekly milestone digest · TH] Mon 16 to Sun 22 Nov 2026'];
@@ -10167,13 +10177,6 @@ function tcEditSubmit() {
 }
 </script>
 <script>
-/* Funder Name is made by the system: Region_Product_SPVName_Scheme_Tranche (Tranche as 2 digits), e.g. TH_SPL_dffd_ABS_01 */
-function s1BuildName() {
-  const v = id => ((document.getElementById(id) || {}).value || '').trim();
-  const tr = v('s1-tranche'), parts = ['TH', v('s1-product'), v('s1-spv'), v('s1-funder-scheme'), tr ? tr.padStart(2, '0') : ''];
-  const el = document.getElementById('s1-funder-name');
-  if (el) el.value = parts.slice(1).every(Boolean) ? parts.join('_') : '';
-}
 /* Confirmation pop-up: only on Save draft and on Exit (Back on step 1). Back and Next between steps move straight on. */
 let obConfirmAction = null;
 function obConfirm(kind) {
