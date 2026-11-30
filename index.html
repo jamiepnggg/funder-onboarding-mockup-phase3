@@ -1795,6 +1795,16 @@ tr.drag-over { border-top: 2px solid #2563EB; }
         </div>
         <div class="form-hint" style="margin-top:6px;">Applies to all milestone offset values in this template</div>
       </div>
+      <!-- PIC email rules: switches to try different email validations (mockup only, applies to every PIC box in the mockup) -->
+      <div style="padding:14px 20px;border-bottom:1px solid #F3F4F6;background:#FAFAFB;">
+        <div style="font-size:12px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">PIC email rules <span style="font-weight:400;text-transform:none;letter-spacing:0;">· try them here, the format check (one @, a domain with a dot, no spaces) is always on</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:12.5px;color:#374151;">
+          <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="picr-lower" onchange="picRulesChange()"> Turn emails to lower case</label>
+          <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="picr-max" onchange="picRulesChange()"> Max length <input type="number" id="picr-maxn" value="254" min="5" max="254" style="width:64px;padding:3px 6px;border:1px solid #D1D5DB;border-radius:5px;font-size:12px;" onchange="picRulesChange()"> characters</label>
+          <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="picr-dom" checked onchange="picRulesChange()"> Company domains only <input type="text" id="picr-domv" value="shopee.com, monee.com" style="width:170px;padding:3px 6px;border:1px solid #D1D5DB;border-radius:5px;font-size:12px;" onchange="picRulesChange()" placeholder="example.com, other.com"></label>
+          <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="picr-ex" onchange="picRulesChange()"> Must exist on SeaTalk <span style="color:#9CA3AF;" id="picr-exhint"></span></label>
+        </div>
+      </div>
       <div class="section-body" style="padding:0;">
         <div class="tbl-wrap">
           <table id="milestone-config-table">
@@ -5780,11 +5790,40 @@ function picRefresh(scope, i, focus, err, bad) {
   if (focus || bad) inp.focus();
   if (scope !== 'cfg' && typeof rbRenderRules === 'function') { rbRenderRules(); rbPreview(); }
 }
+/* PIC email rules. The format check is always on; the others are switches (panel above the revolving milestone table) to try in the mockup. */
+const PIC_RULES = { lower: false, max: false, maxn: 254, dom: true, doms: ['shopee.com', 'monee.com'],   // only @shopee.com and @monee.com emails are accepted
+   exist: false };
+const SEATALK_USERS = ['de.pic@monee.com', 'be.pic@monee.com', 'ops.pic@monee.com', 'ops.two@shopee.com', 'finance@shopee.com'];   // sample SeaTalk directory
+function picRulesChange() {
+  const g = id => document.getElementById(id);
+  PIC_RULES.lower = g('picr-lower').checked; PIC_RULES.max = g('picr-max').checked; PIC_RULES.maxn = Math.max(5, Math.min(254, parseInt(g('picr-maxn').value, 10) || 254));
+  PIC_RULES.dom = g('picr-dom').checked; PIC_RULES.doms = g('picr-domv').value.split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+  PIC_RULES.exist = g('picr-ex').checked;
+  g('picr-exhint').textContent = PIC_RULES.exist ? '(sample users: ' + SEATALK_USERS.join(', ') + ')' : '';
+}
+function picCheck(x) {   // returns a reason when the entry is rejected, '' when it is fine
+  const R = PIC_RULES, e = R.lower ? x.toLowerCase() : x;
+  if (!PIC_EMAIL.test(e)) return 'format';
+  if (R.max && e.length > R.maxn) return 'long';
+  if (R.dom && !R.doms.includes(e.split('@')[1].toLowerCase())) return 'domain';
+  if (R.exist && !SEATALK_USERS.includes(e.toLowerCase())) return 'exist';
+  return '';
+}
 function picAdd(scope, i, el, refocus) {
-  const parts = el.value.split(/[\s,;]+/).filter(Boolean); if (!parts.length) return;
-  const l = picListOf(scope, i), bad = parts.filter(x => !PIC_EMAIL.test(x));
-  parts.filter(x => PIC_EMAIL.test(x) && !l.includes(x)).forEach(x => l.push(x));
-  picRefresh(scope, i, refocus, bad.length ? bad.join(', ') + (bad.length > 1 ? ' are not valid email addresses' : ' is not a valid email address') : '', bad.join(' '));
+  const R = PIC_RULES, parts = el.value.split(/[\s,;]+/).filter(Boolean); if (!parts.length) return;
+  const l = picListOf(scope, i), why = { format: [], long: [], domain: [], exist: [] };
+  parts.forEach(x => {
+    const e = R.lower ? x.toLowerCase() : x, r = picCheck(x);
+    if (r) { why[r].push(x); return; }
+    if (!l.includes(e)) l.push(e);   // an email already in the cell is ignored
+  });
+  const many = a => a.length > 1, msg = [];
+  if (why.format.length) msg.push(why.format.join(', ') + (many(why.format) ? ' are not valid email addresses' : ' is not a valid email address'));
+  if (why.long.length) msg.push(why.long.join(', ') + (many(why.long) ? ' are' : ' is') + ' longer than ' + R.maxn + ' characters');
+  if (why.domain.length) msg.push(why.domain.join(', ') + (many(why.domain) ? ' are' : ' is') + ' not a company email (allowed: ' + R.doms.join(', ') + ')');
+  if (why.exist.length) msg.push(why.exist.join(', ') + (many(why.exist) ? ' were' : ' was') + ' not found on SeaTalk');
+  const bad = [].concat(why.format, why.long, why.domain, why.exist);
+  picRefresh(scope, i, refocus, msg.join('. '), bad.join(' '));
 }
 function picDel(scope, i, j) { picListOf(scope, i).splice(j, 1); picRefresh(scope, i, false); }
 
@@ -9702,7 +9741,7 @@ const RB_DIGEST = { day: 'Mon', time: '09:30' };
 RB_RULES.forEach(r => { r.cfg = 10 + r.id; });
 /* sample data: seed the PIC emails that used to come from the role directory */
 (function () {
-  const seed = { DE: 'de.pic@example.com', BE: 'be.pic@example.com', OPS: 'ops.pic@example.com' };
+  const seed = { DE: 'de.pic@monee.com', BE: 'be.pic@monee.com', OPS: 'ops.pic@monee.com' };
   RB_RULES.forEach(r => {
     const emails = r.owners.map(o => seed[o]), c = rbColOf(r.flow, r.ms);
     if (c) c.pic = [...new Set((c.pic || []).concat(emails))]; else r.pic = emails;
