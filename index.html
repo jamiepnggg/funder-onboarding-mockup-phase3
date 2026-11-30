@@ -1182,7 +1182,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             <div style="display:flex;gap:0;">
               <input type="number" class="form-input" id="is-pool-size" value="145" style="border-radius:6px 0 0 6px;border-right:none;" oninput="isRecalc()" />
               <select class="form-select" id="is-pool-unit" style="width:110px;border-radius:0 6px 6px 0;border-left:1px solid #D1D5DB;" onchange="isRecalc()">
-                <option>Mil USD</option><option>Bil USD</option><option>Mil MYR</option>
+                <option>Mil USD</option><option>Bil USD</option><option>Mil MYR</option><option>Mil THB</option>
               </select>
             </div>
           </div>
@@ -1193,7 +1193,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
           <thead>
             <tr style="background:#F9FAFB;">
               <th style="padding:9px 14px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Tranche</th>
-              <th style="padding:9px 14px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Size (USD'm)</th>
+              <th style="padding:9px 14px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;" id="is-th-size">Size (USD'm)</th>
               <th style="padding:9px 14px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">% of Pool</th>
               <th style="padding:9px 14px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Compulsory</th>
             </tr>
@@ -1201,7 +1201,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
           <tbody>
             <tr style="border-bottom:1px solid #F3F4F6;">
               <td style="padding:12px 14px;"><div style="display:flex;align-items:center;gap:10px;"><div style="width:32px;height:32px;border-radius:50%;background:#1D4ED8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;">S</div><div><div style="font-size:13px;font-weight:600;color:#111827;">Senior tranche</div><div style="font-size:11px;color:#9CA3AF;">Priority 1</div></div></div></td>
-              <td style="padding:12px 14px;"><div style="display:flex;gap:0;align-items:center;"><input type="number" id="is-senior" class="form-input" value="107" style="width:90px;border-radius:6px 0 0 6px;border-right:none;" oninput="isRecalc()" /><span style="background:#F9FAFB;border:1px solid #D1D5DB;border-left:none;border-radius:0 6px 6px 0;padding:0 10px;display:flex;align-items:center;font-size:12px;color:#6B7280;align-self:stretch;">USD'm</span><span class="req" style="margin-left:6px;">*</span></div></td>
+              <td style="padding:12px 14px;"><div style="display:flex;gap:0;align-items:center;"><input type="number" id="is-senior" class="form-input" value="107" style="width:90px;border-radius:6px 0 0 6px;border-right:none;" oninput="isRecalc()" /><span style="background:#F9FAFB;border:1px solid #D1D5DB;border-left:none;border-radius:0 6px 6px 0;padding:0 10px;display:flex;align-items:center;font-size:12px;color:#6B7280;align-self:stretch;" id="is-senior-unit">USD'm</span><span class="req" style="margin-left:6px;">*</span></div></td>
               <td style="padding:12px 14px;font-size:13px;color:#374151;" id="is-senior-pct">73.79%</td>
               <td style="padding:12px 14px;"><div class="toggle" id="is-senior-toggle" onclick="this.classList.toggle('off')"></div></td>
             </tr>
@@ -1235,7 +1235,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
               <th style="padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Initial Loan List Date <span data-lctip="loanlist"></span></th>
               <th style="padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Closing Date <span data-lctip="closing"></span></th>
               <th style="padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Initial Reporting Date <span data-lctip="report"></span></th>
-              <th style="padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Amount (USD'm)</th>
+              <th style="padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;" id="dd-th-amt">Amount (USD'm)</th>
               <th style="padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">% of Pool</th>
               <th style="width:60px;border-bottom:1px solid #E5E7EB;"></th>
             </tr>
@@ -2007,12 +2007,12 @@ tr.drag-over { border-top: 2px solid #2563EB; }
         <!-- Issue Size -->
         <div class="rv-section" style="margin-top:20px;">
           <div class="rv-section-title">Issue Size</div>
-          <div class="rv-row"><span class="rv-label">Issued pool size</span><span class="rv-value">145 Mil USD</span></div>
+          <div class="rv-row"><span class="rv-label">Issued pool size</span><span class="rv-value" id="rv-pool-val">145 Mil USD</span></div>
           <div class="rv-row" style="align-items:flex-start;">
             <span class="rv-label" style="padding-top:2px;">Tranche Allocation</span>
             <div style="flex:1;">
               <table class="rv-table">
-                <thead><tr><th>Tranche</th><th style="width:100px;">Size (USD'm)</th><th style="width:90px;">% of Pool</th><th style="width:90px;">Compulsory</th></tr></thead>
+                <thead><tr><th>Tranche</th><th style="width:100px;" id="rv-th-size">Size (USD'm)</th><th style="width:90px;">% of Pool</th><th style="width:90px;">Compulsory</th></tr></thead>
                 <tbody>
                   <tr><td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:20px;height:20px;border-radius:50%;background:#1D4ED8;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">S</span>Senior tranche</span></td><td>107</td><td>73.79%</td><td><span style="color:#16A34A;font-size:12px;">● On</span></td></tr>
                   <tr><td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:20px;height:20px;border-radius:50%;background:#16A34A;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">J</span>Junior tranche</span></td><td>38.00</td><td>26.21%</td><td><span style="color:#9CA3AF;font-size:12px;">● Off</span></td></tr>
@@ -2025,7 +2025,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             <span class="rv-label" style="padding-top:2px;">Drawdown Schedule</span>
             <div style="flex:1;">
               <table class="rv-table">
-                <thead><tr><th>Drawdown</th><th style="width:150px;">Initial Cutoff Date</th><th style="width:150px;">Initial Loan List Date</th><th style="width:130px;">Closing Date</th><th style="width:150px;">Initial Reporting Date</th><th style="width:100px;">Amount (USD'm)</th><th style="width:90px;">% of Pool</th></tr></thead>
+                <thead><tr><th>Drawdown</th><th style="width:150px;">Initial Cutoff Date</th><th style="width:150px;">Initial Loan List Date</th><th style="width:130px;">Closing Date</th><th style="width:150px;">Initial Reporting Date</th><th style="width:100px;" id="rv-th-amt">Amount (USD'm)</th><th style="width:90px;">% of Pool</th></tr></thead>
                 <tbody id="rv-dd-tbody"></tbody>
               </table>
             </div>
@@ -4221,14 +4221,14 @@ function renderIssueSize(){
     ? `<label class="form-label" style="margin-bottom:4px;">Issued pool size <span style="color:#DC2626;">*</span></label>
        <div style="display:flex;gap:8px;align-items:center;">
          <input class="form-input" id="ie-pool" type="number" min="0" value="${ISSUE.pool}" oninput="onIssueInput()" style="width:200px;" />
-         <select class="form-select" id="ie-cur" style="width:110px;">${['Mil USD','Mil MYR','Mil THB'].map(c=>`<option${ISSUE.currency===c?' selected':''}>${c}</option>`).join('')}</select>
+         <select class="form-select" id="ie-cur" style="width:110px;" onchange="onIssueInput()">${['Mil USD','Mil MYR','Mil THB'].map(c=>`<option${ISSUE.currency===c?' selected':''}>${c}</option>`).join('')}</select>
        </div>`
     : `<div class="view-label" style="margin-bottom:4px;">Issued pool size</div>
        <div style="font-size:13px;font-weight:600;color:#111827;">${issFmt(ISSUE.pool)} ${ISSUE.currency}</div>`;
   // Senior size cell
   const seniorSizeCell = issueEdit
-    ? `<div style="display:flex;gap:6px;align-items:center;"><input class="form-input" id="ie-senior" type="number" min="0" value="${ISSUE.senior}" oninput="onIssueInput()" style="width:110px;" /><span style="font-size:12px;color:#9CA3AF;">USD'm</span><span style="color:#DC2626;">*</span></div>`
-    : `${issFmt(ISSUE.senior)} USD'm`;
+    ? `<div style="display:flex;gap:6px;align-items:center;"><input class="form-input" id="ie-senior" type="number" min="0" value="${ISSUE.senior}" oninput="onIssueInput()" style="width:110px;" /><span class="ie-unit" style="font-size:12px;color:#9CA3AF;">${issUnit(ISSUE.currency)}</span><span style="color:#DC2626;">*</span></div>`
+    : `${issFmt(ISSUE.senior)} ${issUnit(ISSUE.currency)}`;
   const seniorTog = `<div class="toggle${ISSUE.seniorComp?'':' off'}"${issueEdit?' onclick="toggleIssueComp(\'senior\',this)"':' style="pointer-events:none;"'}></div>`;
   const juniorTog = `<div class="toggle${ISSUE.juniorComp?'':' off'}"${issueEdit?' onclick="toggleIssueComp(\'junior\',this)"':' style="pointer-events:none;"'}></div>`;
   const warn = issueEdit ? `<div id="ie-warn" style="color:#DC2626;font-size:12px;margin-top:8px;display:none;">Values must be 0 or greater.</div>` : '';
@@ -4245,7 +4245,7 @@ function renderIssueSize(){
     <table style="width:100%;border-collapse:collapse;">
       <thead><tr style="background:#F9FAFB;">
         <th style="padding:9px 14px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Tranche</th>
-        <th style="padding:9px 14px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Size (USD'm)</th>
+        <th style="padding:9px 14px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;" id="ie-th-size">Size (${issUnit(ISSUE.currency)})</th>
         <th style="padding:9px 14px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">% of Pool</th>
         <th style="padding:9px 14px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Compulsory</th>
       </tr></thead>
@@ -4258,13 +4258,13 @@ function renderIssueSize(){
         </tr>
         <tr style="border-bottom:1px solid #F3F4F6;background:#FAFAFA;">
           <td style="padding:12px 14px;"><div style="display:flex;align-items:center;gap:10px;"><div style="width:30px;height:30px;border-radius:50%;background:#16A34A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">J</div><div><div style="font-size:13px;font-weight:600;color:#111827;">Junior tranche</div><div style="font-size:11px;color:#9CA3AF;">Priority 2 — residual</div></div></div></td>
-          <td style="padding:12px 14px;font-size:13px;color:#374151;" id="ie-junior-size">${issFmt(d.junior)} USD'm</td>
+          <td style="padding:12px 14px;font-size:13px;color:#374151;" id="ie-junior-size">${issFmt(d.junior)} ${issUnit(ISSUE.currency)}</td>
           <td style="padding:12px 14px;font-size:13px;color:#374151;" id="ie-junior-pct">${d.jPct.toFixed(2)}%</td>
           <td style="padding:12px 14px;">${juniorTog}</td>
         </tr>
         <tr>
           <td style="padding:10px 14px;font-size:13px;font-weight:700;color:#111827;">Total issued pool</td>
-          <td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ie-total">${issFmt(ISSUE.pool)} USD'm</td>
+          <td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ie-total">${issFmt(ISSUE.pool)} ${issUnit(ISSUE.currency)}</td>
           <td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;">100%</td>
           <td></td>
         </tr>
@@ -4274,14 +4274,15 @@ function renderIssueSize(){
 function startIssueEdit(){ issueEdit = true; renderIssueSize(); }
 function cancelIssueSize(){ issueEdit = false; renderIssueSize(); }
 function onIssueInput(){
+  document.querySelectorAll('.ie-unit').forEach(e => { e.textContent = ieUnit(); }); const _th = document.getElementById('ie-th-size'); if (_th) _th.textContent = 'Size (' + ieUnit() + ')';
   ISSUE.pool = issNum(document.getElementById('ie-pool').value);
   ISSUE.senior = issNum(document.getElementById('ie-senior').value);
   const d = issDerived();
   const set = (id,t)=>{ const el=document.getElementById(id); if(el) el.textContent=t; };
   set('ie-senior-pct', d.sPct.toFixed(2)+'%');
-  set('ie-junior-size', issFmt(d.junior)+" USD'm");
+  set('ie-junior-size', issFmt(d.junior)+' '+ieUnit());
   set('ie-junior-pct', d.jPct.toFixed(2)+'%');
-  set('ie-total', issFmt(ISSUE.pool)+" USD'm");
+  set('ie-total', issFmt(ISSUE.pool)+' '+ieUnit());
   // Validation: numbers only need to be non-negative.
   const bad = ISSUE.pool < 0 || ISSUE.senior < 0;
   const w=document.getElementById('ie-warn'); if(w) w.style.display = bad?'':'none';
@@ -6966,6 +6967,11 @@ function vtReportGotoAutoReport() {
   setTimeout(() => toast.classList.remove('visible'), 2500);
 }
 
+/* Unit label of an amount, from the Issued Pool Size currency: 'Mil THB' -> THB'm, 'Bil USD' -> USD'b. Tranche sizes and drawdown amounts follow it. */
+function issUnit(v) { const p = String(v || 'Mil USD').split(' '); return (p[1] || 'USD') + (p[0] === 'Bil' ? "'b" : "'m"); }
+function ddUnit() { const el = document.getElementById('is-pool-unit'); return issUnit(el ? el.value : 'Mil USD'); }
+function ieUnit() { const el = document.getElementById('ie-cur'); return issUnit(el ? el.value : ISSUE.currency); }
+
 /* ── Issue Size auto-calc ── */
 function isRecalc() {
   const pool = parseFloat(document.getElementById('is-pool-size')?.value) || 0;
@@ -6983,7 +6989,7 @@ function isRecalc() {
   set('is-junior-val',  junior.toFixed(2));
   set('is-senior-pct',  seniorPct + '%');
   set('is-junior-pct',  juniorPct + '%');
-  set('is-total-val',   pool + " USD'm");
+  set('is-total-val',   pool + ' ' + ddUnit());
   const usdInput = document.getElementById('is-ticket-usd-input');
   if (usdInput) usdInput.value = ticketUSD;
   const countInput = document.getElementById('is-loan-count-input');
@@ -7012,7 +7018,7 @@ function ddRender() {
       <td style="padding:12px 8px;"><input type="date" class="form-input" value="${d.report || ''}" style="width:128px;" oninput="ddSet(${i},'report',this)" /></td>
       <td style="padding:12px 8px;"><div style="display:flex;gap:0;align-items:center;">
         <input type="number" min="0" value="${d.amt}" class="form-input" style="width:90px;border-radius:6px 0 0 6px;border-right:none;" oninput="ddSet(${i},'amt',this)" />
-        <span style="background:#F9FAFB;border:1px solid #D1D5DB;border-left:none;border-radius:0 6px 6px 0;padding:0 10px;display:flex;align-items:center;font-size:12px;color:#6B7280;align-self:stretch;">USD'm</span></div></td>
+        <span style="background:#F9FAFB;border:1px solid #D1D5DB;border-left:none;border-radius:0 6px 6px 0;padding:0 10px;display:flex;align-items:center;font-size:12px;color:#6B7280;align-self:stretch;" class="dd-unit">${ddUnit()}</span></div></td>
       <td style="padding:12px 8px;font-size:13px;color:#374151;" id="dd-pct-${i}">0%</td>
       <td style="padding:12px 8px;"><button class="tbl-act-link" style="color:${DRAWDOWNS.length > 1 ? '#DC2626' : '#D1D5DB'};" ${DRAWDOWNS.length > 1 ? '' : 'disabled'} onclick="ddRemove(${i})">Remove</button></td>
     </tr>`).join('');
@@ -7038,21 +7044,27 @@ function ddRemove(i) {
 }
 function ddUpdate() {
   const pool = parseFloat((document.getElementById('is-pool-size') || {}).value) || 0;
+  // Tranche sizes and drawdown amounts are in the currency chosen for the Issued Pool Size
+  const _u = ddUnit(), _tx = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  _tx('is-th-size', 'Size (' + _u + ')'); _tx('is-senior-unit', _u); _tx('dd-th-amt', 'Amount (' + _u + ')');
+  _tx('rv-th-size', 'Size (' + _u + ')'); _tx('rv-th-amt', 'Amount (' + _u + ')');
+  _tx('rv-pool-val', pool + ' ' + ((document.getElementById('is-pool-unit') || {}).value || 'Mil USD'));
+  document.querySelectorAll('.dd-unit').forEach(e => { e.textContent = _u; });
   const sum = DRAWDOWNS.reduce((s, d) => s + d.amt, 0);
   DRAWDOWNS.forEach((d, i) => {
     const el = document.getElementById('dd-pct-' + i);
     if (el) el.textContent = (pool > 0 ? (d.amt / pool * 100).toFixed(2) : '0.00') + '%';
   });
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set('dd-total-val', (Math.round(sum * 100) / 100) + " USD'm");
+  set('dd-total-val', (Math.round(sum * 100) / 100) + ' ' + ddUnit());
   set('dd-total-pct', (pool > 0 ? (sum / pool * 100).toFixed(2) : '0.00') + '%');
   const diff = Math.round((pool - sum) * 100) / 100;
   const dates = DRAWDOWNS.map(d => d.date).filter(Boolean);   // every date is optional; the checks run on the filled ones
   const ordered = dates.every((x, i) => i === 0 || x > dates[i - 1]);
   let msg, color;
   if (diff === 0) { msg = '✓ Drawdowns add up to the issued pool size'; color = '#16A34A'; }
-  else if (diff > 0) { msg = '⚠ ' + diff + " USD'm of the issued pool is not scheduled yet"; color = '#D97706'; }
-  else { msg = '✗ Drawdowns exceed the issued pool size by ' + Math.abs(diff) + " USD'm"; color = '#DC2626'; }
+  else if (diff > 0) { msg = '⚠ ' + diff + ' ' + ddUnit() + ' of the issued pool is not scheduled yet'; color = '#D97706'; }
+  else { msg = '✗ Drawdowns exceed the issued pool size by ' + Math.abs(diff) + ' ' + ddUnit(); color = '#DC2626'; }
   // Every Initial Cutoff Date must be on or before the Revolving End Date (Life cycle)
   const revEnd = (document.getElementById('lc-rev-end') || {}).value || '';
   const outside = [];
@@ -7305,14 +7317,14 @@ function ddLiveRender() {
   const sum = Math.round(rows.reduce((s, r) => s + r.amt, 0) * 100) / 100;
   const pct = n => (pool > 0 ? (n / pool * 100).toFixed(2) : '0.00') + '%';
   body.innerHTML = `<table style="width:100%;border-collapse:collapse;">
-      <thead><tr>${th('#')}${th('Initial Cutoff Date', 'cutoff')}${th('Initial Loan List Date', 'loanlist')}${th('Closing Date', 'closing')}${th('Initial Reporting Date', 'report')}${th("Amount (USD'm)")}${th('% of Pool')}</tr></thead>
+      <thead><tr>${th('#')}${th('Initial Cutoff Date', 'cutoff')}${th('Initial Loan List Date', 'loanlist')}${th('Closing Date', 'closing')}${th('Initial Reporting Date', 'report')}${th('Amount (' + issUnit(ISSUE.currency) + ')')}${th('% of Pool')}</tr></thead>
       <tbody>${rows.map((r, i) => `<tr style="border-bottom:1px solid #F3F4F6;">
         <td style="${td}color:#9CA3AF;font-size:12px;">${i + 1}</td>
         <td style="${td}">${ddLiveEdit ? input(i, 'date') : f(r.date)} <span id="ddl-msg-${i}" style="font-size:12px;color:#DC2626;"></span></td>
         <td style="${td}">${f(r.date)}</td>
         <td style="${td}">${closing(r, i)}</td>
         <td style="${td}">${report(r, i)}</td>
-        <td style="${td}">${ddLiveEdit ? `<div style="display:flex;align-items:center;"><input type="number" min="0" class="form-input" id="ddl-amt-${i}" value="${r.amt}" style="width:90px;border-radius:6px 0 0 6px;border-right:none;" oninput="ddLiveSet(${i},'amt',this.value)" /><span style="background:#F9FAFB;border:1px solid #D1D5DB;border-left:none;border-radius:0 6px 6px 0;padding:0 10px;display:flex;align-items:center;font-size:12px;color:#6B7280;align-self:stretch;">USD'm</span></div>` : r.amt}</td>
+        <td style="${td}">${ddLiveEdit ? `<div style="display:flex;align-items:center;"><input type="number" min="0" class="form-input" id="ddl-amt-${i}" value="${r.amt}" style="width:90px;border-radius:6px 0 0 6px;border-right:none;" oninput="ddLiveSet(${i},'amt',this.value)" /><span style="background:#F9FAFB;border:1px solid #D1D5DB;border-left:none;border-radius:0 6px 6px 0;padding:0 10px;display:flex;align-items:center;font-size:12px;color:#6B7280;align-self:stretch;">${issUnit(ISSUE.currency)}</span></div>` : r.amt}</td>
         <td style="${td}" id="ddl-pct-${i}">${pct(r.amt)}</td></tr>`).join('')}
         <tr><td colspan="5" style="padding:10px 14px;font-size:13px;font-weight:700;color:#111827;">Total</td>
           <td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ddl-total">${sum}</td><td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ddl-total-pct">${pct(sum)}</td></tr>
@@ -7352,10 +7364,10 @@ function ddLiveUpdate() {
   if (st) {
     const parts = [];
     if (ddLiveEdit && !ordered) parts.push('Initial Cutoff Dates must be in ascending order');
-    if (ddLiveEdit && over) parts.push("✗ Drawdowns exceed the issued pool size (" + pool + " USD'm) by " + Math.abs(diff) + " USD'm");
+    if (ddLiveEdit && over) parts.push("✗ Drawdowns exceed the issued pool size (" + pool + ' ' + issUnit(ISSUE.currency) + ') by ' + Math.abs(diff) + ' ' + issUnit(ISSUE.currency));
     st.textContent = parts.join(' · ');
     st.style.color = '#DC2626';
-    if (ddLiveEdit && !over && diff > 0 && !parts.length) { st.style.color = '#D97706'; st.textContent = '⚠ ' + diff + " USD'm of the issued pool is not scheduled yet"; }
+    if (ddLiveEdit && !over && diff > 0 && !parts.length) { st.style.color = '#D97706'; st.textContent = '⚠ ' + diff + ' ' + issUnit(ISSUE.currency) + ' of the issued pool is not scheduled yet'; }
   }
   const note = document.getElementById('ddl-shift');
   if (note) {
@@ -7365,7 +7377,7 @@ function ddLiveUpdate() {
       if (r.date !== DD_LIVE[i].date) moves.push('Drawdown ' + (i + 1) + ' Initial Cutoff Date ' + f(DD_LIVE[i].date) + ' → ' + f(r.date));
       if (r.closing !== DD_LIVE[i].closing) moves.push('Drawdown ' + (i + 1) + ' Closing Date ' + f(DD_LIVE[i].closing) + ' → ' + f(r.closing));
       if ((r.report || '') !== (DD_LIVE[i].report || '')) moves.push('Drawdown ' + (i + 1) + ' Initial Reporting Date ' + f(DD_LIVE[i].report) + ' → ' + f(r.report));
-      if (r.amt !== DD_LIVE[i].amt) moves.push('Drawdown ' + (i + 1) + " Amount " + DD_LIVE[i].amt + ' → ' + r.amt + " USD'm");
+      if (r.amt !== DD_LIVE[i].amt) moves.push('Drawdown ' + (i + 1) + " Amount " + DD_LIVE[i].amt + ' → ' + r.amt + ' ' + issUnit(ISSUE.currency));
     });
     note.style.display = moves.length ? '' : 'none';
     note.textContent = moves.length ? '⚠ ' + moves.join(' · ') + '. Scheduled batches follow these changes.' : '';
@@ -8928,52 +8940,50 @@ function ifSheetRows(ws) {
   const pad = Array.from({ length: rng.s.c }, () => '');
   return Array.from({ length: rng.s.r }, () => []).concat(rows.map(r => pad.concat(r)));
 }
-function ifCellsToRows(cells) {
-  const rows = [];
-  Object.keys(cells).forEach(ref => {
-    const m = /^([A-Z]+)(\d+)$/.exec(ref); if (!m) return;
-    const c = m[1].split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1, r = +m[2] - 1;
-    while (rows.length <= r) rows.push([]);
-    for (let i = rows[r].length; i < c; i++) rows[r][i] = '';
-    rows[r][c] = cells[ref];
-  });
-  return rows.map(r => r || []);
-}
-function ifKV(rows, label) {
-  const k = label.toLowerCase();
-  for (let i = 0; i < rows.length; i++) {
-    const a = String((rows[i] || [])[0] == null ? '' : rows[i][0]).trim().toLowerCase().replace(/\s+/g, ' ');
-    if (a === k) return { v: String(rows[i][1] == null ? '' : rows[i][1]).trim(), ref: 'B' + (i + 1), found: true };
-  }
-  return { v: '', ref: '', found: false };
-}
-function ifTable(rows, h0, h1, stop) {
-  const hi = rows.findIndex(r => ifNorm((r || [])[0]) === ifNorm(h0) && ifNorm((r || [])[1]) === ifNorm(h1));
+/* The form is flat: every tab is a table. Row 1 = field names, a grey "▼ how to fill" row, then the data.
+   Tabs are found by name and fields by their header, so the order of the columns does not matter. */
+const ifColL = i => { let s = ''; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
+const ifIsHint = r => (r || []).some(x => /^\s*▼/.test(String(x == null ? '' : x)));
+const ifBlank = r => !(r || []).some(x => String(x == null ? '' : x).trim());
+const ifCell = (r, i) => String(r && r[i] != null ? r[i] : '').trim();
+function ifFlat(rows, first, tab) {                       // list tab: header row = the row that has the field `first`; records = the rows below it
+  if (!rows) return null;
+  const hi = rows.findIndex(r => (r || []).some(h => ifNorm(h) === ifNorm(first)));
   if (hi < 0) return null;
-  const out = [];
-  for (let i = hi + 1; i < rows.length; i++) {
-    const r = rows[i] || [];
-    if (stop.test(String(r[0] == null ? '' : r[0]).trim())) break;
-    out.push({ r, n: i + 1 });
-  }
-  return out;
+  const hdr = (rows[hi] || []).map(ifNorm), recs = [];
+  for (let i = hi + 1; i < rows.length; i++) if (!ifIsHint(rows[i]) && !ifBlank(rows[i])) recs.push({ r: rows[i] || [], n: i + 1 });
+  return { hi, hdr, recs, tab: tab || '' };
 }
+function ifGet(fl, rec, name) {                           // one field of one record
+  const i = fl.hdr.indexOf(ifNorm(name));
+  return { v: i < 0 || !rec ? '' : ifCell(rec.r, i), ref: i < 0 ? '' : fl.tab + ifColL(i) + (rec ? rec.n : fl.hi + 3), found: i >= 0 };
+}
+function ifKV(rows, label, tab) {                         // single-row tab: the field `label` of the first filled row
+  if (!rows) return { v: '', ref: '', found: false };
+  const hi = rows.findIndex(r => (r || []).some(h => ifNorm(h) === ifNorm(label)));
+  if (hi < 0) return { v: '', ref: '', found: false };
+  const c = rows[hi].findIndex(h => ifNorm(h) === ifNorm(label));
+  let i = hi + 1; while (i < rows.length && (ifIsHint(rows[i]) || ifBlank(rows[i]))) i++;
+  return i < rows.length ? { v: ifCell(rows[i], c), ref: (tab || '') + ifColL(c) + (i + 1), found: true } : { v: '', ref: (tab || '') + ifColL(c) + (hi + 3), found: true };
+}
+const IF_FILES = ['Pending Sold Loan Tape', 'Revolving Period Sale Notice', 'Originator Certificate of Solvency', 'Revolving Period Sale and Purchase Agreement', 'Transferred Loan Tape', 'Repurchased Loan Tape', 'Monthly Transferred Loan Tape Summary', 'Servicer Report'];
 
 /* the checks */
 function ifCheck(tabs) {
   const L = ifLists(), issues = [], draft = {}, counts = {};
   const add = (tab, ref, sev, msg) => issues.push({ tab, ref: ref || '', sev, msg });
-  const need = (tab, kv, label) => { if (!kv.found) { add(tab, '', 'error', 'Label "' + label + '" not found. Is this the latest form template?'); return false; } return true; };
-  const col = (r, i) => String(r[i] == null ? '' : r[i]).trim();
-  const filled = r => r.some(x => String(x == null ? '' : x).trim() && !/^(enable|disable|draft|yes|no|☐|☑)$/i.test(String(x).trim()));
+  const need = (tab, kv, label) => { if (!kv.found) { add(tab, '', 'error', 'Field "' + label + '" not found in the header row. Is this the latest form template?'); return false; } return true; };
+  const missing = (tab, name) => add(tab, '', 'error', 'Tab "' + name + '" not found. Is this the latest form template?');
+  const one = (rows, first, tab, id) => { const f = ifFlat(rows, first, id + '!'); if (f && f.recs.length > 1) add(tab, id + '!A' + f.recs[1].n, 'warn', 'This tab has ' + f.recs.length + ' filled rows. One form is one funder, so only the first row is read.'); };
 
   // ── 1. Basic Info ──
   const T1 = '1. Basic Info', b = tabs.basic;
-  if (!b) add(T1, '', 'error', 'Tab not found');
+  if (!b) missing(T1, '1 Basic Info');
   else {
-    const g = l => { const kv = ifKV(b, l); need(T1, kv, l); return kv; };
-    const region = g('Region'), name = g('Funder Name'), scheme = g('Funder Scheme'), product = g('Product'), loan = g('Loan Type (MY only)'),
-      orig = g('Originator'), inv = g('Investor'), lic = g('License (TH only)'), ten = g('Supported Tenors'), spv = g('SPV Name'), tr = g('Tranche');
+    one(b, 'Region', T1, '1');
+    const g = l => { const kv = ifKV(b, l, '1!'); need(T1, kv, l); return kv; };
+    const region = g('Region'), name = ifKV(b, 'Funder Name', '1!'), scheme = g('Funder Scheme'), product = g('Product'), loan = g('Loan Type'),
+      orig = g('Originator'), inv = g('Investor'), lic = g('License'), ten = g('Supported Tenors'), spv = g('SPV Name'), tr = g('Tranche');
     const reg = ifPick(ifN(region.v, ['TH', 'MY']), ['TH', 'MY'], { thailandth: 'TH', malaysiamy: 'MY' });
     if (reg === null) add(T1, region.ref, 'error', '"' + region.v + '" is not a region. Use 1 (TH) or 2 (MY).'); else if (!reg && region.found) add(T1, region.ref, 'warn', 'Region is empty. It is needed to build the funder name.');
     draft.region = reg || '';
@@ -8999,27 +9009,28 @@ function ifCheck(tabs) {
     if (!tr.v && tr.found) add(T1, tr.ref, 'warn', 'Tranche is empty (compulsory before Mark Ready).');
     draft.ar = { cutoffId: ifKV(b, 'Cutoff AR Task ID').v, cutoffName: ifKV(b, 'Cutoff AR Task Name').v, cutoffKey: ifKV(b, 'Cutoff AR Transify Key').v,
       clawId: ifKV(b, 'Clawback AR Task ID').v, clawName: ifKV(b, 'Clawback AR Task Name').v, clawKey: ifKV(b, 'Clawback AR Transify Key').v };
-    // funder name: derived when blank, then checked against every existing funder
+    // funder name: built by the system (the form has no Funder Name column; one typed in is still read), then checked against every existing funder
     const parts = [draft.region, draft.product, draft.spv, draft.scheme, draft.tranche];
     const derived = parts.every(Boolean) ? parts.join('_') : '';
     draft.nameDerived = !name.v && !!derived;
     draft.name = name.v || derived;
-    if (!draft.name) add(T1, name.ref, 'error', 'Funder Name is empty and cannot be built yet. It needs Region, Product, SPV Name, Funder Scheme and Tranche.');
+    if (!draft.name) add(T1, '', 'error', 'The Funder Name cannot be built yet. It needs Region, Product, SPV Name, Funder Scheme and Tranche.');
     else {
-      if (draft.nameDerived) add(T1, name.ref, 'info', 'Funder Name was blank, so it is built as Region_Product_SPV_Scheme_Tranche: ' + draft.name + '.');
+      if (draft.nameDerived) add(T1, '', 'info', 'The Funder Name is built as Region_Product_SPV_Scheme_Tranche: ' + draft.name + '.');
       else if (derived && derived !== name.v) add(T1, name.ref, 'warn', 'Funder Name differs from the naming rule (' + derived + ').');
       if (!/^[A-Za-z0-9_.\-]+$/.test(draft.name)) add(T1, name.ref, 'error', 'Funder Name may only contain letters, digits, _ - and .');
       const dup = ifExistingFunders().find(f => ifNorm(f.name) === ifNorm(draft.name));
-      if (dup) { draft.dup = dup.name; add(T1, name.ref, 'warn', 'A funder named "' + dup.name + '" already exists (' + dup.status + '). Creating it asks whether to copy it, with a new SPV Name and Tranche#.'); }
+      if (dup) { draft.dup = dup.name; add(T1, '', 'warn', 'A funder named "' + dup.name + '" already exists (' + dup.status + '). Creating it asks whether to copy it, with a new SPV Name and Tranche#.'); }
     }
   }
 
-  // ── 2. Portfolio Setting ──
+  // ── 2. Portfolio Setting (tabs 2, 2.1 to 2.4) ──
   const T2 = '2. Portfolio Setting', pt = tabs.port;
-  if (!pt) add(T2, '', 'error', 'Tab not found');
+  if (!pt) missing(T2, '2 Portfolio Setting');
   else {
-    const g = l => { const kv = ifKV(pt, l); need(T2, kv, l); return kv; };
-    const pr = g('Pricing Mode'), mc = g('Manual Clawback Mode'), ac = g('Auto Clawback Enabled'), am = g('Auto Clawback Mode'), nn = g('N Input (Mode 2 only)');
+    one(pt, 'Pricing Mode', T2, '2');
+    const g = l => { const kv = ifKV(pt, l, '2!'); need(T2, kv, l); return kv; };
+    const pr = g('Pricing Mode'), mc = g('Manual Clawback Mode'), ac = g('Auto Clawback Enabled'), am = g('Auto Clawback Mode'), nn = g('N Input');
     const pv = ifPick(pr.v, L.pricing, { '1': 'Accrued Interest', '2': 'Cashflow Based', accrued: 'Accrued Interest', cashflow: 'Cashflow Based' });   // 1 | 2, or the name
     if (pv === null) add(T2, pr.ref, 'error', '"' + pr.v + '" is not a pricing mode. Use 1 (Accrued Interest) | 2 (Cashflow Based).'); else if (!pv && pr.found) add(T2, pr.ref, 'warn', 'Pricing Mode is empty (compulsory before Mark Ready).');
     draft.pricing = pv || '';
@@ -9032,44 +9043,7 @@ function ifCheck(tabs) {
       else if (!mm) add(T2, am.ref, 'error', '"' + am.v + '" is not an auto clawback mode. Use 1 | 2.');
       if (mm && mm[1] === '2' && nn.v && !(+nn.v > 0)) add(T2, nn.ref, 'error', 'N must be a number above 0 (default 1).');
     }
-    // fee config
-    const fees = ifTable(pt, '#', 'Fee Type', /^[C-E]\.\s/) || [], seen = {}; let nf = 0;
-    fees.forEach(({ r, n }) => {
-      if (!filled(r)) return; nf++;
-      const ft = ifN(col(r, 1), ['Daily', 'Monthly', 'Yearly']), tn = col(r, 2), gp = col(r, 3), val = col(r, 4), eff = col(r, 5);
-      if (!L.feeType.some(x => ifNorm(x) === ifNorm(ft)) && !['daily', 'monthly', 'yearly'].includes(ifNorm(ft))) add(T2, 'B' + n, 'error', 'Fee Type "' + ft + '" is not valid. Use 1 = Daily, 2 = Monthly, 3 = Yearly.');
-      const tk = ifTen(tn);
-      if (tk !== 'DEFAULT' && !L.tenors.includes(tk)) add(T2, 'C' + n, 'error', 'Tenor "' + tn + '" is not valid.');
-      else if (tk !== 'DEFAULT' && draft.tenors && draft.tenors.length && !draft.tenors.includes(tk)) add(T2, 'C' + n, 'error', 'Tenor ' + tn + ' is not in Supported Tenors (' + draft.tenors.join(', ') + ').');
-      if (!(val !== '' && !isNaN(parseFloat(val.replace('%', ''))))) add(T2, 'E' + n, 'error', 'Value "' + val + '" is not a number.');
-      if (!eff) add(T2, 'F' + n, 'warn', 'Effective Date & Time is empty.'); else if (isNaN(Date.parse(eff.replace(' ', 'T')))) add(T2, 'F' + n, 'error', 'Effective Date & Time "' + eff + '" is not a valid date.');
-      const key = [ifNorm(ft), tk, ifNorm(gp), eff].join('|');
-      if (seen[key]) add(T2, 'B' + n, 'error', 'Duplicate of row ' + seen[key] + ' (same fee type, tenor, target group and effective time).'); else seen[key] = n;
-    });
-    counts.fees = nf;
-    // rule list: matched to the Rule Library
-    const rules = ifTable(pt, 'Rule ID', 'Rule Description', /^[D-E]\.\s/) || []; let nr = 0; draft.ruleIds = [];
-    rules.forEach(({ r, n }) => {
-      const ds = col(r, 1); if (!ds) return; nr++;
-      const m = ifMatchRule(ds, col(r, 2));
-      if (!m.cands.length) add(T2, 'B' + n, 'error', 'Rule "' + ds + '" is not in the Rule Library.');
-      else if (!m.matched.length) add(T2, 'C' + n, 'error', 'No library rule "' + ds.replace(/\s+x+$/i, '') + '" has the value "' + col(r, 2) + '". Ask dev to add it.');
-      else if (m.matched.length > 1) { add(T2, 'B' + n, 'warn', '"' + ds + '" matches several library rules (' + m.matched.map(x => x.id).join(', ') + '). Pick one in the draft.'); }
-      else draft.ruleIds.push(m.matched[0].id);
-      const st = col(r, 3); if (st && !/^(enable|disable|1|2)$/i.test(st)) add(T2, 'D' + n, 'error', 'Status "' + st + '" must be 1 (Enable) or 2 (Disable).');
-    });
-    counts.rules = nr;
-    // traffic control
-    const tcs = ifTable(pt, 'Rule ID', 'Traffic Description', /^E\.\s/) || [], tseen = {}; let nt = 0;
-    tcs.forEach(({ r, n }) => {
-      const dm = ifN(col(r, 2), ['Target OS', 'Loan Count']); if (!dm) return; nt++;
-      if (!L.trafficDim.some(x => ifNorm(x) === ifNorm(dm))) add(T2, 'C' + n, 'error', 'Dimension "' + dm + '" is not valid. Use 1 = Target OS, 2 = Loan Count.');
-      const tn = ifTen(col(r, 3));
-      if (tn && tn !== 'DEFAULT' && !L.tenors.includes(tn)) add(T2, 'D' + n, 'error', 'Tenor "' + col(r, 3) + '" is not valid.');
-      else if (tn && tn !== 'DEFAULT' && draft.tenors && draft.tenors.length && !draft.tenors.includes(tn)) add(T2, 'D' + n, 'error', 'Tenor ' + col(r, 3) + ' is not in Supported Tenors (' + draft.tenors.join(', ') + ').');
-      const key = ifNorm(dm) + '|' + tn; if (tseen[key]) add(T2, 'C' + n, 'error', 'Duplicate of row ' + tseen[key] + ' (same dimension and tenor).'); else tseen[key] = n;
-    });
-    counts.traffic = nt;
+    ['Senior Tranche Compulsory', 'Junior Tranche Compulsory'].forEach(l => { const kv = ifKV(pt, l, '2!'); if (kv.found && kv.v && !/^(1|2|yes|no)$/i.test(kv.v)) add(T2, kv.ref, 'error', '"' + kv.v + '" must be 1 (Yes) or 2 (No).'); });
     // issue size
     const pool = g('Issued Pool Size'), cur = g('Currency'), sen = g('Senior Tranche Size (USD m)');
     const num = (kv, label) => { if (!kv.v) { if (kv.found) add(T2, kv.ref, 'warn', label + ' is empty (compulsory before Mark Ready).'); return null; } if (isNaN(+kv.v)) { add(T2, kv.ref, 'error', label + ' "' + kv.v + '" is not a number.'); return null; } if (+kv.v < 0) { add(T2, kv.ref, 'error', label + ' must be 0 or more.'); return null; } return +kv.v; };
@@ -9079,41 +9053,85 @@ function ifCheck(tabs) {
     const cu = ifPick(cur.v, L.currency, { '1': 'Mil USD', '2': 'Mil MYR', '3': 'Mil THB', usd: 'Mil USD', myr: 'Mil MYR', thb: 'Mil THB' }); if (cu === null) add(T2, cur.ref, 'error', '"' + cur.v + '" is not a currency. Use 1 = Mil USD, 2 = Mil MYR, 3 = Mil THB.'); else if (!cu && cur.found) add(T2, cur.ref, 'warn', 'Currency is empty (compulsory before Mark Ready).');
     draft.pool = pn; draft.senior = sn; draft.currency = cu || '';
   }
+  // 2.1 fee config: one row per fee
+  {
+    const fl = ifFlat(tabs.fee, 'Fee Type', '2.1!'), seen = {}; let nf = 0;
+    if (!fl) missing(T2, '2.1 Fee Config');
+    else fl.recs.forEach(rec => {
+      const G = nm => ifGet(fl, rec, nm), ft0 = G('Fee Type'), tn = G('Tenor'), gp = G('Target Group'), val = G('Value'), eff = G('Effective Date & Time'); nf++;
+      const ft = ifN(ft0.v, ['Daily', 'Monthly', 'Yearly']);
+      if (!L.feeType.some(x => ifNorm(x) === ifNorm(ft)) && !['daily', 'monthly', 'yearly'].includes(ifNorm(ft))) add(T2, ft0.ref, 'error', 'Fee Type "' + ft0.v + '" is not valid. Use 1 = Daily, 2 = Monthly, 3 = Yearly.');
+      const tk = ifTen(tn.v);
+      if (tk !== 'DEFAULT' && !L.tenors.includes(tk)) add(T2, tn.ref, 'error', 'Tenor "' + tn.v + '" is not valid. Type months, or 0 = Default.');
+      else if (tk !== 'DEFAULT' && draft.tenors && draft.tenors.length && !draft.tenors.includes(tk)) add(T2, tn.ref, 'error', 'Tenor ' + tn.v + ' is not in Supported Tenors (' + draft.tenors.join(', ') + ').');
+      if (!(val.v !== '' && !isNaN(parseFloat(val.v.replace('%', ''))))) add(T2, val.ref, 'error', 'Value "' + val.v + '" is not a number.');
+      if (!eff.v) add(T2, eff.ref, 'warn', 'Effective Date & Time is empty.'); else if (isNaN(Date.parse(eff.v.replace(' ', 'T')))) add(T2, eff.ref, 'error', 'Effective Date & Time "' + eff.v + '" is not a valid date.');
+      const key = [ifNorm(ft), tk, ifNorm(gp.v), eff.v].join('|');
+      if (seen[key]) add(T2, ft0.ref, 'error', 'Duplicate of row ' + seen[key] + ' (same fee type, tenor, target group and effective time).'); else seen[key] = rec.n;
+    });
+    counts.fees = nf;
+  }
+  // 2.2 rule list: matched to the Rule Library
+  {
+    const fl = ifFlat(tabs.rule, 'Rule Description', '2.2!'); let nr = 0; draft.ruleIds = [];
+    if (!fl) missing(T2, '2.2 Rule List');
+    else fl.recs.forEach(rec => {
+      const G = nm => ifGet(fl, rec, nm), ds = G('Rule Description'), vs = G('Values'), st = G('Status');
+      if (!ds.v) return; nr++;
+      const m = ifMatchRule(ds.v, vs.v);
+      if (!m.cands.length) add(T2, ds.ref, 'error', 'Rule "' + ds.v + '" is not in the Rule Library.');
+      else if (!m.matched.length) add(T2, vs.ref, 'error', 'No library rule "' + ds.v.replace(/\s+x+$/i, '') + '" has the value "' + vs.v + '". Ask dev to add it.');
+      else if (m.matched.length > 1) add(T2, ds.ref, 'warn', '"' + ds.v + '" matches several library rules (' + m.matched.map(x => x.id).join(', ') + '). Pick one in the draft.');
+      else draft.ruleIds.push(m.matched[0].id);
+      if (st.v && !/^(enable|disable|1|2)$/i.test(st.v)) add(T2, st.ref, 'error', 'Status "' + st.v + '" must be 1 (Enable) or 2 (Disable).');
+    });
+    counts.rules = nr;
+  }
+  // 2.3 traffic control
+  {
+    const fl = ifFlat(tabs.traffic, 'Dimension', '2.3!'), tseen = {}; let nt = 0;
+    if (!fl) missing(T2, '2.3 Traffic Control');
+    else fl.recs.forEach(rec => {
+      const G = nm => ifGet(fl, rec, nm), dm0 = G('Dimension'), tn0 = G('Tenor'), st = G('Status');
+      const dm = ifN(dm0.v, ['Target OS', 'Loan Count']); if (!dm) return; nt++;
+      if (!L.trafficDim.some(x => ifNorm(x) === ifNorm(dm))) add(T2, dm0.ref, 'error', 'Dimension "' + dm0.v + '" is not valid. Use 1 = Target OS, 2 = Loan Count.');
+      const tn = ifTen(tn0.v);
+      if (tn && tn !== 'DEFAULT' && !L.tenors.includes(tn)) add(T2, tn0.ref, 'error', 'Tenor "' + tn0.v + '" is not valid. Type months, or 0 = Default.');
+      else if (tn && tn !== 'DEFAULT' && draft.tenors && draft.tenors.length && !draft.tenors.includes(tn)) add(T2, tn0.ref, 'error', 'Tenor ' + tn0.v + ' is not in Supported Tenors (' + draft.tenors.join(', ') + ').');
+      if (st.v && !/^(enable|disable|1|2)$/i.test(st.v)) add(T2, st.ref, 'error', 'Status "' + st.v + '" must be 1 (Enable) or 2 (Disable).');
+      const key = ifNorm(dm) + '|' + tn; if (tseen[key]) add(T2, dm0.ref, 'error', 'Duplicate of row ' + tseen[key] + ' (same dimension and tenor).'); else tseen[key] = rec.n;
+    });
+    counts.traffic = nt;
+  }
 
-  // ── Life cycle (tab 1) and Drawdown Schedule (tab 2). Both are optional: an older form without these rows is read as before. ──
+  // ── Life cycle (tab 1) and 2.4 Drawdown ──
   {
     const lcDefs = [['last', 'Last Cutoff Date'], ['lclose', 'Last Closing Date'], ['rev', 'Revolving End Date'], ['sstart', 'Senior Amortisation Start Date'], ['send', 'Senior Amortisation End Date'], ['buy', 'Final Buyback Date']];
     const isDate = x => /^\d{4}-\d{2}-\d{2}$/.test(x) && !isNaN(Date.parse(x));
     const lc = {}, lref = {}, lbad = {}; let anyLc = false;
     if (tabs.basic) lcDefs.forEach(([k, label]) => {
-      const kv = ifKV(tabs.basic, label); if (!kv.found) return;
+      const kv = ifKV(tabs.basic, label, '1!'); if (!kv.found) return;
       anyLc = true; lref[k] = kv.ref; lc[k] = kv.v;
       if (kv.v && !isDate(kv.v)) { add(T1, kv.ref, 'error', label + ' "' + kv.v + '" must be a date like 2028-11-01.'); lbad[k] = 1; lc[k] = ''; }
     });
-    const tbl = tabs.port ? ifTable(tabs.port, '#', 'Initial Cutoff Date', /^Total$|^[G-Z]\.\s|^Legend/) : null;
+    const fl = ifFlat(tabs.draw, 'Initial Cutoff Date', '2.4!');
     const dd = []; let prevD = '', tot = 0, nAmt = 0;
-    // columns are found by header, so a form with or without the Initial Reporting Date column is read the same way
-    const hdr = tabs.port ? (tabs.port.find(r => r && ifNorm(r[0]) === ifNorm('#') && ifNorm(r[1]) === ifNorm('Initial Cutoff Date')) || []) : [];
-    const hIdx = name => hdr.findIndex(h => ifNorm(h) === ifNorm(name));
-    const cRep = hIdx('Initial Reporting Date');
-    let cAmt = hdr.findIndex(h => /^amount/i.test(String(h || '').trim())); if (cAmt < 0) cAmt = 3;
-    const L = i => String.fromCharCode(65 + i);
-    (tbl || []).forEach(({ r, n }) => {
-      const d1 = col(r, 1), d2 = col(r, 2), am = col(r, cAmt), d3 = cRep >= 0 ? col(r, cRep) : '';
-      if (!d1 && !d2 && !am && !d3) return;
-      const row = { date: '', closing: '', report: '', amt: null };
-      if (d1) { if (isDate(d1)) row.date = d1; else add(T2, 'B' + n, 'error', 'Initial Cutoff Date "' + d1 + '" must be a date like 2026-11-01.'); }
-      if (d2) { if (isDate(d2)) row.closing = d2; else add(T2, 'C' + n, 'error', 'Closing Date "' + d2 + '" must be a date like 2026-10-15.'); }
-      if (d3) { if (isDate(d3)) row.report = d3; else add(T2, L(cRep) + n, 'error', 'Initial Reporting Date "' + d3 + '" must be a date like 2026-11-03.'); }
-      if (am) { if (isNaN(+am) || +am < 0) add(T2, L(cAmt) + n, 'error', 'Amount "' + am + '" must be a number of 0 or more (USD m).'); else { row.amt = +am; tot += +am; nAmt++; } }
-      if (row.date) {
-        if (prevD && row.date <= prevD) add(T2, 'B' + n, 'warn', 'Initial Cutoff Date is not after the previous drawdown (' + prevD + ').');
-        if (!prevD || row.date > prevD) prevD = row.date;
-        if (lc.rev && row.date > lc.rev) add(T2, 'B' + n, 'warn', 'Initial Cutoff Date is after the Revolving End Date (' + lc.rev + ').');
-      }
-      dd.push(row);
-    });
-    if (tbl) {
+    if (!fl) missing(T2, '2.4 Drawdown');
+    else {
+      fl.recs.forEach(rec => {
+        const G = nm => ifGet(fl, rec, nm), d1 = G('Initial Cutoff Date'), d2 = G('Closing Date'), d3 = G('Initial Reporting Date'), am = G('Amount (USD m)');
+        const row = { date: '', closing: '', report: '', amt: null };
+        if (d1.v) { if (isDate(d1.v)) row.date = d1.v; else add(T2, d1.ref, 'error', 'Initial Cutoff Date "' + d1.v + '" must be a date like 2026-11-01.'); }
+        if (d2.v) { if (isDate(d2.v)) row.closing = d2.v; else add(T2, d2.ref, 'error', 'Closing Date "' + d2.v + '" must be a date like 2026-10-15.'); }
+        if (d3.v) { if (isDate(d3.v)) row.report = d3.v; else add(T2, d3.ref, 'error', 'Initial Reporting Date "' + d3.v + '" must be a date like 2026-11-03.'); }
+        if (am.v) { if (isNaN(+am.v) || +am.v < 0) add(T2, am.ref, 'error', 'Amount "' + am.v + '" must be a number of 0 or more (USD m).'); else { row.amt = +am.v; tot += +am.v; nAmt++; } }
+        if (row.date) {
+          if (prevD && row.date <= prevD) add(T2, d1.ref, 'warn', 'Initial Cutoff Date is not after the previous drawdown (' + prevD + ').');
+          if (!prevD || row.date > prevD) prevD = row.date;
+          if (lc.rev && row.date > lc.rev) add(T2, d1.ref, 'warn', 'Initial Cutoff Date is after the Revolving End Date (' + lc.rev + ').');
+        }
+        dd.push(row);
+      });
       draft.drawdowns = dd; counts.drawdowns = dd.length; tot = Math.round(tot * 100) / 100; draft.ddTotal = nAmt ? tot : null;
       if (nAmt && draft.pool != null && tot > draft.pool) add(T2, '', 'warn', 'The drawdown amounts add up to ' + tot + ', which is above the Issued Pool Size (' + draft.pool + ').');
       else if (nAmt && draft.pool != null && tot < draft.pool) add(T2, '', 'warn', 'The drawdown amounts add up to ' + tot + ', which is below the Issued Pool Size (' + draft.pool + ').');
@@ -9126,27 +9144,21 @@ function ifCheck(tabs) {
     }
   }
 
-  // ── 3. Management Plan ──
+  // ── 3. Management Plan (tabs 3 and 3.1) ──
   const T3 = '3. Management Plan', pl = tabs.plan;
-  if (!pl) add(T3, '', 'error', 'Tab not found');
+  if (!pl) missing(T3, '3 Management Plan');
   else {
-    const g = l => { const kv = ifKV(pl, l); need(T3, kv, l); return kv; };
-    const tn = g('Template Name'), of = g('Ops Flow'), rg = g('Region'), rs = g('Revolving Start Date'), dt = g('Offset Day Type');
+    one(pl, 'Ops Flow', T3, '3');
+    const g = l => { const kv = ifKV(pl, l, '3!'); need(T3, kv, l); return kv; };
+    const of = g('Ops Flow'), rs = g('Revolving Start Date'), dt = g('Offset Day Type');
     const ofk = of.v ? ifPick(of.v, [], L.opsFlow) : '';
     if (of.v && !ofk) add(T3, of.ref, 'error', '"' + of.v + '" is not an ops flow. Use 1 = TH ABS Non Net, 2 = TH ABS Net, 3 = TH ABL, 4 = MY ABS Gross.'); else if (!of.v && of.found) add(T3, of.ref, 'warn', 'Ops Flow is empty (compulsory before Mark Ready).');
     draft.opsFlow = ofk || '';
-    const rg3 = ifPick(ifN(rg.v, ['TH', 'MY']), ['TH', 'MY'], { thailandth: 'TH', malaysiamy: 'MY' });
-    if (rg3 === null) add(T3, rg.ref, 'error', '"' + rg.v + '" is not a region. Use 1 (TH) | 2 (MY).');
-    if (rg3 && draft.region && rg3 !== draft.region) add(T3, rg.ref, 'error', 'Region here is ' + rg3 + ' but Basic Info says ' + draft.region + '.');
     if (ofk && draft.region && L.opsRegion[ofk] !== draft.region) add(T3, of.ref, 'error', 'Ops Flow "' + of.v + '" is a ' + L.opsRegion[ofk] + ' flow but the funder region is ' + draft.region + '.');
-    if (tn.v) {
-      const names = Object.keys(WFT_DATA).map(k => WFT_DATA[k].name);
-      if (!names.some(x => ifNorm(x) === ifNorm(tn.v))) add(T3, tn.ref, 'warn', 'No Workflow Template named "' + tn.v + '" exists. Pick one in Module 3, or create it first under Workflow Template.');
-    }
     if (rs.v) { if (!/^\d{4}-\d{2}-\d{2}$/.test(rs.v) || isNaN(Date.parse(rs.v))) add(T3, rs.ref, 'error', 'Revolving Start Date "' + rs.v + '" must be a date like 2026-11-01.'); else draft.revolvingStart = rs.v; }
     if (dt.v && ifPick(dt.v, L.dayType, { '1': 'Business Days (T)', '2': 'Calendar Days (D)', t: 'Business Days (T)', d: 'Calendar Days (D)', calendardayst: 'Calendar Days (D)' }) === null) add(T3, dt.ref, 'error', '"' + dt.v + '" is not a day type. Use 1 (Business Days) | 2 (Calendar Days).');
-    // cycle setting: one cell "Cycle End Days" (5,15,25,EOM). An older form with the Start Day / End Day table is still read.
-    const ced = ifKV(pl, 'Cycle End Days'); let sg = [];
+    // cycle setting: one cell "Cycle End Days" (5,15,25,EOM)
+    const ced = g('Cycle End Days'); let sg = [];
     if (ced.found) {
       const ends = ifSplit(ced.v); let prev = 0;
       if (!ends.length) add(T3, ced.ref, 'warn', 'Cycle End Days is empty (compulsory before Mark Ready).');
@@ -9155,88 +9167,77 @@ function ifCheck(tabs) {
         if (!eom && !(Number.isInteger(e) && e >= 1 && e <= 30)) add(T3, ced.ref, 'error', 'Cycle ' + (i + 1) + ' end "' + x + '" must be a day from 1 to 30, or EOM.');
         else if (e <= prev) add(T3, ced.ref, 'error', 'Cycle ' + (i + 1) + ' ends on day ' + x + ' but the previous cycle ends on day ' + prev + '. The end days must go up.');
         else if (eom && i < ends.length - 1) add(T3, ced.ref, 'error', 'EOM must be the last cycle end.');
-        sg.push({ n: ced.ref, s: prev + 1, e: e, eom: eom }); if (!isNaN(e)) prev = e;
+        sg.push({ s: prev + 1, e: e, eom: eom }); if (!isNaN(e)) prev = e;
       });
       if (ends.length && !/^eom$/i.test(ends[ends.length - 1])) add(T3, ced.ref, 'error', 'The last cycle must end on EOM.');
-    } else {
-      const segs = ifTable(pl, 'Cycle #', 'Start Day', /^C\.\s|^Type$/) || [];
-      segs.forEach(({ r, n }) => { if (col(r, 1) === '' && col(r, 2) === '') return; sg.push({ n, s: +col(r, 1), e: /^eom$/i.test(col(r, 2)) ? 31 : +col(r, 2), eom: /^eom$/i.test(col(r, 2)) }); });
-      sg.forEach((x, i) => {
-        if (isNaN(x.s) || isNaN(x.e)) add(T3, 'B' + x.n, 'error', 'Cycle ' + (i + 1) + ' needs a numeric Start Day and an End Day (or EOM).');
-        else if (x.e < x.s) add(T3, 'C' + x.n, 'error', 'Cycle ' + (i + 1) + ' ends before it starts.');
-        else if (i === 0 && x.s !== 1) add(T3, 'B' + x.n, 'error', 'The first cycle must start on day 1.');
-        else if (i > 0 && !isNaN(sg[i - 1].e) && x.s !== sg[i - 1].e + 1) add(T3, 'B' + x.n, 'error', 'Cycle ' + (i + 1) + ' starts on day ' + x.s + ' but the previous cycle ends on day ' + (sg[i - 1].eom ? 'EOM' : sg[i - 1].e) + '. Cycles must be continuous.');
-      });
-      if (sg.length && !sg[sg.length - 1].eom) add(T3, 'C' + sg[sg.length - 1].n, 'error', 'The last cycle must end on EOM.');
     }
     counts.segments = sg.length;
     // holidays skipped by every milestone: 1 = TH, 2 = MY, 3 = SG, 4 = HK, 5 = US, 6 = UK
-    const shk = ifKV(pl, 'Skip Holidays of'), HOLS = ['TH', 'MY', 'SG', 'HK', 'US', 'UK'];
+    const shk = g('Skip Holidays of'), HOLS = ['TH', 'MY', 'SG', 'HK', 'US', 'UK'];
     if (shk.found && shk.v) { draft.skipHolidays = []; ifSplit(shk.v).forEach(x => { const h = ifN(x, HOLS); if (HOLS.includes(String(h).toUpperCase())) draft.skipHolidays.push(String(h).toUpperCase()); else add(T3, shk.ref, 'error', '"' + x + '" is not a holiday region. Use 1 = TH, 2 = MY, 3 = SG, 4 = HK, 5 = US, 6 = UK.'); }); }
-    // milestones: the ops flow brings its own, so only the changes are typed (Offset from / Offset (days)); columns are found by header
-    const ms = ifTable(pl, '#', 'Milestone', /^Legend/) || []; let nm = 0;
-    const mh = pl.find(r => r && ifNorm(r[0]) === ifNorm('#') && ifNorm(r[1]) === ifNorm('Milestone')) || [];
-    let cFrom = mh.findIndex(h => ifNorm(h) === ifNorm('Offset from')), cOff = mh.findIndex(h => ifNorm(h) === ifNorm('Offset (days)')); if (cFrom < 0) cFrom = 3; if (cOff < 0) cOff = 4;
+    // 3.1 milestones: the ops flow brings its own, so only the changes are typed
+    const fl = ifFlat(tabs.ms, 'Milestone #', '3.1!'); let nm = 0;
     const flowDef = OPS_FLOW_MILESTONES[draft.opsFlow] || null; draft.msOverrides = [];
-    ms.forEach(({ r, n }) => {
-      if (!col(r, 0)) return;
-      const num = +col(r, 0), fromRaw = col(r, cFrom), off = col(r, cOff);
-      if (!fromRaw && off === '') return; nm++;
-      const t = String(fromRaw).trim(), okFrom = /^\d+$/.test(t) ? (+t === 0 || +t === 99 || (+t >= 1 && +t <= 13)) : (/^(t|end|m([1-9]|1[0-3]))$/i.test(t) || L.milestoneFrom.some(x => ifNorm(x) === ifNorm(t)));
-      if (fromRaw && !okFrom) add(T3, 'ABCDEFGH'[cFrom] + n, 'error', 'Offset from "' + fromRaw + '" is not valid. Use 0 = T, 1 … 13 = that milestone number, 99 = cycle end.');
-      if (off !== '' && !/^\d+$/.test(off)) add(T3, 'ABCDEFGH'[cOff] + n, 'error', 'Offset (days) "' + off + '" must be a whole number.');
-      if (flowDef && num > flowDef.length) add(T3, 'A' + n, 'error', 'Milestone ' + num + ' does not exist in this ops flow (it has ' + flowDef.length + ').');
-      else if (flowDef && flowDef[num - 1] && flowDef[num - 1].type === 'system') add(T3, 'A' + n, 'warn', 'Milestone ' + num + ' (' + flowDef[num - 1].label + ') is a System milestone and cannot be changed.');
-      draft.msOverrides.push({ n: num, from: fromRaw, off: off });
-    });
-    if (!nm) add(T3, '', 'info', 'No milestone is changed, so all milestones use the Ops Flow defaults.');
+    if (!fl) missing(T3, '3.1 Milestone Changes');
+    else {
+      fl.recs.forEach(rec => {
+        const G = nm_ => ifGet(fl, rec, nm_), mn = G('Milestone #'), fr = G('Offset from'), of2 = G('Offset (days)');
+        if (!fr.v && of2.v === '') return; nm++;
+        const num = +mn.v;
+        if (!(Number.isInteger(num) && num >= 1)) { add(T3, mn.ref, 'error', 'Milestone # "' + mn.v + '" must be a number from 1 up.'); return; }
+        const t = fr.v, okFrom = /^\d+$/.test(t) ? (+t === 0 || +t === 99 || (+t >= 1 && +t <= 13)) : (/^(t|end|m([1-9]|1[0-3]))$/i.test(t) || L.milestoneFrom.some(x => ifNorm(x) === ifNorm(t)));
+        if (fr.v && !okFrom) add(T3, fr.ref, 'error', 'Offset from "' + fr.v + '" is not valid. Use 0 = T, 1 to 13 = that milestone number, 99 = cycle end.');
+        if (of2.v !== '' && !/^\d+$/.test(of2.v)) add(T3, of2.ref, 'error', 'Offset (days) "' + of2.v + '" must be a whole number.');
+        if (flowDef && num > flowDef.length) add(T3, mn.ref, 'error', 'Milestone ' + num + ' does not exist in this ops flow (it has ' + flowDef.length + ').');
+        else if (flowDef && flowDef[num - 1] && flowDef[num - 1].type === 'system') add(T3, mn.ref, 'warn', 'Milestone ' + num + ' (' + flowDef[num - 1].label + ') is a System milestone and cannot be changed.');
+        draft.msOverrides.push({ n: num, from: fr.v, off: of2.v });
+      });
+      if (!nm) add(T3, '', 'info', 'No milestone is changed, so all milestones use the Ops Flow defaults.');
+    }
     counts.milestones = nm;
   }
 
-  // ── 4. Report Management ──
+  // ── 4. Report Management: one column per data file (1 = sync, 2 = no) ──
   const T4 = '4. Report Management', rp = tabs.report;
-  if (!rp) add(T4, '', 'error', 'Tab not found');
+  if (!rp) missing(T4, '4 Report Sync');
   else {
-    const files = ifTable(rp, 'File Type', 'If Sync by Funding', /^Legend/) || []; let ny = 0;
-    files.forEach(({ r, n }) => { const ft = col(r, 0), v = col(r, 1); if (!ft) return; if (/^(yes|y|☑|1)$/i.test(v)) ny++; else if (!/^(no|n|☐|2)$/i.test(v)) add(T4, 'B' + n, 'error', '"' + v + '" must be 1 (Yes) or 2 (No) for ' + ft + '.'); });
+    one(rp, IF_FILES[0], T4, '4');
+    let ny = 0, nf = 0;
+    IF_FILES.forEach(f => {
+      const kv = ifKV(rp, f, '4!'); if (!kv.found) return; nf++;
+      if (!kv.v || /^(yes|y|☑|1)$/i.test(kv.v)) ny++; else if (!/^(no|n|☐|2)$/i.test(kv.v)) add(T4, kv.ref, 'error', '"' + kv.v + '" must be 1 (Yes) or 2 (No) for ' + f + '.');
+    });
+    if (!nf) add(T4, '', 'error', 'No data file column found. Is this the latest form template?');
     counts.sync = ny;
   }
   return { issues, draft, counts };
 }
 
-/* sample forms: the same cell positions as the real template, so they go through the same reader */
+/* sample forms: flat tabs, the same layout as the real template, so they go through the same reader */
 function ifSampleTabs(kind) {
   const bad = kind === 'errors', dupe = kind === 'dup';
-  const t1 = { A5: 'Region', B5: bad ? 2 : 1, A6: 'Funder Name', B6: bad ? 'TH_SPL_Allstar_ABS_01' : dupe ? 'TH_SPL_Pioneer_01' : '', A7: 'Funder Scheme', B7: 1, A8: 'Product', B8: bad ? 'Personal Loan' : 1,
-    A9: 'Loan Type (MY only)', B9: '', A10: 'Originator', B10: 1, A11: 'Investor', B11: bad ? '' : 'JPM', A12: 'License (TH only)', B12: 1,
-    A13: 'Supported Tenors', B13: bad ? '1, 3, 7, 60' : '1, 2, 3, 6, 12', A16: 'SPV Name', B16: 'OceanThree', A17: 'Tranche', B17: '01',
-    A20: 'Cutoff AR Task ID', B20: 'AR-2026-00123', A21: 'Cutoff AR Task Name', B21: 'Cutoff AR Task', A22: 'Cutoff AR Transify Key', B22: 'cutoff_ar_send',
-    A23: 'Clawback AR Task ID', B23: 'AR-2026-00456', A24: 'Clawback AR Task Name', B24: 'Clawback AR Task', A25: 'Clawback AR Transify Key', B25: 'clawback_ar_send',
-    A29: 'Last Cutoff Date', B29: bad ? '2028-09-30' : '2028-09-29', A30: 'Revolving End Date', B30: '2028-11-01', A31: 'Last Closing Date', B31: '2028-10-06',
-    A32: 'Senior Amortisation Start Date', B32: bad ? '2028-12-01' : '2028-11-01', A33: 'Senior Amortisation End Date', B33: bad ? '2028-10-31' : '2030-10-01', A34: 'Final Buyback Date', B34: bad ? '2030-12-02' : '2030-10-31' };
-  const t2 = { A5: 'Pricing Mode', B5: 1, A6: 'Manual Clawback Mode', B6: 1, A7: 'Auto Clawback Enabled', B7: 1, A8: 'Auto Clawback Mode', B8: 1, A9: 'N Input (Mode 2 only)', B9: '',
-    A11: 'B. Funder Fee Config', A12: '#', B12: 'Fee Type', C12: 'Tenor', D12: 'Target Group', E12: 'Value', F12: 'Effective Date & Time', G12: 'Updated By',
-    A13: 1, B13: 2, C13: 12, D13: 'Normal User', E13: '1.5', F13: '2026-11-01 00:00',
-    A14: 2, B14: 2, C14: bad ? 36 : 6, D14: 'Normal User', E14: '1.2', F14: '2026-11-01 00:00',
-    A21: 'C. Rule List', A22: 'Rule ID', B22: 'Rule Description', C22: 'Values', D22: 'Status',
-    A23: 1, B23: bad ? 'Foo bar rule' : 'Outstanding Principal in range', C23: '0.01,99999999', D23: 1,
-    A24: 2, B24: bad ? 'User Current Max DPD LessEqual xx' : 'Loan Current Max DPD LessEqual xx', C24: '0', D24: 1,
-    A25: 3, B25: 'Reject Loan With Refund Request', D25: 1,
-    A31: 'D. Traffic Control', A32: 'Rule ID', B32: 'Traffic Description', C32: 'Dimension', D32: 'Tenor', E32: 'Status',
-    A33: 1, B33: 'Target OS traffic control', C33: 1, D33: 0, E33: 1,
-    A34: 2, B34: 'Target OS traffic control', C34: 1, D34: bad ? 2 : 3, E34: 1,
-    A42: 'E. Issue Size', A44: 'Issued Pool Size', B44: 145, A45: 'Currency', B45: 1, A46: 'Senior Tranche Size (USD m)', B46: bad ? 200 : 107,
-    A55: 'F. Drawdown Schedule', A57: '#', B57: 'Initial Cutoff Date', C57: 'Closing Date', D57: 'Initial Reporting Date', E57: 'Amount (USD m)',
-    A58: 1, B58: '2026-11-01', C58: '2026-10-15', D58: '2026-11-03', E58: 70, A59: 2, B59: bad ? '2026-10-01' : '2027-01-01', C59: '2026-12-15', D59: '2027-01-04', E59: bad ? 'abc' : 75 };
-  if (bad) { t2.A15 = 3; t2.B15 = 2; t2.C15 = 12; t2.D15 = 'Normal User'; t2.E15 = '1.5'; t2.F15 = '2026-11-01 00:00'; }
-  const t3 = { A6: 'Template Name', B6: '', A7: 'Ops Flow', B7: bad ? 2 : 1, A9: 'Region', B9: 1,
-    A16: 'Cycle End Days', B16: bad ? '5,15,12,EOM' : '5,15,25,EOM',
-    A20: 'Revolving Start Date', B20: bad ? 'next Monday' : '2026-11-01',
-    A24: 'Offset Day Type', B24: 1, A25: 'Skip Holidays of', B25: bad ? '1,9' : '1,3',
-    A27: '#', B27: 'Milestone', C27: 'Type', D27: 'Default', E27: 'Offset from', F27: 'Offset (days)',
-    A28: 1, A29: 2, F29: bad ? 'abc' : 2, A30: 3, A38: 11, F38: bad ? 5 : '', A42: 'Legend' };
-  const t4 = { A3: 'Data Files & Reports', A4: 'File Type', B4: 'If Sync by Funding', A5: 'Pending Sold Loan Tape', B5: 1, A6: 'Revolving Period Sale Notice', B6: 1, A7: 'Servicer Report', B7: 1, A14: 'Legend' };
-  return { basic: ifCellsToRows(t1), port: ifCellsToRows(t2), plan: ifCellsToRows(t3), report: ifCellsToRows(t4) };
+  const flat = (hdr, rows) => [hdr, hdr.map(() => '▼ how to fill')].concat(rows);
+  const t1h = ['Region', 'Funder Scheme', 'Product', 'Loan Type', 'Originator', 'Investor', 'License', 'Supported Tenors', 'SPV Name', 'Tranche', 'Last Cutoff Date', 'Last Closing Date', 'Revolving End Date', 'Senior Amortisation Start Date', 'Senior Amortisation End Date', 'Final Buyback Date',
+    'Cutoff AR Task ID', 'Cutoff AR Task Name', 'Cutoff AR Transify Key', 'Clawback AR Task ID', 'Clawback AR Task Name', 'Clawback AR Transify Key'];
+  const t1r = [bad ? 2 : 1, 1, bad ? 'Personal Loan' : 1, '', 1, bad ? '' : 'JPM', 1, bad ? '1, 3, 7, 60' : '1, 2, 3, 6, 12', 'OceanThree', '01',
+    bad ? '2028-09-30' : '2028-09-29', bad ? '2028-10-06' : '2028-10-06', '2028-11-01', bad ? '2028-12-01' : '2028-11-01', bad ? '2028-10-31' : '2030-10-01', bad ? '2030-12-02' : '2030-10-31',
+    'AR-2026-00123', 'Cutoff AR Task', 'cutoff_ar_send', 'AR-2026-00456', 'Clawback AR Task', 'clawback_ar_send'];
+  let basic = flat(t1h, [t1r]);
+  if (dupe) basic = basic.map((r, i) => r.concat(i === 0 ? ['Funder Name'] : i === 1 ? ['▼ typed name'] : ['TH_SPL_Pioneer_01']));
+  const port = flat(['Pricing Mode', 'Manual Clawback Mode', 'Auto Clawback Enabled', 'Auto Clawback Mode', 'N Input', 'Issued Pool Size', 'Currency', 'Senior Tranche Size (USD m)', 'Senior Tranche Compulsory', 'Junior Tranche Compulsory'],
+    [[1, 1, 1, 1, '', 145, 1, bad ? 200 : 107, 1, 1]]);
+  const fee = flat(['Fee Type', 'Tenor', 'Target Group', 'Value', 'Effective Date & Time'],
+    [[2, 12, 'Normal User', '1.5', '2026-11-01 00:00'], [2, bad ? 36 : 6, 'Normal User', '1.2', '2026-11-01 00:00']].concat(bad ? [[2, 12, 'Normal User', '1.5', '2026-11-01 00:00']] : []));
+  const rule = flat(['Rule Description', 'Values', 'Status'],
+    [[bad ? 'Foo bar rule' : 'Outstanding Principal in range', '0.01,99999999', 1], [bad ? 'User Current Max DPD LessEqual xx' : 'Loan Current Max DPD LessEqual xx', '0', 1], ['Reject Loan With Refund Request', '', 1]]);
+  const traffic = flat(['Dimension', 'Tenor', 'Status'], [[1, 0, 1], [1, bad ? 2 : 3, 1]]);
+  const draw = flat(['Initial Cutoff Date', 'Closing Date', 'Initial Reporting Date', 'Amount (USD m)'],
+    [['2026-11-01', '2026-10-15', '2026-11-03', 70], [bad ? '2026-10-01' : '2027-01-01', '2026-12-15', '2027-01-04', bad ? 'abc' : 75]]);
+  const plan = flat(['Ops Flow', 'Cycle End Days', 'Revolving Start Date', 'Offset Day Type', 'Skip Holidays of'], [[bad ? 2 : 1, bad ? '5,15,12,EOM' : '5,15,25,EOM', bad ? 'next Monday' : '2026-11-01', 1, bad ? '1,9' : '1,3']]);
+  const ms = flat(['Milestone #', 'Milestone', 'Type', 'Default', 'Offset from', 'Offset (days)'],
+    [[1, '', '', '', '', ''], [2, '', '', '', '', bad ? 'abc' : 2], [3, '', '', '', '', ''], [11, '', '', '', '', bad ? 5 : '']]);
+  const report = flat(IF_FILES, [IF_FILES.map(() => 1)]);
+  return { basic, port, fee, rule, traffic, draw, plan, ms, report };
 }
 
 /* modal */
@@ -9259,7 +9260,7 @@ function ifFile(f) {
   ifLoadXlsx().then(() => f.arrayBuffer()).then(buf => {
     const wb = XLSX.read(buf, { type: 'array', cellDates: true });
     const find = re => { const n = wb.SheetNames.find(x => re.test(x.trim())); return n ? ifSheetRows(wb.Sheets[n]) : null; };
-    ifRun({ basic: find(/^1\./), port: find(/^2\./), plan: find(/^3\./), report: find(/^4\./) }, f.name);
+    ifRun({ basic: find(/^1\s/), port: find(/^2\s/), fee: find(/^2\.1/), rule: find(/^2\.2/), traffic: find(/^2\.3/), draw: find(/^2\.4/), plan: find(/^3\s/), ms: find(/^3\.1/), report: find(/^4\s/) }, f.name);
   }).catch(() => { ifState.msg = 'Could not read the file. Check that it is a valid .xlsx and that you are online (the reader loads on demand), or try a sample.'; ifRender(); });
 }
 function ifRender() {
@@ -9269,7 +9270,7 @@ function ifRender() {
     body.innerHTML = `<div class="if-drop" id="if-drop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');ifFile(event.dataTransfer.files[0])">
         <svg width="34" height="34" fill="none" stroke="#94A3B8" stroke-width="1.6" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         <div style="font-size:14px;font-weight:600;color:#111827;margin-top:8px;">Drop the filled form here</div>
-        <div style="font-size:12px;color:#6B7280;margin:4px 0 14px;">ABS Funder Onboarding Form (.xlsx). Tabs 1 to 4 are read. Type the numbers shown in the Notes column and the Field Map tab. The Field Map and PM配置 tabs are ignored.</div>
+        <div style="font-size:12px;color:#6B7280;margin:4px 0 14px;">ABS Funder Onboarding Form (.xlsx), one funder per file. Every tab is a table and the column headers are the field names. Type the numbers shown in the grey row under each header. The Guide, Ops Flow Defaults and PM配置 tabs are ignored.</div>
         <button class="btn-primary" onclick="document.getElementById('if-file').click()">Choose file</button>
         <input type="file" id="if-file" accept=".xlsx" style="display:none" onchange="ifFile(this.files[0])" />
       </div>
@@ -9278,7 +9279,7 @@ function ifRender() {
         <button class="tbl-act-link" style="padding:0 6px;" onclick="ifSample('clean')">Clean form</button> ·
         <button class="tbl-act-link" style="padding:0 6px;" onclick="ifSample('errors')">Form with errors</button> ·
         <button class="tbl-act-link" style="padding:0 6px;" onclick="ifSample('dup')">Duplicate funder</button></div>
-      <div style="font-size:12px;color:#9CA3AF;margin-top:14px;line-height:1.6;">What is checked: the file structure and labels, every dropdown value, numbers and dates, conditional fields (Region, Auto Clawback), tenors against Supported Tenors, rules against the Rule Library, the Life cycle dates and Drawdown Schedule, cycle segments, and the funder name against every existing funder (a duplicate asks to copy it with a new SPV Name and Tranche#).</div>`;
+      <div style="font-size:12px;color:#9CA3AF;margin-top:14px;line-height:1.6;">What is checked: the tabs and column headers, every coded value, numbers and dates, conditional fields (Region, Auto Clawback), tenors against Supported Tenors, rules against the Rule Library, the Life cycle dates and Drawdown Schedule, cycle segments, and the funder name against every existing funder (a duplicate asks to copy it with a new SPV Name and Tranche#).</div>`;
     foot.innerHTML = `<button class="btn-outline-sm" style="margin-left:auto;padding:8px 22px;font-size:13px;" onclick="ifClose()">Cancel</button>`;
     return;
   }
