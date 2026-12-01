@@ -9606,7 +9606,7 @@ function ifApplyPrefill(d) {
   <div class="modal" style="width:1060px;max-width:96vw;">
     <div class="modal-header"><span class="modal-title">Preview · TH · 16 to 22 Nov 2026</span><button class="modal-close" onclick="document.getElementById('rb-prev-modal').classList.remove('open')">✕</button></div>
     <div class="modal-body" style="padding:12px 24px 18px;max-height:76vh;overflow-y:auto;">
-      <div class="rb-sub">What the weekly digest (fixed) and the Milestone Reminder configs would send this week. Every funder in the region goes into the same message, whatever its ops flow (A, B or C). Red, and a * in the text, marks an initial milestone of a new funder or drawdown, with an earlier SLA and extra support.</div>
+      <div class="rb-sub">What the weekly digest (fixed) and the Milestone Reminder configs would send this week. Every funder in the region goes into the same message, whatever its ops flow (A, B or C). Red marks an initial milestone of a new funder or drawdown, with an earlier SLA and extra support. A daily reminder that lands on the same day at the same time goes out as one message, even for different funders or different milestones. A different time is a separate message.</div>
       <div id="rb-dg-line" style="font-size:12.5px;color:#374151;margin-bottom:10px;"></div>
       <div id="rb-fbar" style="margin-bottom:12px;"></div>
       <div style="font-size:12px;font-weight:600;color:#374151;margin:2px 0 6px;">Weekly digest · calendar preview <span style="font-weight:400;color:#6B7280;">(for this portal only, SeaTalk cannot show a calendar. Click a day to see its daily reminder.)</span></div>
@@ -9640,17 +9640,17 @@ const RB_FIXED = {
   lc: [{ k: 'lc:last', name: 'Last Cutoff Date' }, { k: 'lc:lclose', name: 'Last Closing Date' }, { k: 'lc:rev', name: 'Revolving End Date' }, { k: 'lc:buy', name: 'Final Buyback Date' }]
 };
 const RB_FUNDERS = [
-  { k: 'pacific',   name: 'Pacific',     flow: 'abs',     status: 'Live', c: '#1D4ED8', bg: '#DBEAFE', lc: { last: 1, lclose: 1, rev: 1, buy: 1 } },
-  { k: 'pacific2',  name: 'Pacific Two', flow: 'abs',     status: 'Ready', c: '#6D28D9', bg: '#EDE9FE', lc: { last: 1, lclose: 1, rev: 1 } },
-  { k: 'pioneer',   name: 'Pioneer',     flow: 'abs-net', status: 'Live', c: '#047857', bg: '#D1FAE5', lc: {} },   // no Life cycle date filled in: no Life cycle reminder
-  { k: 'starlight', name: 'Starlight',   flow: 'abl',     status: 'Ready', c: '#B45309', bg: '#FEF3C7', lc: { rev: 1 } },
-  { k: 'sunrise',   name: 'Sunrise',     flow: 'abs',     status: 'Draft', c: '#BE185D', bg: '#FCE7F3', lc: {} }   // a Draft funder: no reminder is sent for it
+  { k: 'pacific',   code: 'TH_SPL_Pacific_ABS_01',    name: 'Pacific',     flow: 'abs',     status: 'Live', c: '#1D4ED8', bg: '#DBEAFE', lc: { last: 1, lclose: 1, rev: 1, buy: 1 } },
+  { k: 'pacific2',  code: 'TH_BCL_PacificTwo_ABS_01', name: 'Pacific Two', flow: 'abs',     status: 'Ready', c: '#6D28D9', bg: '#EDE9FE', lc: { last: 1, lclose: 1, rev: 1 } },
+  { k: 'pioneer',   code: 'TH_SPL_Pioneer_01',        name: 'Pioneer',     flow: 'abs-net', status: 'Live', c: '#047857', bg: '#D1FAE5', lc: {} },   // no Life cycle date filled in: no Life cycle reminder
+  { k: 'starlight', code: 'TH_SPL_Starlight_ABS_01', name: 'Starlight',   flow: 'abl',     status: 'Ready', c: '#B45309', bg: '#FEF3C7', lc: { rev: 1 } },
+  { k: 'sunrise',   code: 'TH_SPL_Sunrise_ABS_01',    name: 'Sunrise',     flow: 'abs',     status: 'Draft', c: '#BE185D', bg: '#FCE7F3', lc: {} }   // a Draft funder: no reminder is sent for it
 ];
 /* Reminders are only sent for Ready and Live funders. Draft funders are not listed in the pickers and never get a message. */
 const rbIsReady = f => f.status === 'Ready' || f.status === 'Live';
 /* A Life cycle milestone is only sent for a funder whose date is filled in (the Life cycle dates are optional). Other milestones are not affected. */
 const rbLcSet = (f, ms) => !/^lc:/.test(ms) || !!(f.lc && f.lc[ms.slice(3)]);
-const rbFunder = k => RB_FUNDERS.find(f => f.k === k) || { name: k, c: '#374151', bg: '#F3F4F6', flow: '' };
+const rbFunder = k => RB_FUNDERS.find(f => f.k === k) || { name: k, code: k, c: '#374151', bg: '#F3F4F6', flow: '' };
 const rbFlowLetter = k => 'ABC'[RB_FLOWS.findIndex(f => f.k === k)] || '';
 const rbFundersOf = flow => RB_FUNDERS.filter(f => f.flow === flow && rbIsReady(f));
 let rbFilter = RB_FUNDERS.filter(rbIsReady).map(f => f.k);   // funders shown in the preview
@@ -9934,20 +9934,25 @@ function rbEventsFor(ev) {
 }
 function rbPreview() {
   const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const fullDay = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const dayOf = d => fullDay[RB_WEEK.indexOf(d)];
+  const msTitle = n => n.replace(/ Date$/, '').replace(/\b[a-z]/g, c => c.toUpperCase());   // 'Weekly Cutoff Date' -> 'Weekly Cutoff'
   document.getElementById('rb-fbar').innerHTML = '<span style="font-size:12px;color:#6B7280;margin-right:10px;">Funders</span>' + RB_FUNDERS.filter(rbIsReady).map(f => `<span class="rb-fbtn${rbFilter.includes(f.k) ? ' on' : ''}" onclick="rbFilt('${f.k}')"><span class="rb-fdot" style="background:${f.c};"></span>${f.name}<span style="color:#9CA3AF;font-weight:400;">· ${rbFlowLetter(f.flow)}</span></span>`).join('');
   const dg = RB_DIGEST;
   /* the digest lists every milestone of the week for the ticked funders, whether or not a reminder config exists */
   const dayEvs = d => RB_EVENTS.filter(e => e.d === d && rbFilter.includes(e.f) && rbIsReady(rbFunder(e.f)) && rbLcSet(rbFunder(e.f), e.ms)).map(e => { const m = rbMs(e.ms); return { e: e, m: m, fn: rbFunder(e.f), special: !!e.initial || m.src === 'dd' }; }).sort((a, b) => RB_FUNDERS.findIndex(f => f.k === a.fn.k) - RB_FUNDERS.findIndex(f => f.k === b.fn.k));
   document.getElementById('rb-dg-line').innerHTML = `<b>Weekly digest</b> · fixed, no config needed · sent on SeaTalk every Monday at ${dg.time} SGT · lists all milestones of that week, Mon to Sun`;
   // the weekly digest is a plain text message (SeaTalk), grouped by day
-  const dl = ['[Weekly milestone digest · TH] Mon 16 to Sun 22 Nov 2026'];
-  let anyInitial = false, any = false;
+  const dl = ['TH Milestones to Take Note of This Week (' + RB_WEEK[0] + '–' + RB_WEEK[6] + ' Nov 2026) · @All', "Hi all, here's a quick overview of the key TH milestones to look out for this week:"];
+  let any = false;
   RB_WEEK.forEach((d, i) => {
     const evs = dayEvs(d); if (!evs.length) return;
-    any = true; dl.push('', names[i] + ' ' + d + ' Nov');
-    evs.forEach(x => { if (x.special) anyInitial = true; dl.push((x.special ? '* ' : '- ') + x.fn.name + ': ' + x.m.name); });
+    any = true; dl.push('', d + ' Nov, ' + dayOf(d), '');
+    // one line per funder: milestones of the same funder on the same day are joined with " & "
+    const byF = []; evs.forEach(x => { let g = byF.find(y => y.fn.k === x.fn.k); if (!g) byF.push(g = { fn: x.fn, ms: [] }); g.ms.push(msTitle(x.m.name)); });
+    byF.forEach(g => dl.push('* ' + g.fn.code + ' – ' + g.ms.join(' & ')));
   });
-  if (any && anyInitial) dl.push('', '* initial milestone of a new funder or drawdown (earlier SLA)');
+  if (any) dl.push('', 'Please take note of the respective dates and plan accordingly. Thanks!');
   document.getElementById('rb-dgmsg').textContent = any ? dl.join('\n') : 'Nothing to send for this selection.';
   // calendar preview for the portal (the message above is what SeaTalk receives)
   const cal = document.getElementById('rb-cal');
@@ -9958,13 +9963,10 @@ function rbPreview() {
   const dn = names[RB_WEEK.indexOf(rbSel)];
   document.getElementById('rb-msg-title').textContent = 'Reminder sent on ' + dn + ' ' + rbSel + ' Nov';
   if (!due.length) { document.getElementById('rb-msg').textContent = 'No reminder is sent on this day.'; return; }
-  const line = x => {
-    const when = x.e.d === rbSel ? 'today' : (names[RB_WEEK.indexOf(x.e.d)] + ' ' + x.e.d + ' Nov');
-    return (x.special ? '* ' : '- ') + x.fn.name + ': ' + x.m.name + ', due ' + when + ' · ' + rbTags(x.r);
-  };
+  const line = x => '* ' + x.fn.code + ' – ' + msTitle(x.m.name) + ' (' + x.e.d + ' Nov, ' + dayOf(x.e.d) + ') · ' + rbTags(x.r);
   // one message per reminder time of that day
   const times = [...new Set(due.map(x => x.lead.time))].sort();
-  document.getElementById('rb-msg').textContent = times.map(t => '[Milestone reminder · TH] ' + dn + ' ' + rbSel + ' Nov, ' + t + ' SGT\n' + due.filter(x => x.lead.time === t).map(line).join('\n')).join('\n\n');
+  document.getElementById('rb-msg').textContent = times.map(t => (times.length > 1 ? '── sent at ' + t + ' SGT ──\n' : '') + 'TH Milestone Reminder · ' + rbSel + ' Nov, ' + dayOf(rbSel) + '\nHere are the upcoming milestones to take note of:\n\n' + due.filter(x => x.lead.time === t).sort((a, b) => a.e.d - b.e.d || a.fn.name.localeCompare(b.fn.name)).map(line).join('\n') + '\n\nPlease take note and plan accordingly. Thanks!').join('\n\n');
 }
 /* ── Rules Library: Milestone Lead Time Rules ── */
 let rbLibEdit = null;
