@@ -1303,7 +1303,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
     <!-- EC / PC Rules: two sections. Each opens its own library to add rules; the value comes from the library and is display only -->
     <div class="section-card" id="ecpc-card">
       <div class="section-header">
-        <div class="section-title">EC / PC Rules <span class="tooltip-wrap"><span class="tooltip-icon">ⓘ</span><span class="tooltip-box">EC = Eligibility Criteria, PC = Portfolio Criteria. Rules and their values come from the library.</span></span></div>
+        <div class="section-title">EC / PC Rules <span class="tooltip-wrap"><span class="tooltip-icon">ⓘ</span><span class="tooltip-box">EC = Eligibility Criteria, PC = Portfolio Criteria. Rules and values are maintained by DE. A rule added here shows "-" until DE has set its value.</span></span></div>
       </div>
       <div class="section-body">
         <div class="ec-sub"><div class="ec-sub-title">Eligibility Criteria (EC) <span id="ec-count-EC" style="margin-left:8px;color:#2563EB;text-transform:none;letter-spacing:0;"></span></div><button class="btn-outline-sm" style="padding:6px 14px;font-size:12px;" onclick="ecLibOpen('EC')">+ Add EC</button></div>
@@ -5626,7 +5626,7 @@ const ECPC_CATALOG = [
   { code: 'ec_09',  name: 'Loan Effective Interest Rate', type: 'EC', level: 'Loan',      live: true,  op: '<=', hint: 'e.g. 33% p.a.',       def: { op: '<=', v1: '33% p.a.' } },
   { code: 'ec_11',  name: 'User Bankruptcy Status',       type: 'EC', level: 'User',      live: false, op: '=',  hint: 'e.g. Not bankrupt',   def: { op: '=',  v1: 'Not bankrupt' } },
   { code: 'ec_12',  name: 'User Loan Addendum Consent',   type: 'EC', level: 'User',      live: false, op: '>=', hint: 'e.g. version 4',      def: null, val: { op: '>=', v1: 'version 4' } },
-  { code: 'hr_01',  name: 'Loan External Pleging',        type: 'EC', level: 'Loan',      live: false, op: '=',  hint: 'e.g. Not pledged',    def: { op: '=',  v1: 'Not pledged' } },
+  { code: 'hr_01',  name: 'Loan External Pledging',        type: 'EC', level: 'Loan',      live: false, op: '=',  hint: 'e.g. Not pledged',    def: { op: '=',  v1: 'Not pledged' } },
   { code: 'hr_02',  name: 'Loan Self-funded',             type: 'EC', level: 'Loan',      live: false, op: '=',  hint: 'e.g. False',          def: { op: '=',  v1: 'False' } },
   { code: 'int_01a',name: 'Eligible License Type',        type: 'EC', level: 'Loan',      live: false, op: 'in', hint: 'e.g. Type A, Type B', def: { op: 'in', v1: 'Type A, Type B' } },
   { code: 'pc_01',  name: 'Top 10 Obligor Concentration', type: 'PC', level: 'Portfolio', live: true,  op: '<=', hint: 'e.g. 15% of pool',    def: null, val: { op: '<=', v1: '15% of pool' } },
@@ -7153,6 +7153,10 @@ function ddUpdate() {
 function ecEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function ecClone(map) { const o = {}; Object.keys(map).forEach(k => { o[k] = Object.assign({}, map[k]); }); return o; }
 function ecSelected(type) { return ECPC_CATALOG.filter(c => c.code in ECPC_VAL && (!type || c.type === type)); }
+/* the PC rule code is TBD for now (the PC table of DE has no code column) */
+function ecCodeTxt(c) { return c.type === 'PC' ? 'TBD' : c.code; }
+/* a rule has no value until DE has set it */
+function ecValHtml(v) { return v ? `<span class="ec-code">${ecEsc(ecFmt(v))}</span>` : '<span style="color:#9CA3AF;">-</span>'; }
 function ecFmt(v) { return v.op === 'between' ? 'between ' + v.v1 + ' and ' + v.v2 : v.op + ' ' + v.v1; }
 function ecRender() {
   ['EC', 'PC'].forEach(t => {
@@ -7161,12 +7165,11 @@ function ecRender() {
     const rows = ecSelected(t);
     body.innerHTML = rows.length
       ? `<table style="width:100%;border-collapse:collapse;"><thead><tr>
-          <th class="ec-th" style="width:90px;">Code</th><th class="ec-th">Name</th><th class="ec-th" style="width:80px;">Level</th><th class="ec-th" style="width:300px;">Value</th><th class="ec-th" style="width:80px;"></th></tr></thead>
+          <th class="ec-th" style="width:90px;">Code</th><th class="ec-th">Name</th><th class="ec-th" style="width:300px;">Value</th><th class="ec-th" style="width:80px;"></th></tr></thead>
           <tbody>${rows.map(c => `<tr style="border-bottom:1px solid #F3F4F6;">
-            <td class="ec-td"><span class="ec-code">${c.code}</span></td>
+            <td class="ec-td"><span class="ec-code">${ecCodeTxt(c)}</span></td>
             <td class="ec-td" style="font-weight:500;color:#111827;">${c.name}</td>
-            <td class="ec-td" style="font-size:12px;color:#6B7280;">${c.level}</td>
-            <td class="ec-td"><span class="ec-code">${ecEsc(ecFmt(ECPC_VAL[c.code]))}</span></td>
+            <td class="ec-td">${ecValHtml(ECPC_VAL[c.code])}</td>
             <td class="ec-td"><button class="tbl-act-link" style="color:#DC2626;" onclick="ecRemove('${c.code}')">Remove</button></td>
           </tr>`).join('')}</tbody></table>`
       : `<div class="ec-empty">No ${t} added yet. Click + Add ${t} to pick from the ${t} library.</div>`;
@@ -7191,13 +7194,13 @@ function ecGroupHtml(type, rows, valueCell, opts) {
   const title = type === 'EC' ? 'Eligibility Criteria (EC)' : 'Portfolio Criteria (PC)';
   const add = opts.addMode ? `<button class="btn-outline-sm" style="padding:5px 12px;font-size:12px;" onclick="ecLibOpen('${type}','${opts.addMode}')">+ Add ${type}</button>` : '';
   return `<div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px;"><div class="ec-sub-title">${title}</div>${add}</div>` + (rows.length
-    ? `<table class="rv-table"><thead><tr><th style="width:90px;">Code</th><th>Name</th><th style="width:80px;">Level</th><th style="width:${opts.action ? 300 : 420}px;">Value</th>${opts.action ? '<th style="width:110px;text-align:right;">Action</th>' : ''}</tr></thead><tbody>${rows.map(c => `<tr><td><span class="ec-code">${c.code}</span></td><td>${c.name}${opts.tag ? opts.tag(c) : ''}</td><td>${c.level}</td><td>${valueCell(c)}</td>${opts.action ? `<td style="text-align:right;">${opts.action(c)}</td>` : ''}</tr>`).join('')}</tbody></table>`
+    ? `<table class="rv-table"><thead><tr><th style="width:90px;">Code</th><th>Name</th><th style="width:${opts.action ? 300 : 420}px;">Value</th>${opts.action ? '<th style="width:110px;text-align:right;">Action</th>' : ''}</tr></thead><tbody>${rows.map(c => `<tr><td><span class="ec-code">${ecCodeTxt(c)}</span></td><td>${c.name}${opts.tag ? opts.tag(c) : ''}</td><td>${valueCell(c)}</td>${opts.action ? `<td style="text-align:right;">${opts.action(c)}</td>` : ''}</tr>`).join('')}</tbody></table>`
     : `<div style="font-size:13px;color:#9CA3AF;padding:4px 0;">No ${type} added</div>`);
 }
 function ecRenderReview() {
   const el = document.getElementById('rv-ecpc-body');
   if (!el) return;
-  const cell = c => `<span class="ec-code">${ecEsc(ecFmt(ECPC_VAL[c.code]))}</span>`;
+  const cell = c => ecValHtml(ECPC_VAL[c.code]);
   el.innerHTML = ecGroupHtml('EC', ecSelected('EC'), cell) + ecGroupHtml('PC', ecSelected('PC'), cell);
 }
 
@@ -7218,7 +7221,7 @@ function ecLibRender() {
   document.getElementById('ec-lib-tbody').innerHTML = rows.length ? rows.map(c => {
     const added = c.code in have, picked = ecLibPick.has(c.code);
     return `<tr style="border-bottom:1px solid #F3F4F6;">
-      <td class="ec-td" style="padding-left:28px;"><span class="ec-code">${c.code}</span></td>
+      <td class="ec-td" style="padding-left:28px;"><span class="ec-code">${ecCodeTxt(c)}</span></td>
       <td class="ec-td" style="font-weight:500;color:#111827;">${c.name}</td>
       <td class="ec-td" style="text-align:right;padding-right:28px;">${added
         ? `<button class="ec-pick" disabled>${ecLibMode === 'live' && ecLivePend.has(c.code) ? 'Pending' : 'Added'}</button>`
@@ -7241,7 +7244,7 @@ function ecLibSave() {
     if (toast) { toast.textContent = '✓ Ticket created to add ' + added.length + ' ' + ecLibType + ' rule' + (added.length > 1 ? 's' : '') + ' — pending maker/checker approval'; toast.classList.add('visible'); setTimeout(() => toast.classList.remove('visible'), 3200); }
     return;
   }
-  added.forEach(c => { ECPC_VAL[c.code] = ecLibVal(c); });   // the value comes with the rule from the library
+  added.forEach(c => { ECPC_VAL[c.code] = null; });   // DE maintains the values, so a rule added here shows "-" until DE has set its value
   ecRender();
 }
 
