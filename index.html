@@ -1235,13 +1235,14 @@ tr.drag-over { border-top: 2px solid #2563EB; }
         <table style="width:100%;border-collapse:collapse;">
           <thead>
             <tr style="background:#F9FAFB;">
-              <th style="width:44px;padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">#</th>
-              <th style="padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Initial Cutoff Date <span data-lctip="cutoff"></span></th>
-              <th style="padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Initial Loan List Date <span data-lctip="loanlist"></span></th>
-              <th style="padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Closing Date <span data-lctip="closing"></span></th>
-              <th style="padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Initial Reporting Date <span data-lctip="report"></span></th>
-              <th style="padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;" id="dd-th-amt">Amount (USD'm)</th>
-              <th style="padding:9px 8px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">% of Pool</th>
+              <th style="width:44px;padding:9px 5px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">#</th>
+              <th style="padding:9px 5px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Initial Cutoff Date <span data-lctip="cutoff"></span></th>
+              <th style="padding:9px 5px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Initial Loan List Date <span data-lctip="loanlist"></span></th>
+              <th style="padding:9px 5px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Closing Date <span data-lctip="closing"></span></th>
+              <th style="padding:9px 5px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Initial Reporting Date <span data-lctip="report"></span></th>
+              <th style="padding:9px 5px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;" id="dd-th-amt">Amount (USD'm)</th>
+              <th style="padding:9px 5px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">% of Pool</th>
+              <th style="padding:9px 5px;font-size:11px;font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid #E5E7EB;">Est. loans</th>
               <th style="width:60px;border-bottom:1px solid #E5E7EB;"></th>
             </tr>
           </thead>
@@ -1249,12 +1250,13 @@ tr.drag-over { border-top: 2px solid #2563EB; }
           <tfoot>
             <tr>
               <td></td>
-              <td style="padding:10px 8px;font-size:13px;font-weight:700;color:#111827;">Total drawn</td>
+              <td style="padding:10px 5px;font-size:13px;font-weight:700;color:#111827;">Total drawn</td>
               <td></td>
               <td></td>
               <td></td>
-              <td style="padding:10px 8px;font-size:13px;font-weight:700;color:#2563EB;" id="dd-total-val">0 USD'm</td>
-              <td style="padding:10px 8px;font-size:13px;font-weight:700;color:#2563EB;" id="dd-total-pct">0%</td>
+              <td style="padding:10px 5px;font-size:13px;font-weight:700;color:#2563EB;" id="dd-total-val">0 USD'm</td>
+              <td style="padding:10px 5px;font-size:13px;font-weight:700;color:#2563EB;" id="dd-total-pct">0%</td>
+              <td style="padding:10px 5px;font-size:13px;font-weight:700;color:#2563EB;" id="dd-total-lc">-</td>
               <td></td>
             </tr>
           </tfoot>
@@ -2041,7 +2043,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             <span class="rv-label" style="padding-top:2px;">Drawdown Schedule</span>
             <div style="flex:1;">
               <table class="rv-table">
-                <thead><tr><th>Drawdown</th><th style="width:150px;">Initial Cutoff Date</th><th style="width:150px;">Initial Loan List Date</th><th style="width:130px;">Closing Date</th><th style="width:150px;">Initial Reporting Date</th><th style="width:100px;" id="rv-th-amt">Amount (USD'm)</th><th style="width:90px;">% of Pool</th></tr></thead>
+                <thead><tr><th>Drawdown</th><th style="width:150px;">Initial Cutoff Date</th><th style="width:150px;">Initial Loan List Date</th><th style="width:130px;">Closing Date</th><th style="width:150px;">Initial Reporting Date</th><th style="width:100px;" id="rv-th-amt">Amount (USD'm)</th><th style="width:90px;">% of Pool</th><th style="width:110px;">Est. loans</th></tr></thead>
                 <tbody id="rv-dd-tbody"></tbody>
               </table>
             </div>
@@ -4326,6 +4328,7 @@ function saveIssueSize(){
   }
   issueEdit = false;
   renderIssueSize();
+  if (typeof ddLiveRender === 'function') ddLiveRender();
   const toast = document.getElementById('update-toast');
   if (toast){ toast.textContent = '✓ Issue size change submitted to Ticket Center — pending maker/checker approval'; toast.classList.add('visible'); setTimeout(()=>toast.classList.remove('visible'), 3200); }
 }
@@ -7070,17 +7073,18 @@ function ddRender() {
   const tbody = document.getElementById('dd-tbody');
   if (!tbody) return;
   tbody.innerHTML = DRAWDOWNS.map((d, i) => `<tr style="border-bottom:1px solid #F3F4F6;">
-      <td style="padding:12px 8px;font-size:12px;color:#9CA3AF;">${i + 1}</td>
-      <td style="padding:12px 8px;"><div style="display:flex;align-items:center;gap:12px;font-size:13px;color:#374151;flex-wrap:wrap;">
-        <input type="date" class="form-input" value="${d.date}" style="width:128px;" oninput="ddSet(${i},'date',this)" /><span id="dd-date-${i}" style="font-size:12px;color:#9CA3AF;"></span></div></td>
-      <td style="padding:12px 8px;font-size:13px;color:#6B7280;white-space:nowrap;" id="dd-ll-${i}">${ddDmy(d.date)}</td>
-      <td style="padding:12px 8px;"><input type="date" class="form-input" value="${d.closing || ''}" style="width:128px;" oninput="ddSet(${i},'closing',this)" /></td>
-      <td style="padding:12px 8px;"><input type="date" class="form-input" value="${d.report || ''}" style="width:128px;" oninput="ddSet(${i},'report',this)" /></td>
-      <td style="padding:12px 8px;"><div style="display:flex;gap:0;align-items:center;">
-        <input type="number" min="0" value="${d.amt}" class="form-input" style="width:90px;border-radius:6px 0 0 6px;border-right:none;" oninput="ddSet(${i},'amt',this)" />
+      <td style="padding:12px 5px;font-size:12px;color:#9CA3AF;">${i + 1}</td>
+      <td style="padding:12px 5px;"><div style="display:flex;align-items:center;gap:12px;font-size:13px;color:#374151;flex-wrap:wrap;">
+        <input type="date" class="form-input" value="${d.date}" style="width:126px;" oninput="ddSet(${i},'date',this)" /><span id="dd-date-${i}" style="font-size:12px;color:#9CA3AF;"></span></div></td>
+      <td style="padding:12px 5px;font-size:13px;color:#6B7280;white-space:nowrap;" id="dd-ll-${i}">${ddDmy(d.date)}</td>
+      <td style="padding:12px 5px;"><input type="date" class="form-input" value="${d.closing || ''}" style="width:126px;" oninput="ddSet(${i},'closing',this)" /></td>
+      <td style="padding:12px 5px;"><input type="date" class="form-input" value="${d.report || ''}" style="width:126px;" oninput="ddSet(${i},'report',this)" /></td>
+      <td style="padding:12px 5px;"><div style="display:flex;gap:0;align-items:center;">
+        <input type="number" min="0" value="${d.amt}" class="form-input" style="width:74px;border-radius:6px 0 0 6px;border-right:none;" oninput="ddSet(${i},'amt',this)" />
         <span style="background:#F9FAFB;border:1px solid #D1D5DB;border-left:none;border-radius:0 6px 6px 0;padding:0 10px;display:flex;align-items:center;font-size:12px;color:#6B7280;align-self:stretch;" class="dd-unit">${ddUnit()}</span></div></td>
-      <td style="padding:12px 8px;font-size:13px;color:#374151;" id="dd-pct-${i}">0%</td>
-      <td style="padding:12px 8px;"><button class="tbl-act-link" style="color:${DRAWDOWNS.length > 1 ? '#DC2626' : '#D1D5DB'};" ${DRAWDOWNS.length > 1 ? '' : 'disabled'} onclick="ddRemove(${i})">Remove</button></td>
+      <td style="padding:12px 5px;font-size:13px;color:#374151;" id="dd-pct-${i}">0%</td>
+      <td style="padding:12px 5px;font-size:13px;color:#374151;" id="dd-lc-${i}">-</td>
+      <td style="padding:12px 5px;"><button class="tbl-act-link" style="color:${DRAWDOWNS.length > 1 ? '#DC2626' : '#D1D5DB'};" ${DRAWDOWNS.length > 1 ? '' : 'disabled'} onclick="ddRemove(${i})">Remove</button></td>
     </tr>`).join('');
   lcRecalc();   // the first Initial Cutoff Date drives the revolving period; this also runs ddUpdate
 }
@@ -7102,6 +7106,9 @@ function ddRemove(i) {
   DRAWDOWNS.splice(i, 1);
   ddRender();
 }
+/* Estimated loan count of a drawdown = estimated loan count of the funder x the drawdown's share of the issued pool (rounded). Blank until the funder has an estimated loan count. */
+function ddLoans(amt, pool, count) { return count > 0 && pool > 0 ? Math.round(count * amt / pool) : null; }
+function ddLoansTxt(n) { return n == null ? '-' : n.toLocaleString('en-US'); }
 function ddUpdate() {
   const pool = parseFloat((document.getElementById('is-pool-size') || {}).value) || 0;
   // Tranche sizes and drawdown amounts are in the currency chosen for the Issued Pool Size
@@ -7111,11 +7118,17 @@ function ddUpdate() {
   _tx('rv-pool-val', pool + ' ' + ((document.getElementById('is-pool-unit') || {}).value || 'Mil USD'));
   document.querySelectorAll('.dd-unit').forEach(e => { e.textContent = _u; });
   const sum = DRAWDOWNS.reduce((s, d) => s + d.amt, 0);
+  const loanCnt = parseFloat((document.getElementById('is-loan-count') || {}).value) || 0;
   DRAWDOWNS.forEach((d, i) => {
     const el = document.getElementById('dd-pct-' + i);
     if (el) el.textContent = (pool > 0 ? (d.amt / pool * 100).toFixed(2) : '0.00') + '%';
+    const lc = document.getElementById('dd-lc-' + i);
+    if (lc) lc.textContent = ddLoansTxt(ddLoans(d.amt, pool, loanCnt));
   });
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const lcRows = DRAWDOWNS.map(d => ddLoans(d.amt, pool, loanCnt));
+  const lcSum = loanCnt > 0 && pool > 0 ? lcRows.reduce((a, b) => a + b, 0) : null;
+  set('dd-total-lc', ddLoansTxt(lcSum));
   set('dd-total-val', (Math.round(sum * 100) / 100) + ' ' + ddUnit());
   set('dd-total-pct', (pool > 0 ? (sum / pool * 100).toFixed(2) : '0.00') + '%');
   const diff = Math.round((pool - sum) * 100) / 100;
@@ -7146,8 +7159,8 @@ function ddUpdate() {
   const rv = document.getElementById('rv-dd-tbody');
   if (rv) {
     const f = iso => iso ? lcFmt(lcParse(iso)) : '—';
-    rv.innerHTML = DRAWDOWNS.map((d, i) => `<tr><td>${i + 1}</td><td>${f(d.date)}</td><td>${f(d.date)}</td><td>${f(d.closing)}</td><td>${f(d.report)}</td><td>${d.amt}</td><td>${pool > 0 ? (d.amt / pool * 100).toFixed(2) : '0.00'}%</td></tr>`).join('')
-      + `<tr style="font-weight:700;"><td>Total</td><td></td><td></td><td></td><td></td><td style="color:#2563EB;">${Math.round(sum * 100) / 100}</td><td style="color:#2563EB;">${pool > 0 ? (sum / pool * 100).toFixed(2) : '0.00'}%</td></tr>`;
+    rv.innerHTML = DRAWDOWNS.map((d, i) => `<tr><td>${i + 1}</td><td>${f(d.date)}</td><td>${f(d.date)}</td><td>${f(d.closing)}</td><td>${f(d.report)}</td><td>${d.amt}</td><td>${pool > 0 ? (d.amt / pool * 100).toFixed(2) : '0.00'}%</td><td>${ddLoansTxt(ddLoans(d.amt, pool, loanCnt))}</td></tr>`).join('')
+      + `<tr style="font-weight:700;"><td>Total</td><td></td><td></td><td></td><td></td><td style="color:#2563EB;">${Math.round(sum * 100) / 100}</td><td style="color:#2563EB;">${pool > 0 ? (sum / pool * 100).toFixed(2) : '0.00'}%</td><td style="color:#2563EB;">${ddLoansTxt(lcSum)}</td></tr>`;
   }
 }
 
@@ -7353,7 +7366,7 @@ function ddLiveRender() {
   const sum = Math.round(rows.reduce((s, r) => s + r.amt, 0) * 100) / 100;
   const pct = n => (pool > 0 ? (n / pool * 100).toFixed(2) : '0.00') + '%';
   body.innerHTML = `<table style="width:100%;border-collapse:collapse;">
-      <thead><tr>${th('#')}${th('Initial Cutoff Date', 'cutoff')}${th('Initial Loan List Date', 'loanlist')}${th('Closing Date', 'closing')}${th('Initial Reporting Date', 'report')}${th('Amount (' + issUnit(ISSUE.currency) + ')')}${th('% of Pool')}</tr></thead>
+      <thead><tr>${th('#')}${th('Initial Cutoff Date', 'cutoff')}${th('Initial Loan List Date', 'loanlist')}${th('Closing Date', 'closing')}${th('Initial Reporting Date', 'report')}${th('Amount (' + issUnit(ISSUE.currency) + ')')}${th('% of Pool')}${th('Est. loans')}</tr></thead>
       <tbody>${rows.map((r, i) => `<tr style="border-bottom:1px solid #F3F4F6;">
         <td style="${td}color:#9CA3AF;font-size:12px;">${i + 1}</td>
         <td style="${td}">${ddLiveEdit ? input(i, 'date') : f(r.date)} <span id="ddl-msg-${i}" style="font-size:12px;color:#DC2626;"></span></td>
@@ -7361,9 +7374,9 @@ function ddLiveRender() {
         <td style="${td}">${closing(r, i)}</td>
         <td style="${td}">${report(r, i)}</td>
         <td style="${td}">${ddLiveEdit ? `<div style="display:flex;align-items:center;"><input type="number" min="0" class="form-input" id="ddl-amt-${i}" value="${r.amt}" style="width:90px;border-radius:6px 0 0 6px;border-right:none;" oninput="ddLiveSet(${i},'amt',this.value)" /><span style="background:#F9FAFB;border:1px solid #D1D5DB;border-left:none;border-radius:0 6px 6px 0;padding:0 10px;display:flex;align-items:center;font-size:12px;color:#6B7280;align-self:stretch;">${issUnit(ISSUE.currency)}</span></div>` : r.amt}</td>
-        <td style="${td}" id="ddl-pct-${i}">${pct(r.amt)}</td></tr>`).join('')}
+        <td style="${td}" id="ddl-pct-${i}">${pct(r.amt)}</td><td style="${td}" id="ddl-lc-${i}">-</td></tr>`).join('')}
         <tr><td colspan="5" style="padding:10px 14px;font-size:13px;font-weight:700;color:#111827;">Total</td>
-          <td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ddl-total">${sum}</td><td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ddl-total-pct">${pct(sum)}</td></tr>
+          <td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ddl-total">${sum}</td><td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ddl-total-pct">${pct(sum)}</td><td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ddl-total-lc">-</td></tr>
       </tbody></table>
     <div id="ddl-status" style="font-size:12px;margin-top:10px;color:#DC2626;"></div>
     <div class="form-hint" style="margin-top:12px;">Initial Loan List Date is the same date as the Initial Cutoff Date. Closing Date is the sold date of the drawdown's initial batch. Initial Reporting Date is the date its first report is generated. Amounts together must not exceed the issued pool size. Changes go through a ticket.</div>`;
@@ -7382,6 +7395,7 @@ function ddLiveUpdate() {
   const pctOf = n => (pool > 0 ? (n / pool * 100).toFixed(2) : '0.00') + '%';
   rows.forEach((r, i) => setT('ddl-pct-' + i, pctOf(r.amt)));
   setT('ddl-total', sum); setT('ddl-total-pct', pctOf(sum));
+  { const lr = rows.map(r => ddLoans(r.amt, pool, ISSUE.count)); rows.forEach((r, i) => setT('ddl-lc-' + i, ddLoansTxt(lr[i]))); setT('ddl-total-lc', ddLoansTxt(ISSUE.count > 0 && pool > 0 ? lr.reduce((a, b) => a + b, 0) : null)); }
   const diff = Math.round((pool - sum) * 100) / 100;
   const over = diff < 0;
   if (over) bad = true;
