@@ -1186,6 +1186,11 @@ tr.drag-over { border-top: 2px solid #2563EB; }
               </select>
             </div>
           </div>
+          <div>
+            <label class="form-label">Estimated loan count</label>
+            <input type="number" min="0" step="1" class="form-input" id="is-loan-count" value="203000" placeholder="e.g. 203000" oninput="isRecalc()" />
+            <div class="form-hint" style="margin-top:6px;">Optional. The number of loans the issued pool is expected to hold. For reference only, it does not limit batches.</div>
+          </div>
         </div>
         <!-- Tranche Allocation -->
         <div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">Tranche Allocation</div>
@@ -2018,6 +2023,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
         <div class="rv-section" style="margin-top:20px;">
           <div class="rv-section-title">Issue Size</div>
           <div class="rv-row"><span class="rv-label">Issued pool size</span><span class="rv-value" id="rv-pool-val">145 Mil USD</span></div>
+          <div class="rv-row"><span class="rv-label">Estimated loan count</span><span class="rv-value" id="rv-loan-count">-</span></div>
           <div class="rv-row" style="align-items:flex-start;">
             <span class="rv-label" style="padding-top:2px;">Tranche Allocation</span>
             <div style="flex:1;">
@@ -4208,7 +4214,7 @@ function submitLiveChecklist() {
 
 /* ── SPV & Tranche Edit Modal ── */
 /* ── Issue size — inline editable (View Funder > Portfolio Setting) ── */
-const ISSUE = { pool: 145, currency: 'Mil USD', senior: 107, seniorComp: true, juniorComp: false, status: 'Active' };
+const ISSUE = { pool: 145, currency: 'Mil USD', count: 203000, senior: 107, seniorComp: true, juniorComp: false, status: 'Active' };
 let issueEdit = false;
 function issNum(v){ const n = parseFloat(String(v).replace(/[^0-9.]/g,'')); return isNaN(n) ? 0 : n; }
 function issFmt(n){ return Number.isInteger(n) ? String(n) : n.toFixed(2); }
@@ -4235,6 +4241,12 @@ function renderIssueSize(){
        </div>`
     : `<div class="view-label" style="margin-bottom:4px;">Issued pool size</div>
        <div style="font-size:13px;font-weight:600;color:#111827;">${issFmt(ISSUE.pool)} ${ISSUE.currency}</div>`;
+  // Estimated loan count cell
+  const countBlock = issueEdit
+    ? `<label class="form-label" style="margin-bottom:4px;">Estimated loan count</label>
+       <input class="form-input" id="ie-count" type="number" min="0" step="1" value="${ISSUE.count || ''}" placeholder="e.g. 203000" oninput="onIssueInput()" style="width:200px;" />`
+    : `<div class="view-label" style="margin-bottom:4px;">Estimated loan count</div>
+       <div style="font-size:13px;font-weight:600;color:#111827;">${ISSUE.count > 0 ? Math.round(ISSUE.count).toLocaleString('en-US') : '-'}</div>`;
   // Senior size cell
   const seniorSizeCell = issueEdit
     ? `<div style="display:flex;gap:6px;align-items:center;"><input class="form-input" id="ie-senior" type="number" min="0" value="${ISSUE.senior}" oninput="onIssueInput()" style="width:110px;" /><span class="ie-unit" style="font-size:12px;color:#9CA3AF;">${issUnit(ISSUE.currency)}</span><span style="color:#DC2626;">*</span></div>`
@@ -4250,7 +4262,7 @@ function renderIssueSize(){
     : `<div class="view-label" style="margin-bottom:4px;">Status</div>
        <span class="badge" style="${statusBadge}font-weight:600;padding:2px 10px;border-radius:10px;font-size:12px;">${ISSUE.status}</span>`;
   body.innerHTML = `
-    <div style="margin-bottom:16px;">${poolBlock}</div>`+`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;"><div>${poolBlock}</div><div>${countBlock}</div></div>`+`
     <div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Tranche Allocation</div>
     <table style="width:100%;border-collapse:collapse;">
       <thead><tr style="background:#F9FAFB;">
@@ -4287,6 +4299,7 @@ function onIssueInput(){
   document.querySelectorAll('.ie-unit').forEach(e => { e.textContent = ieUnit(); }); const _th = document.getElementById('ie-th-size'); if (_th) _th.textContent = 'Size (' + ieUnit() + ')';
   ISSUE.pool = issNum(document.getElementById('ie-pool').value);
   ISSUE.senior = issNum(document.getElementById('ie-senior').value);
+  { const c = document.getElementById('ie-count'); if (c) ISSUE.count = issNum(c.value); }
   const d = issDerived();
   const set = (id,t)=>{ const el=document.getElementById(id); if(el) el.textContent=t; };
   set('ie-senior-pct', d.sPct.toFixed(2)+'%');
@@ -4294,7 +4307,7 @@ function onIssueInput(){
   set('ie-junior-pct', d.jPct.toFixed(2)+'%');
   set('ie-total', issFmt(ISSUE.pool)+' '+ieUnit());
   // Validation: numbers only need to be non-negative.
-  const bad = ISSUE.pool < 0 || ISSUE.senior < 0;
+  const bad = ISSUE.pool < 0 || ISSUE.senior < 0 || ISSUE.count < 0;
   const w=document.getElementById('ie-warn'); if(w) w.style.display = bad?'':'none';
   const btn=document.getElementById('issue-save-btn');
   if(btn){ btn.disabled=bad; btn.style.opacity=bad?'0.45':''; btn.style.cursor=bad?'not-allowed':''; }
@@ -4306,7 +4319,7 @@ function toggleIssueComp(which, el){
 }
 function saveIssueSize(){
   // Live/Ready funder edit → non-negative check, then raise a maker/checker ticket.
-  if (ISSUE.pool < 0 || ISSUE.senior < 0) return;
+  if (ISSUE.pool < 0 || ISSUE.senior < 0 || ISSUE.count < 0) return;
   if (issueEdit){
     ISSUE.currency = document.getElementById('ie-cur').value;
     const st = document.getElementById('ie-status'); if (st) ISSUE.status = st.value;
@@ -5649,6 +5662,7 @@ let ddLiveEdit = false, ddLiveDraft = null;
 let ECPC_LIVE = ecClone(ECPC_VAL);              // Lender Detail copy of a live funder
 ecRender();
 ecLiveRender();
+isRecalc();   // fills the Review row from the default value (the legacy block below throws at load)
 lcLiveRender();
 ddLiveRender();
 
@@ -7028,25 +7042,18 @@ function ieUnit() { const el = document.getElementById('ie-cur'); return issUnit
 /* ── Issue Size auto-calc ── */
 function isRecalc() {
   const pool = parseFloat(document.getElementById('is-pool-size')?.value) || 0;
-  const fx   = parseFloat(document.getElementById('is-fx')?.value) || 1;
-  const ticket = parseFloat(document.getElementById('is-ticket')?.value) || 1;
   const senior = parseFloat(document.getElementById('is-senior')?.value) || 0;
   const junior = Math.max(0, pool - senior);
   const seniorPct = pool > 0 ? (senior / pool * 100).toFixed(2) : '0.00';
   const juniorPct = pool > 0 ? (junior / pool * 100).toFixed(2) : '0.00';
-  const totalMYR  = (pool * fx).toFixed(1);
-  const ticketUSD = (ticket / fx).toFixed(2);
-  const loanCount = Math.round((pool * fx * 1e6) / ticket).toLocaleString();
 
   const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
   set('is-junior-val',  junior.toFixed(2));
   set('is-senior-pct',  seniorPct + '%');
   set('is-junior-pct',  juniorPct + '%');
   set('is-total-val',   pool + ' ' + ddUnit());
-  const usdInput = document.getElementById('is-ticket-usd-input');
-  if (usdInput) usdInput.value = ticketUSD;
-  const countInput = document.getElementById('is-loan-count-input');
-  if (countInput) countInput.value = loanCount;
+  const lc = parseFloat((document.getElementById('is-loan-count') || {}).value);
+  set('rv-loan-count', lc > 0 ? Math.round(lc).toLocaleString('en-US') : '-');
   if (typeof ddUpdate === 'function') ddUpdate();
 }
 
@@ -8821,6 +8828,7 @@ function buildFunderExportJson() {
   const issueSize = {
     pool_size: val('is-pool-size') || '145',
     unit: selText('is-pool-unit') || 'Mil USD',
+    estimated_loan_count: val('is-loan-count') || '',
     senior_tranche_usd_m: val('is-senior') || '107'
   };
 
@@ -9404,6 +9412,7 @@ function ifApplyPrefill(d) {
   if (d.pricing) { const card = [...document.querySelectorAll('#page-s2 .radio-card')].find(c => ifNorm((c.querySelector('.radio-card-title') || {}).textContent) === ifNorm(d.pricing === 'Cashflow Based' ? 'Cash flow based' : 'Accrued interest')); if (card) selectPricing(card); }
   if (d.pool != null) { set('is-pool-size', d.pool); if (d.currency) { const s = document.getElementById('is-pool-unit'); if (s) s.value = d.currency; } }
   if (d.senior != null) set('is-senior', d.senior);
+  if (d.loanCount != null) set('is-loan-count', d.loanCount);
   if (typeof isRecalc === 'function') isRecalc();
   if (d.opsFlow) selectOpsFlow(d.opsFlow);
   if (d.revolvingStart) { set('revolving-start', d.revolvingStart); if (typeof recomputeSchedule === 'function') recomputeSchedule(); }
