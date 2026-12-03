@@ -5640,8 +5640,6 @@ let ECPC_VAL = {};
 ECPC_CATALOG.forEach(c => { if (c.def) ECPC_VAL[c.code] = Object.assign({ v2: '' }, c.def); });
 let ecLibType = 'EC', ecLibPick = new Set();   // Rule library modal state
 let ecLibMode = 'onboard';                       // 'onboard' = Module 2, 'live' = Lender Detail
-let ecLiveDel = new Set();                       // existing rules with a removal request waiting for maker/checker approval
-let ecLivePend = new Set();                      // rules requested in Lender Detail, waiting for maker/checker approval
 /* Life cycle of the live funder (Lender Detail) */
 let LC_LIVE = { last: '2028-09-29', lclose: '2028-10-06', revEnd: '2028-11-01', seniorStart: '2028-11-01', seniorEnd: '2030-10-01', buyback: '2030-10-31' };
 let lcLiveEdit = false, lcLiveDraft = null;
@@ -7224,7 +7222,7 @@ function ecLibRender() {
       <td class="ec-td" style="padding-left:28px;"><span class="ec-code">${ecCodeTxt(c)}</span></td>
       <td class="ec-td" style="font-weight:500;color:#111827;">${c.name}</td>
       <td class="ec-td" style="text-align:right;padding-right:28px;">${added
-        ? `<button class="ec-pick" disabled>${ecLibMode === 'live' && ecLivePend.has(c.code) ? 'Pending' : 'Added'}</button>`
+        ? `<button class="ec-pick" disabled>Added</button>`
         : `<button class="ec-pick${picked ? ' on' : ''}" onclick="ecLibToggle('${c.code}')">${picked ? '✓ Selected' : 'Select'}</button>`}</td>
     </tr>`;
   }).join('') : '<tr><td class="ec-td" colspan="3" style="text-align:center;color:#9CA3AF;padding:28px;">No rule matches</td></tr>';
@@ -7235,11 +7233,9 @@ function ecLibSave() {
   const added = ECPC_CATALOG.filter(c => ecLibPick.has(c.code));
   ecLibClose();
   if (ecLibMode === 'live') {
-    // live funder: rules and values live in the DE library. BD can only request an existing rule; it is a ticket, so the rule shows as
-    // pending until the checker approves it, and its value stays "-" until DE has set it.
+    // live funder: rules and values live in the DE library. BD can only request an existing rule; it is a ticket, and the table does not
+    // change until the checker approves it (then the rule shows up here, with "-" until DE has set its value).
     if (!added.length) return;
-    added.forEach(c => { ECPC_LIVE[c.code] = null; ecLivePend.add(c.code); });
-    ecLiveRender();
     const toast = document.getElementById('update-toast');
     if (toast) { toast.textContent = '✓ Ticket created to add ' + added.length + ' ' + ecLibType + ' rule' + (added.length > 1 ? 's' : '') + ' — pending maker/checker approval'; toast.classList.add('visible'); setTimeout(() => toast.classList.remove('visible'), 3200); }
     return;
@@ -7250,8 +7246,8 @@ function ecLibSave() {
 
 /* ── EC / PC Rules (Lender Detail, live funder) ──
    Rules and values are maintained by DE in the rule library, so values cannot be edited here. BD can request two changes, and both are
-   maker/checker tickets: "+ Add" (pick an existing library rule) and "Delete" on a row. Until the checker approves, the row is tagged
-   "Pending approval" (add) or "Pending removal" (delete) and BD can withdraw the request. A newly added rule shows "-" until DE sets its value. */
+   maker/checker tickets: "+ Add" (pick an existing library rule) and "Delete" on a row. The table only changes after the checker approves the
+   ticket (nothing is shown as pending here). A newly added rule shows "-" until DE sets its value. */
 function ecLiveToast(t) {
   const toast = document.getElementById('update-toast');
   if (toast) { toast.textContent = t; toast.classList.add('visible'); setTimeout(() => toast.classList.remove('visible'), 3200); }
@@ -7262,31 +7258,15 @@ function ecLiveRender() {
   if (!actions || !body) return;
   actions.innerHTML = '';
   const rows = ECPC_CATALOG.filter(c => c.code in ECPC_LIVE);
-  const nAdd = ecLivePend.size, nDel = ecLiveDel.size, n = nAdd + nDel;
-  const hint = 'Values come from the DE rule library and cannot be edited here. You can add a rule from the library or delete one; both are submitted for maker/checker approval. A newly added rule shows "-" until DE has set its value.';
-  const detail = [nAdd ? nAdd + ' to add' : '', nDel ? nDel + ' to delete' : ''].filter(Boolean).join(', ');
-  const banner = n ? `<div style="display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 14px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;font-size:13px;color:#92400E;"><span style="font-weight:600;">${n} change${n > 1 ? 's' : ''} pending approval (${detail})</span><span style="color:#B45309;">The checker reviews the request in the Ticket Center. You can withdraw a request from its row.</span></div>` : '';
-  const cell = c => {
-    if (ecLiveDel.has(c.code)) return `<span class="ec-code" style="text-decoration:line-through;color:#9CA3AF;">${ecEsc(ecFmt(ECPC_LIVE[c.code]))}</span>`;
-    return ECPC_LIVE[c.code] ? `<span class="ec-code">${ecEsc(ecFmt(ECPC_LIVE[c.code]))}</span>` : '<span style="color:#9CA3AF;">-</span>';
-  };
-  const action = c => (ecLivePend.has(c.code) || ecLiveDel.has(c.code))
-    ? `<button class="tbl-act-link" onclick="ecLiveWithdraw('${c.code}')">Withdraw</button>`
-    : `<button class="tbl-act-link" style="color:#DC2626;" onclick="ecLiveDelete('${c.code}')">Delete</button>`;
-  const tag = c => ecLivePend.has(c.code) ? ' <span class="ec-type EC" style="margin-left:6px;background:#FEF3C7;color:#B45309;">Pending approval</span>'
-    : (ecLiveDel.has(c.code) ? ' <span class="ec-type EC" style="margin-left:6px;background:#FEE2E2;color:#DC2626;">Pending removal</span>' : '');
-  const opts = { addMode: 'live', tag, action };
-  body.innerHTML = `<div class="form-hint" style="margin-bottom:0;">${hint}</div>` + banner
+  const hint = 'Values come from the DE rule library and cannot be edited here. You can add a rule from the library or delete one; both are submitted for maker/checker approval, and this list only changes once the ticket is approved. A newly added rule shows "-" until DE has set its value.';
+  const cell = c => ECPC_LIVE[c.code] ? `<span class="ec-code">${ecEsc(ecFmt(ECPC_LIVE[c.code]))}</span>` : '<span style="color:#9CA3AF;">-</span>';
+  const action = c => `<button class="tbl-act-link" style="color:#DC2626;" onclick="ecLiveDelete('${c.code}')">Delete</button>`;
+  const opts = { addMode: 'live', action };
+  body.innerHTML = `<div class="form-hint" style="margin-bottom:0;">${hint}</div>`
     + ecGroupHtml('EC', rows.filter(c => c.type === 'EC'), cell, opts) + ecGroupHtml('PC', rows.filter(c => c.type === 'PC'), cell, opts);
 }
 function ecLiveDelete(code) {
-  ecLiveDel.add(code); ecLiveRender();
-  ecLiveToast('✓ Ticket created to delete ' + code + ' — pending maker/checker approval');
-}
-function ecLiveWithdraw(code) {
-  if (ecLivePend.has(code)) { delete ECPC_LIVE[code]; ecLivePend.delete(code); }
-  ecLiveDel.delete(code);
-  ecLiveRender(); ecLiveToast('✓ Request withdrawn');
+  ecLiveToast('✓ Ticket created to delete ' + code + ' — pending maker/checker approval. The rule stays here until it is approved.');
 }
 
 /* ── Life cycle (Lender Detail, live funder) ──
