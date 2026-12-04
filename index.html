@@ -7479,6 +7479,16 @@ function s2Next() {
     if (toast) { toast.textContent = '✗ Fix the Life cycle dates before continuing'; toast.classList.add('visible'); setTimeout(() => { toast.classList.remove('visible'); }, 3200); }
     return;
   }
+  // drawdowns that add up to more than the issued pool size block Next (below the pool size only shows the amber warning)
+  const ddPool = parseFloat((document.getElementById('is-pool-size') || {}).value) || 0;
+  const ddSum = DRAWDOWNS.reduce((a, d) => a + (d.amt || 0), 0);
+  if (Math.round((ddPool - ddSum) * 100) / 100 < 0) {
+    const st = document.getElementById('dd-status');
+    if (st) st.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const toast = document.getElementById('update-toast');
+    if (toast) { toast.textContent = '✗ Drawdowns exceed the issued pool size. Fix the amounts before continuing'; toast.classList.add('visible'); setTimeout(() => { toast.classList.remove('visible'); }, 3200); }
+    return;
+  }
   showPage('s4', null);
 }
 
