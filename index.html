@@ -1230,7 +1230,6 @@ tr.drag-over { border-top: 2px solid #2563EB; }
           <div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:0.06em;">Drawdown Schedule</div>
           <button class="btn-outline-sm" style="padding:6px 14px;font-size:12px;" onclick="ddAdd()">+ Add drawdown</button>
         </div>
-        <div class="form-hint" style="margin-bottom:12px;">Each drawdown has an Initial Cutoff Date, an Initial Loan List Date (the same date as the cutoff), a Closing Date (the sold date of its initial batch) and an Initial Reporting Date. Closing Date and Initial Reporting Date are optional at onboarding and often change. Initial Cutoff Dates must be in ascending order and on or before the Revolving End Date (Life cycle below). Amounts must add up to the issued pool size.</div>
         <table style="width:100%;border-collapse:collapse;">
           <thead>
             <tr style="background:#F9FAFB;">
@@ -7094,10 +7093,8 @@ function ddSet(i, field, el) {
   if (field === 'date') lcRecalc(); else ddUpdate();
 }
 function ddAdd() {
-  // the next drawdown starts one month after the last one; its Closing Date and Initial Reporting Date are filled in later
-  const last = DRAWDOWNS[DRAWDOWNS.length - 1];
-  const next = last && last.date ? lcIso(lcAddMonths(last.date, 1)) : '';
-  DRAWDOWNS.push({ date: next, closing: '', report: '', amt: 0 });
+  // a new drawdown starts blank: all its dates are optional, so BD fills them in
+  DRAWDOWNS.push({ date: '', closing: '', report: '', amt: 0 });
   ddRender();
 }
 function ddRemove(i) {
@@ -7377,8 +7374,7 @@ function ddLiveRender() {
         <tr><td colspan="5" style="padding:10px 14px;font-size:13px;font-weight:700;color:#111827;">Total</td>
           <td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ddl-total">${sum}</td><td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ddl-total-pct">${pct(sum)}</td><td style="padding:10px 14px;font-size:13px;font-weight:700;color:#2563EB;" id="ddl-total-lc">-</td></tr>
       </tbody></table>
-    <div id="ddl-status" style="font-size:12px;margin-top:10px;color:#DC2626;"></div>
-    <div class="form-hint" style="margin-top:12px;">Initial Loan List Date is the same date as the Initial Cutoff Date. Closing Date is the sold date of the drawdown's initial batch. Initial Reporting Date is the date its first report is generated. Amounts together must not exceed the issued pool size. Changes go through a ticket.</div>`;
+    <div id="ddl-status" style="font-size:12px;margin-top:10px;color:#DC2626;"></div>`;
   ddLiveUpdate();
 }
 /* Checks and the Save button, without rebuilding the inputs (keeps focus) */
