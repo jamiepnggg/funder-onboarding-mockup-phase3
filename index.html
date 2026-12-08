@@ -9506,6 +9506,7 @@ function ifApplyPrefill(d) {
   .rb-ms-child { padding:8px 10px !important; justify-content:flex-start !important; gap:8px; font-weight:400; border-radius:8px; }
   .rb-ms-child.on { background:#F5F9FF !important; font-weight:500 !important; }
   .rb-fchip { background:#E6F0FF; }
+  .rb-ms-dd.rb-fd-dd { right:0; width:auto; max-height:240px; overflow-y:auto; padding:6px; }
   .rb-ms-opt:hover { background:#F3F4F6; } .rb-ms-opt.on { background:#E6F0FF; font-weight:600; } .rb-ms-opt .ck { color:#2563EB; font-weight:700; }
   .rb-meta { font-size:11.5px; color:#6B7280; margin-top:3px; }
   .rb-flowline { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:#374151; margin:2px 0 14px; }
@@ -9602,7 +9603,7 @@ function ifApplyPrefill(d) {
         <div class="form-hint" style="margin:-4px 0 12px;">Reminds DE, BE or ops of a saved milestone of a funder (ABS Plan or Life cycle), and replaces the weekly schedule email. It is only sent for Ready and Live funders. A Life cycle milestone is skipped for a funder whose date is not filled in.</div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Ops flow <span class="req">*</span></label><select class="form-select" id="rb-c-flow" style="width:100%;" onchange="rbCfgFlow()"></select><div class="form-hint" style="margin-top:4px;">Each ops flow has its own funders and its own revolving milestones. Monthly milestones exist only in Flow B.</div></div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Milestone <span class="req">*</span></label><div class="rb-ms-wrap"><div class="rb-ms-box" id="rb-ms-box" onclick="document.getElementById('rb-ms-q').focus()"><span id="rb-ms-chips" style="display:contents;"></span><input id="rb-ms-q" placeholder="Select milestones" autocomplete="off" onfocus="rbMsShow(true)" oninput="rbMsRender()" /></div><div class="rb-ms-dd" id="rb-ms-dd"></div></div><div class="form-hint" id="rb-f-hint" style="margin-top:4px;"></div></div>
-        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Funders <span class="req">*</span></label><div id="rb-f-funders" style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#374151;"></div><div class="form-hint" style="margin-top:4px;">All are ticked by default, which applies the config to every funder in the flow. Untick to limit it. At least one funder must stay ticked.</div></div>
+        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Funders <span class="req">*</span></label><div class="rb-ms-wrap" id="rb-fd-wrap"><div class="rb-ms-box" id="rb-fd-box" onclick="rbFdShow(true)" style="cursor:pointer;"><span id="rb-fd-chips" style="display:contents;"></span><span style="flex:1;"></span><span style="color:#6B7280;font-size:12px;">▾</span></div><div class="rb-ms-dd rb-fd-dd" id="rb-fd-dd"></div></div><div class="form-hint" style="margin-top:4px;">All funders are selected by default, which applies the config to every funder in the flow. Pick specific funders to limit it. At least one funder must stay selected.</div></div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Daily Reminders <span class="req">*</span></label><div id="rb-f-leads" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div>
           <div class="form-hint" style="margin-top:6px;">Lead times come from the Rules Library. Tick several to send more than one reminder, for example the day before and on the day. Need another? <span class="rb-link" onclick="rbClose();rbTab('rules');rbOpenLib(undefined, 'lead')">Add a lead time in the Rules Library</span></div></div>
         <div class="form-group" style="margin-bottom:4px;"><label class="form-label">EOD Escalation</label><div class="form-hint">Not in this version.</div></div>
@@ -9884,9 +9885,23 @@ function rbFillMs(flow, ms) {
   rbMsAct = '';
   document.getElementById('rb-ms-q').value = ''; rbMsShow(false); rbMsRender(); rbModalHint();
 }
+let rbFdSel = [], rbFdFlow = 'abs';
+function rbFdShow(on) { document.getElementById('rb-fd-dd').style.display = on ? 'block' : 'none'; document.getElementById('rb-fd-box').classList.toggle('open', on); if (on) rbFdRender(); }
+function rbFdRender() {
+  const all = rbFundersOf(rbFdFlow), n = rbFdSel.length, full = n === all.length && n > 0;
+  document.getElementById('rb-fd-chips').innerHTML = !n ? '<span style="color:#9CA3AF;font-size:13px;">Select funders</span>'
+    : full ? `<span class="rb-pchip rb-fchip">All funders (${n})<b onmousedown="rbFdAll(event,true)">×</b></span>`
+    : all.filter(f => rbFdSel.includes(f.k)).map(f => `<span class="rb-pchip">${f.name}<b onmousedown="rbFdToggle('${f.k}',event)">×</b></span>`).join('');
+  const dd = document.getElementById('rb-fd-dd');
+  if (dd.style.display === 'block') dd.innerHTML = `<div class="rb-ms-opt rb-ms-child${full ? ' on' : ''}" onmousedown="rbFdAll(event)"><span class="rb-ms-cb${full ? ' all' : (n ? ' some' : '')}"></span><span>All funders</span></div>` + all.map(f => `<div class="rb-ms-opt rb-ms-child${rbFdSel.includes(f.k) ? ' on' : ''}" onmousedown="rbFdToggle('${f.k}',event)"><span class="rb-ms-cb${rbFdSel.includes(f.k) ? ' all' : ''}"></span><span>${f.name}</span></div>`).join('');
+}
+function rbFdToggle(k, e) { e.preventDefault(); e.stopPropagation(); rbFdSel = rbFdSel.includes(k) ? rbFdSel.filter(x => x !== k) : rbFdSel.concat(k); rbFdRender(); }
+function rbFdAll(e, clear) { e.preventDefault(); e.stopPropagation(); const keys = rbFundersOf(rbFdFlow).map(f => f.k); rbFdSel = (clear || rbFdSel.length === keys.length) ? [] : keys; rbFdRender(); }
+document.addEventListener('mousedown', e => { if (!e.target.closest || !e.target.closest('#rb-fd-wrap')) { const dd = document.getElementById('rb-fd-dd'); if (dd && dd.style.display === 'block') rbFdShow(false); } });
 function rbFillFunders(flow, sel) {
-  const fsel = (sel && sel.length) ? sel : rbFundersOf(flow).map(f => f.k);
-  document.getElementById('rb-f-funders').innerHTML = rbFundersOf(flow).map(f => `<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="rb-f-fund" value="${f.k}"${fsel.includes(f.k) ? ' checked' : ''}> ${f.name}</label>`).join('');
+  rbFdFlow = flow;
+  rbFdSel = (sel && sel.length) ? sel.slice() : rbFundersOf(flow).map(f => f.k);
+  rbFdShow(false); rbFdRender();
 }
 function rbCfgFlow() { const flow = document.getElementById('rb-c-flow').value; rbFillMs(flow, ''); rbFillFunders(flow, []); }
 function rbCfgTE() {
@@ -9918,8 +9933,8 @@ function rbSave() {
   if (te === 'pa') { rbClose(); rbToast('✓ Config saved (mock, same as today)'); return; }
   const flow = v('rb-c-flow');
   if (!rbMsSel.length) return err('Select at least one milestone.');
-  const picked = [...document.querySelectorAll('.rb-f-fund:checked')].map(e => e.value);
-  if (!picked.length) return err('Tick at least one funder.');
+  const picked = rbFdSel.slice();
+  if (!picked.length) return err('Select at least one funder.');
   const leads = [...document.querySelectorAll('.rb-f-lead:checked')].map(e => parseInt(e.value, 10));
   if (!leads.length) return err('Tick at least one daily reminder.');
   const sel = rbMsSel.slice();
