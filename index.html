@@ -4151,11 +4151,13 @@ let liveChkFunder = '';
 const ACCOUNTING_READY = ['TH_SPL_Pioneer_01'];
 // Mock: funders whose Investor Portal creation (triggered at Ready) failed or is still running. Empty = all created.
 const PORTAL_NOT_CREATED = [];
+// Mock: funders that still have live testing batches that are not clawed back (set by the system). Allstar = still has some, so Mark Live is blocked.
+const TESTING_NOT_CLAWED_BACK = ['TH_SPL_Allstar_ABS_01'];
 function openLiveChecklist(funderName) {
   liveChkFunder = funderName;
   document.querySelectorAll('.more-dd-wrap.open').forEach(w => w.classList.remove('open'));
   // reset the manual boxes (Accounting and Investor Portal are system-driven)
-  document.querySelectorAll('#live-checklist-modal .live-chk:not(#chk-accounting):not(#chk-portal)').forEach(c => { c.checked = false; });
+  document.querySelectorAll('#live-checklist-modal .live-chk:not(#chk-accounting):not(#chk-portal):not(#chk-clawback)').forEach(c => { c.checked = false; });
   // Investor Portal funder is created automatically when the funder becomes Ready,
   // so by Mark Live it is normally already confirmed. List funders whose creation has not completed.
   const portalReady = !PORTAL_NOT_CREATED.includes(funderName);
@@ -4168,6 +4170,17 @@ function openLiveChecklist(funderName) {
   } else {
     ps.className = 'lc-acct-status waiting';
     ps.textContent = 'Not created in Investor Portal yet — retry from Lender Detail, cannot go Live yet';
+  }
+  // Live testing batches: system-checked, ticks itself when every live testing batch is clawed back
+  const clawOk = !TESTING_NOT_CLAWED_BACK.includes(funderName);
+  document.getElementById('chk-clawback').checked = clawOk;
+  const cs = document.getElementById('lc-claw-status');
+  if (clawOk) {
+    cs.className = 'lc-acct-status done';
+    cs.textContent = '✓ All live testing batches are clawed back (system-checked)';
+  } else {
+    cs.className = 'lc-acct-status waiting';
+    cs.textContent = 'Cannot set this funder to Live. All live testing batches must be clawed back first. Please claw them back, then submit Set Live again.';
   }
   // Accounting is system-driven — pre-set per funder (mock of whether the push arrived)
   const acctReady = ACCOUNTING_READY.includes(funderName);
@@ -8123,7 +8136,7 @@ function spSubmit() {
       <button class="modal-close" onclick="closeLiveChecklist()">✕</button>
     </div>
     <div class="modal-body" style="padding:18px 24px;">
-      <div style="font-size:12.5px;color:#6B7280;margin-bottom:14px;line-height:1.6;">Tick each item to confirm it is configured. Accounting and Investor Portal are verified automatically by the system and cannot be ticked manually. Submit stays disabled until every item is checked.</div>
+      <div style="font-size:12.5px;color:#6B7280;margin-bottom:14px;line-height:1.6;">Tick each item to confirm it is configured. Accounting, Investor Portal and Live testing batches are verified automatically by the system and cannot be ticked manually. Submit stays disabled until every item is checked.</div>
       <div class="live-chk-list">
         <label class="live-chk-row"><input type="checkbox" class="live-chk" onchange="onLiveChkToggle()"><span class="lc-title">Settlement configured</span></label>
         <!-- Investor Portal: funder is created automatically when it becomes Ready, so this is system-checked like Accounting -->
@@ -8137,6 +8150,14 @@ function spSubmit() {
         <label class="live-chk-row"><input type="checkbox" class="live-chk" onchange="onLiveChkToggle()"><span class="lc-title">Funding configured</span></label>
         <label class="live-chk-row"><input type="checkbox" class="live-chk" onchange="onLiveChkToggle()"><span class="lc-title">AR configured</span></label>
         <label class="live-chk-row"><input type="checkbox" class="live-chk" onchange="onLiveChkToggle()"><span class="lc-title">SPV name must be real value</span></label>
+        <!-- Live testing batches: system-checked, ticks itself when all live testing batches of the funder are clawed back -->
+        <div class="live-chk-row sys">
+          <input type="checkbox" id="chk-clawback" class="live-chk" disabled onclick="return false;">
+          <div style="flex:1;">
+            <div class="lc-title">Live testing batches clawed back <span class="lc-sys-tag">System</span></div>
+            <div id="lc-claw-status" class="lc-acct-status waiting">Checking live testing batches…</div>
+          </div>
+        </div>
         <div class="live-chk-row sys">
           <input type="checkbox" id="chk-accounting" class="live-chk" disabled onclick="return false;">
           <div style="flex:1;">
