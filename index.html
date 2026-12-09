@@ -5833,16 +5833,16 @@ let MSR_PIC = [];
 /* View Funder > Management Plan: the Milestone Offsets of the live funder with their PICs (read-only; edit in Edit Milestone Rules) */
 function renderMsViewSummary() {
   const box = document.getElementById('ms-view-summary'); if (!box) return;
-  const list = OPS_FLOW_MILESTONES[currentOpsFlow], th = 'text-align:left;padding:8px 12px;font-size:11px;font-weight:600;color:#6B7280;background:#F9FAFB;border-bottom:1px solid #E5E7EB;';
-  const td = 'padding:8px 12px;border-bottom:1px solid #F3F4F6;vertical-align:top;font-size:12px;';
+  const list = OPS_FLOW_MILESTONES[currentOpsFlow];
   const unit = (document.querySelector('input[name="msr-day"]:checked') || {}).value || 'T';
-  box.innerHTML = `<div style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Milestone Offsets (${list.length} milestones)</div>
-    <table style="width:100%;border-collapse:collapse;"><thead><tr><th style="${th}">Milestone</th><th style="${th}width:110px;">Offset</th><th style="${th}">PIC</th></tr></thead><tbody>${list.map((m, i) => {
-      const first = i < 2, pic = m.pic || [];
-      return `<tr><td style="${td}"><span class="cal-chip" style="background:${m.bg};color:${m.color};">${m.label}</span></td>
-        <td style="${td}color:#374151;">${first ? '-' : '+' + m.offset + unit}</td>
-        <td style="${td}">${first ? '-' : (pic.length ? pic.map(e => `<span style="display:inline-block;background:#EEF2FF;color:#3730A3;border-radius:10px;padding:2px 9px;margin:0 6px 4px 0;font-size:11.5px;">${e}</span>`).join('') : '<span style="color:#9CA3AF;">Not set · tags @all</span>')}</td></tr>`;
-    }).join('')}</tbody></table>`;
+  const hd = 'font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;';
+  const chip = (m, txt) => `<span class="cal-chip" style="background:${m.bg};color:${m.color};">${txt}</span>`;
+  const withPic = list.map((m, i) => ({ m, i })).filter(x => (x.m.pic || []).length);
+  box.innerHTML = `<div style="${hd}">Milestone Offsets (${list.length} milestones)</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">${list.map((m, i) => chip(m, m.short + (i < 2 ? '' : ' +' + m.offset + unit))).join('')}</div>
+    <div style="${hd}margin-top:16px;">PIC</div>
+    ${withPic.length ? withPic.map(x => `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:12px;"><span style="min-width:230px;">${chip(x.m, x.m.short)}</span><span>${x.m.pic.map(e => `<span style="display:inline-block;background:#EEF2FF;color:#3730A3;border-radius:10px;padding:2px 9px;margin-right:6px;font-size:11.5px;">${e}</span>`).join('')}</span></div>`).join('') : ''}
+    <div style="font-size:12px;color:#9CA3AF;">${withPic.length ? 'Milestones not listed have no PIC: their reminder tags @all.' : 'No PIC set: every reminder tags @all.'}</div>`;
 }
 function openMsRules() {
   const list = OPS_FLOW_MILESTONES[currentOpsFlow];
@@ -5858,7 +5858,7 @@ function openMsRules() {
       <td style="${cell}">${first ? '-' : '<select class="ms-rule-sel"><option>Relative</option></select>'}</td>
       <td style="${cell}">${first ? '-' : `<select class="offset-from-sel"><option>${from}</option></select>`}</td>
       <td style="${cell}">${first ? '-' : `<div style="display:flex;align-items:center;gap:6px;"><input class="ms-offset-input" type="number" value="${m.offset}" min="0" /><span style="font-size:12px;font-weight:600;color:#374151;">T</span></div>`}</td>
-      <td style="${cell}">${first ? '-' : picCell('mdl', i)}</td>
+      <td style="${cell}">${picCell('mdl', i)}</td>
       <td style="${cell}">${first ? '-' : '<div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#374151;">' + regs.map(r => `<label><input type="checkbox" checked> ${r}</label>`).join('') + '</div>'}</td>
     </tr>`;
   }).join('');
@@ -8173,7 +8173,7 @@ function spSubmit() {
           <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;">Rule</th>
           <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;">Offset from</th>
           <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;">Offset (days)</th>
-          <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;min-width:230px;">PIC <span style="font-weight:400;color:#6B7280;">(new)</span></th>
+          <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;min-width:230px;">PIC</th>
           <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;">Skip Holidays of</th>
         </tr></thead>
         <tbody id="msrules-tbody"></tbody>
