@@ -1806,7 +1806,6 @@ tr.drag-over { border-top: 2px solid #2563EB; }
         <div style="display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:12.5px;color:#374151;">
           <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="picr-lower" onchange="picRulesChange()"> Turn emails to lower case</label>
           <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="picr-max" onchange="picRulesChange()"> Max length <input type="number" id="picr-maxn" value="254" min="5" max="254" style="width:64px;padding:3px 6px;border:1px solid #D1D5DB;border-radius:5px;font-size:12px;" onchange="picRulesChange()"> characters</label>
-          <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="picr-dom" checked onchange="picRulesChange()"> Company domains only <input type="text" id="picr-domv" value="shopee.com, monee.com" style="width:170px;padding:3px 6px;border:1px solid #D1D5DB;border-radius:5px;font-size:12px;" onchange="picRulesChange()" placeholder="example.com, other.com"></label>
           <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="picr-ex" onchange="picRulesChange()"> Must exist on SeaTalk <span style="color:#9CA3AF;" id="picr-exhint"></span></label>
         </div>
       </div>
@@ -5806,13 +5805,12 @@ function picRefresh(scope, i, focus, err, bad) {
   if (scope !== 'cfg' && typeof rbRenderRules === 'function') { rbRenderRules(); rbPreview(); }
 }
 /* PIC email rules. The format check is always on; the others are switches (panel above the revolving milestone table) to try in the mockup. */
-const PIC_RULES = { lower: false, max: false, maxn: 254, dom: true, doms: ['shopee.com', 'monee.com'],   // only @shopee.com and @monee.com emails are accepted
+const PIC_RULES = { lower: false, max: false, maxn: 254,   // any company or outside email is accepted, only the format is checked
    exist: false };
 const SEATALK_USERS = ['de.pic@monee.com', 'be.pic@monee.com', 'ops.pic@monee.com', 'ops.two@shopee.com', 'finance@shopee.com'];   // sample SeaTalk directory
 function picRulesChange() {
   const g = id => document.getElementById(id);
   PIC_RULES.lower = g('picr-lower').checked; PIC_RULES.max = g('picr-max').checked; PIC_RULES.maxn = Math.max(5, Math.min(254, parseInt(g('picr-maxn').value, 10) || 254));
-  PIC_RULES.dom = g('picr-dom').checked; PIC_RULES.doms = g('picr-domv').value.split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
   PIC_RULES.exist = g('picr-ex').checked;
   g('picr-exhint').textContent = PIC_RULES.exist ? '(sample users: ' + SEATALK_USERS.join(', ') + ')' : '';
 }
@@ -5820,24 +5818,22 @@ function picCheck(x) {   // returns a reason when the entry is rejected, '' when
   const R = PIC_RULES, e = R.lower ? x.toLowerCase() : x;
   if (!PIC_EMAIL.test(e)) return 'format';
   if (R.max && e.length > R.maxn) return 'long';
-  if (R.dom && !R.doms.includes(e.split('@')[1].toLowerCase())) return 'domain';
   if (R.exist && !SEATALK_USERS.includes(e.toLowerCase())) return 'exist';
   return '';
 }
 function picAdd(scope, i, el, refocus) {
   const R = PIC_RULES, parts = el.value.split(/[\s,;]+/).filter(Boolean); if (!parts.length) return;
-  const l = picListOf(scope, i), why = { format: [], long: [], domain: [], exist: [] };
+  const l = picListOf(scope, i), why = { format: [], long: [], exist: [] };
   parts.forEach(x => {
     const e = R.lower ? x.toLowerCase() : x, r = picCheck(x);
     if (r) { why[r].push(x); return; }
-    if (!l.includes(e)) l.push(e);   // an email already in the cell is ignored
+    if (!l.some(y => y.toLowerCase() === e.toLowerCase())) l.push(e);   // an email already in the box is not added again, even if typed twice in one go
   });
   const many = a => a.length > 1, msg = [];
   if (why.format.length) msg.push(why.format.join(', ') + (many(why.format) ? ' are not valid email addresses' : ' is not a valid email address'));
   if (why.long.length) msg.push(why.long.join(', ') + (many(why.long) ? ' are' : ' is') + ' longer than ' + R.maxn + ' characters');
-  if (why.domain.length) msg.push(why.domain.join(', ') + (many(why.domain) ? ' are' : ' is') + ' not a company email (allowed: ' + R.doms.join(', ') + ')');
   if (why.exist.length) msg.push(why.exist.join(', ') + (many(why.exist) ? ' were' : ' was') + ' not found on SeaTalk');
-  const bad = [].concat(why.format, why.long, why.domain, why.exist);
+  const bad = [].concat(why.format, why.long, why.exist);
   picRefresh(scope, i, refocus, msg.join('. '), bad.join(' '));
 }
 function picDel(scope, i, j) { picListOf(scope, i).splice(j, 1); picRefresh(scope, i, false); }
