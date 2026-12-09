@@ -3030,6 +3030,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
           <div class="view-section-hd">
             <span class="view-section-title">Main Plan</span>
             <div style="display:flex;gap:8px;">
+              <button class="btn-outline-sm" style="padding:6px 14px;font-size:12px;" onclick="openMsRules()">Edit Milestone Rules</button>
               <button class="btn-outline-sm" style="padding:6px 14px;font-size:12px;" onclick="switchFlow('create')">Edit</button>
             </div>
           </div>
@@ -3042,19 +3043,8 @@ tr.drag-over { border-top: 2px solid #2563EB; }
               <div class="view-field"><span class="view-label">Revolving Start Date</span><span class="view-value" style="color:#9CA3AF;">Not set</span></div>
               <div class="view-field"><span class="view-label">Status</span><span class="view-value"><span class="badge badge-pending">Pending TC Approval</span></span></div>
             </div>
-            <!-- milestone summary -->
-            <div style="margin-top:16px;padding-top:14px;border-top:1px solid #F3F4F6;">
-              <div style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Milestone Offsets (7 milestones)</div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                <span class="cal-chip" style="background:#DBEAFE;color:#1D4ED8;">Servicer Report +0d</span>
-                <span class="cal-chip" style="background:#EDE9FE;color:#6D28D9;">Batch Creation +1d</span>
-                <span class="cal-chip" style="background:#FEF3C7;color:#92400E;">Sale Notice +2d</span>
-                <span class="cal-chip" style="background:#F3F4F6;color:#6B7280;">Sys Cutoff +3d</span>
-                <span class="cal-chip" style="background:#D1FAE5;color:#065F46;">Sale Date +4d</span>
-                <span class="cal-chip" style="background:#F3F4F6;color:#6B7280;">Sys Selling +5d</span>
-                <span class="cal-chip" style="background:#CCFBF1;color:#0F766E;">Collection +7d</span>
-              </div>
-            </div>
+            <!-- milestone summary: offsets and PICs, read-only; rendered by renderMsViewSummary() -->
+            <div id="ms-view-summary" style="margin-top:16px;padding-top:14px;border-top:1px solid #F3F4F6;"></div>
           </div>
         </div>
 
@@ -4761,6 +4751,7 @@ function switchFlow(target) {
   } else if (target === 'view') {
     document.getElementById('flow-view').classList.add('active');
     switchViewTab('vt-basic', document.getElementById('vtab-basic'));
+    if (typeof renderMsViewSummary === 'function') renderMsViewSummary();
   } else if (target === 'sub-plan') {
     document.getElementById('flow-sub-plan').classList.add('active');
     initSubPlan();
@@ -5788,6 +5779,7 @@ function monthlyRefChoices(list, m) {
 const PIC_EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
 function picListOf(scope, i) {
   if (scope === 'cfg') return rbCfgPic;
+  if (scope === 'mdl') return MSR_PIC[i];   // working copy inside the Edit Milestone Rules modal
   const m = (scope === 'rev' ? OPS_FLOW_MILESTONES : MONTHLY_MILESTONES)[currentOpsFlow][i];
   return m.pic || (m.pic = []);
 }
@@ -5835,6 +5827,50 @@ function picAdd(scope, i, el, refocus) {
   if (why.exist.length) msg.push(why.exist.join(', ') + (many(why.exist) ? ' were' : ' was') + ' not found on SeaTalk');
   const bad = [].concat(why.format, why.long, why.exist);
   picRefresh(scope, i, refocus, msg.join('. '), bad.join(' '));
+}
+/* ── Edit Milestone Rules (View Funder > Management Plan): the live funder's rules in a modal, with the PIC column. Submit for Approval = a ticket, like any other milestone edit. ── */
+let MSR_PIC = [];
+/* View Funder > Management Plan: the Milestone Offsets of the live funder with their PICs (read-only; edit in Edit Milestone Rules) */
+function renderMsViewSummary() {
+  const box = document.getElementById('ms-view-summary'); if (!box) return;
+  const list = OPS_FLOW_MILESTONES[currentOpsFlow], th = 'text-align:left;padding:8px 12px;font-size:11px;font-weight:600;color:#6B7280;background:#F9FAFB;border-bottom:1px solid #E5E7EB;';
+  const td = 'padding:8px 12px;border-bottom:1px solid #F3F4F6;vertical-align:top;font-size:12px;';
+  const unit = (document.querySelector('input[name="msr-day"]:checked') || {}).value || 'T';
+  box.innerHTML = `<div style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Milestone Offsets (${list.length} milestones)</div>
+    <table style="width:100%;border-collapse:collapse;"><thead><tr><th style="${th}">Milestone</th><th style="${th}width:110px;">Offset</th><th style="${th}">PIC</th></tr></thead><tbody>${list.map((m, i) => {
+      const first = i < 2, pic = m.pic || [];
+      return `<tr><td style="${td}"><span class="cal-chip" style="background:${m.bg};color:${m.color};">${m.label}</span></td>
+        <td style="${td}color:#374151;">${first ? '-' : '+' + m.offset + unit}</td>
+        <td style="${td}">${first ? '-' : (pic.length ? pic.map(e => `<span style="display:inline-block;background:#EEF2FF;color:#3730A3;border-radius:10px;padding:2px 9px;margin:0 6px 4px 0;font-size:11.5px;">${e}</span>`).join('') : '<span style="color:#9CA3AF;">Not set · tags @all</span>')}</td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+function openMsRules() {
+  const list = OPS_FLOW_MILESTONES[currentOpsFlow];
+  MSR_PIC = list.map(m => (m.pic || []).slice());   // work on a copy: Cancel throws it away
+  const regs = ['TH', 'MY', 'SG', 'HK', 'US'];
+  const cell = 'padding:10px 12px;border-bottom:1px solid #F3F4F6;vertical-align:top;';
+  document.getElementById('msrules-tbody').innerHTML = list.map((m, i) => {
+    const first = i < 2;   // Collection Start / End hang on the plan: no rule, no offset, no PIC
+    const from = m.offsetFrom === 'milestone' ? list[m.offsetRef - 1].label : (m.offsetFrom === 'END' ? 'T (Cycle end)' : 'T (Cycle start)');
+    return `<tr>
+      <td style="${cell}"><span class="cal-chip" style="background:${m.bg};color:${m.color};">${m.label}</span></td>
+      <td style="${cell}"><span class="ms-type-tag ms-type-${m.type === 'system' ? 'system' : 'operation'}">${m.type === 'system' ? 'System' : 'Operation'}</span></td>
+      <td style="${cell}">${first ? '-' : '<select class="ms-rule-sel"><option>Relative</option></select>'}</td>
+      <td style="${cell}">${first ? '-' : `<select class="offset-from-sel"><option>${from}</option></select>`}</td>
+      <td style="${cell}">${first ? '-' : `<div style="display:flex;align-items:center;gap:6px;"><input class="ms-offset-input" type="number" value="${m.offset}" min="0" /><span style="font-size:12px;font-weight:600;color:#374151;">T</span></div>`}</td>
+      <td style="${cell}">${first ? '-' : picCell('mdl', i)}</td>
+      <td style="${cell}">${first ? '-' : '<div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#374151;">' + regs.map(r => `<label><input type="checkbox" checked> ${r}</label>`).join('') + '</div>'}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('msrules-modal').classList.add('open');
+}
+function msRulesClose() { document.getElementById('msrules-modal').classList.remove('open'); }
+function msRulesSubmit() {
+  OPS_FLOW_MILESTONES[currentOpsFlow].forEach((m, i) => { m.pic = MSR_PIC[i].slice(); });
+  msRulesClose();
+  renderMsViewSummary();
+  if (typeof rbRenderRules === 'function') { rbRenderRules(); rbPreview(); }
+  rbToast('✓ Submitted for approval. The new PICs apply once the ticket is approved');
 }
 function picDel(scope, i, j) { picListOf(scope, i).splice(j, 1); picRefresh(scope, i, false); }
 
@@ -8118,6 +8154,38 @@ function spSubmit() {
 </div>
 
 <!-- View Sub Plan Modal (global, outside flows) -->
+<!-- Edit Milestone Rules (View Funder > Management Plan): the live funder's milestone rules, with the PIC column; goes through approval -->
+<div class="modal-overlay" id="msrules-modal">
+  <div class="modal" style="width:1180px;max-width:96vw;max-height:90vh;">
+    <div class="modal-header">
+      <div><div class="modal-title">Edit Milestone Rules</div></div>
+      <button class="modal-close" onclick="msRulesClose()">✕</button>
+    </div>
+    <div class="modal-body" style="padding:16px 24px;overflow:auto;">
+      <div style="font-size:13px;color:#374151;margin-bottom:12px;"><span style="color:#DC2626;">*</span> Offset Day Type:
+        <label style="margin-left:10px;"><input type="radio" name="msr-day" value="D"> Calendar Days D</label>
+        <label style="margin-left:14px;"><input type="radio" name="msr-day" value="T" checked> Business Days T</label>
+      </div>
+      <table style="width:100%;border-collapse:collapse;">
+        <thead><tr>
+          <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;">Milestone</th>
+          <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;">Type</th>
+          <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;">Rule</th>
+          <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;">Offset from</th>
+          <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;">Offset (days)</th>
+          <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;min-width:230px;">PIC <span style="font-weight:400;color:#6B7280;">(new)</span></th>
+          <th style="text-align:left;padding:10px 12px;font-size:12px;color:#374151;background:#F9FAFB;">Skip Holidays of</th>
+        </tr></thead>
+        <tbody id="msrules-tbody"></tbody>
+      </table>
+    </div>
+    <div style="padding:12px 24px 18px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #F3F4F6;">
+      <button class="btn-outline-sm" style="padding:8px 18px;font-size:13px;" onclick="msRulesClose()">Cancel</button>
+      <button class="btn-primary-lg" style="padding:8px 18px;font-size:13px;" onclick="msRulesSubmit()">Submit for Approval</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="view-subplan-modal">
   <div class="modal" style="width:560px;max-height:88vh;">
     <div class="modal-header">
