@@ -2774,7 +2774,6 @@ tr.drag-over { border-top: 2px solid #2563EB; }
         <div class="view-tab done" id="vtab-portfolio" onclick="switchViewTab('vt-portfolio',this)"><span class="view-tab-num">✓</span>Portfolio Setting</div>
         <div class="view-tab done" id="vtab-plan" onclick="switchViewTab('vt-plan',this)"><span class="view-tab-num">✓</span>Management Plan</div>
         <div class="view-tab done" id="vtab-report" onclick="switchViewTab('vt-report',this)"><span class="view-tab-num">✓</span>Report Management</div>
-        <div class="view-tab done" id="vtab-files" onclick="switchViewTab('vt-files',this)"><span class="view-tab-num">✓</span>Files</div>
       </div>
 
       <!-- Tab: Basic Info -->
@@ -2855,6 +2854,11 @@ tr.drag-over { border-top: 2px solid #2563EB; }
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="view-section">
+          <div class="view-section-hd"><span class="view-section-title">Files</span></div>
+          <div class="view-section-body"><div id="ff-view"></div></div>
         </div>
 
         <div class="view-footer">
@@ -3067,14 +3071,6 @@ tr.drag-over { border-top: 2px solid #2563EB; }
         <div class="view-footer">
           <button class="btn-outline-sm" style="padding:9px 20px;font-size:13px;" onclick="switchFlow('list')">← Back to Lender List</button>
           <button class="btn-primary-lg" style="font-size:13px;padding:9px 20px;" onclick="switchViewTab('vt-report',document.querySelectorAll('.view-tab')[3])">Next →</button>
-        </div>
-      </div>
-
-      <!-- Tab: Files (BD uploads documents under the funder) -->
-      <div class="view-scroll" id="vt-files" style="display:none;">
-        <div class="view-section">
-          <div class="view-section-hd"><span class="view-section-title">Files</span></div>
-          <div class="view-section-body"><div id="ff-view"></div></div>
         </div>
       </div>
 
@@ -5022,7 +5018,7 @@ function wftShowDetail(type) {
 /* ── View tab switching ── */
 function switchViewTab(tabId, tabEl) {
   // hide all scroll panels
-  ['vt-basic','vt-portfolio','vt-plan','vt-report','vt-files'].forEach(id => {
+  ['vt-basic','vt-portfolio','vt-plan','vt-report'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
