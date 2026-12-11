@@ -171,7 +171,16 @@ document.addEventListener('DOMContentLoaded', () => {
 .dc-card { border: 2px solid #E5E7EB; border-radius: 10px; padding: 14px 18px; cursor: pointer; transition: all 0.15s; flex: 0 0 220px; }
 .dc-card.selected { border-color: #2563EB; background: #EFF6FF; }
 .dc-card:hover:not(.selected) { border-color: #93C5FD; }
-/* ── EC / PC Rules ── */
+/* ── Files (funder file management) ── */
+.ff-tbl { width:100%; border-collapse:collapse; }
+.ff-tbl th { text-align:left; font-size:11px; font-weight:600; color:#6B7280; padding:8px 12px; border-bottom:1px solid #E5E7EB; background:#F9FAFB; }
+.ff-tbl td { padding:10px 12px; font-size:13px; color:#374151; border-bottom:1px solid #F3F4F6; vertical-align:middle; }
+.ff-tbl td:nth-child(3), .ff-tbl td:nth-child(5) { white-space:nowrap; }
+.ff-cat { display:inline-block; padding:2px 9px; border-radius:10px; font-size:11.5px; font-weight:600; background:#EFF6FF; color:#1D4ED8; }
+.ff-drop { border:2px dashed #CBD5E1; border-radius:8px; padding:16px; background:#F8FAFC; display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.ff-drop.over { border-color:#2563EB; background:#EFF6FF; }
+.ff-err { color:#DC2626; font-size:12px; margin-top:6px; min-height:0; }
+.ec-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #111827; }
 .if-drop { border: 2px dashed #CBD5E1; border-radius: 10px; padding: 34px 20px; text-align: center; background: #F8FAFC; }
 .if-drop.over { border-color: #2563EB; background: #EFF6FF; }
 .if-chip { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
@@ -182,20 +191,6 @@ document.addEventListener('DOMContentLoaded', () => {
 .if-prev { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 18px; padding: 12px 14px; border: 1px solid #E5E7EB; border-radius: 8px; margin-bottom: 12px; background: #fff; }
 .if-prev .k { font-size: 10px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.05em; }
 .if-prev .v { font-size: 13px; color: #111827; font-weight: 500; word-break: break-word; }
-.ec-th { padding: 9px 14px; font-size: 11px; font-weight: 600; color: #6B7280; text-align: left; border-bottom: 1px solid #E5E7EB; background: #F9FAFB; }
-.ec-td { padding: 9px 14px; font-size: 13px; color: #374151; vertical-align: middle; }
-.ec-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #111827; }
-.ec-type { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
-.ec-type.EC { background: #DBEAFE; color: #1D4ED8; }
-.ec-type.PC { background: #EDE9FE; color: #6D28D9; }
-.ec-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-.ec-val.missing { border-color: #DC2626; background: #FEF2F2; }
-.ec-sub { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
-.ec-sub-title { font-size: 11px; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: 0.06em; }
-.ec-empty { border: 1px dashed #D1D5DB; border-radius: 8px; padding: 18px; text-align: center; font-size: 13px; color: #9CA3AF; }
-.ec-pick { white-space: nowrap; padding: 7px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #2563EB; background: #2563EB; color: #fff; }
-.ec-pick.on { background: #fff; color: #2563EB; }
-.ec-pick:disabled { background: #F3F4F6; border-color: #E5E7EB; color: #9CA3AF; cursor: default; }
 .dc-label { font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 8px; }
 .dc-check { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #374151; cursor: pointer; margin-bottom: 8px; }
 
@@ -912,6 +907,12 @@ tr.drag-over { border-top: 2px solid #2563EB; }
       </div>
     </div>
 
+    <!-- Files (optional): BD can attach documents to the funder from the start -->
+    <div class="section-card">
+      <div class="section-header"><div class="section-title">Files <span style="font-size:12px;font-weight:400;color:#6B7280;">· optional</span></div></div>
+      <div class="section-body"><div id="ff-new"></div></div>
+    </div>
+
     <div class="footer-nav">
       <span style="font-size:13px;color:#374151;cursor:pointer;" onclick="obConfirm('exit')">Back</span>
       <div style="display:flex;gap:10px;">
@@ -1302,21 +1303,6 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             <div class="form-hint" id="lc-h-buy" style="margin-top:4px;">Before the legal maturity date.</div>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- EC / PC Rules: two sections. Each opens its own library to add rules; the value comes from the library and is display only -->
-    <div class="section-card" id="ecpc-card">
-      <div class="section-header">
-        <div class="section-title">EC / PC Rules <span class="tooltip-wrap"><span class="tooltip-icon">ⓘ</span><span class="tooltip-box">EC = Eligibility Criteria, PC = Portfolio Criteria. Rules and values are maintained by DE. A rule added here shows "-" until DE has set its value.</span></span></div>
-      </div>
-      <div class="section-body">
-        <div class="ec-sub"><div class="ec-sub-title">Eligibility Criteria (EC) <span id="ec-count-EC" style="margin-left:8px;color:#2563EB;text-transform:none;letter-spacing:0;"></span></div><button class="btn-outline-sm" style="padding:6px 14px;font-size:12px;" onclick="ecLibOpen('EC')">+ Add EC</button></div>
-        <div id="ec-body-EC"></div>
-        <div style="height:1px;background:#F3F4F6;margin:22px 0 18px;"></div>
-        <div class="ec-sub"><div class="ec-sub-title">Portfolio Criteria (PC) <span id="ec-count-PC" style="margin-left:8px;color:#2563EB;text-transform:none;letter-spacing:0;"></span></div><button class="btn-outline-sm" style="padding:6px 14px;font-size:12px;" onclick="ecLibOpen('PC')">+ Add PC</button></div>
-        <div id="ec-body-PC"></div>
-        <div id="ec-status" style="font-size:12px;font-weight:500;margin-top:14px;"></div>
       </div>
     </div>
 
@@ -2051,12 +2037,6 @@ tr.drag-over { border-top: 2px solid #2563EB; }
           <div class="rv-row"><span class="rv-label">Senior Amortisation Start Date</span><span class="rv-value" id="rvl-sen-start">1 Nov 2028</span></div>
           <div class="rv-row"><span class="rv-label">Senior Amortisation End Date</span><span class="rv-value" id="rvl-sen-end">1 Oct 2030</span></div>
           <div class="rv-row"><span class="rv-label">Final Buyback Date</span><span class="rv-value" id="rvl-buyback">31 Oct 2030</span></div>
-        </div>
-
-        <!-- EC / PC Rules -->
-        <div class="rv-section" style="margin-top:20px;">
-          <div class="rv-section-title">EC / PC Rules</div>
-          <div id="rv-ecpc-body"></div>
         </div>
 
         <!-- Management Plan -->
@@ -2794,6 +2774,7 @@ tr.drag-over { border-top: 2px solid #2563EB; }
         <div class="view-tab done" id="vtab-portfolio" onclick="switchViewTab('vt-portfolio',this)"><span class="view-tab-num">✓</span>Portfolio Setting</div>
         <div class="view-tab done" id="vtab-plan" onclick="switchViewTab('vt-plan',this)"><span class="view-tab-num">✓</span>Management Plan</div>
         <div class="view-tab done" id="vtab-report" onclick="switchViewTab('vt-report',this)"><span class="view-tab-num">✓</span>Report Management</div>
+        <div class="view-tab done" id="vtab-files" onclick="switchViewTab('vt-files',this)"><span class="view-tab-num">✓</span>Files</div>
       </div>
 
       <!-- Tab: Basic Info -->
@@ -3004,11 +2985,6 @@ tr.drag-over { border-top: 2px solid #2563EB; }
             <div class="view-section-body" id="lc-live-body"></div>
           </div>
         </div>
-        <!-- EC / PC Rules -->
-        <div class="view-section">
-          <div class="view-section-hd"><span class="view-section-title">EC / PC Rules</span><span id="ecpc-live-actions"></span></div>
-          <div class="view-section-body" id="ecpc-live-body"></div>
-        </div>
         <!-- Loan selection strategy -->
         <div class="view-section">
           <div class="view-section-hd"><span class="view-section-title">Loan selection strategy</span></div>
@@ -3091,6 +3067,14 @@ tr.drag-over { border-top: 2px solid #2563EB; }
         <div class="view-footer">
           <button class="btn-outline-sm" style="padding:9px 20px;font-size:13px;" onclick="switchFlow('list')">← Back to Lender List</button>
           <button class="btn-primary-lg" style="font-size:13px;padding:9px 20px;" onclick="switchViewTab('vt-report',document.querySelectorAll('.view-tab')[3])">Next →</button>
+        </div>
+      </div>
+
+      <!-- Tab: Files (BD uploads documents under the funder) -->
+      <div class="view-scroll" id="vt-files" style="display:none;">
+        <div class="view-section">
+          <div class="view-section-hd"><span class="view-section-title">Files</span></div>
+          <div class="view-section-body"><div id="ff-view"></div></div>
         </div>
       </div>
 
@@ -5038,7 +5022,7 @@ function wftShowDetail(type) {
 /* ── View tab switching ── */
 function switchViewTab(tabId, tabEl) {
   // hide all scroll panels
-  ['vt-basic','vt-portfolio','vt-plan','vt-report'].forEach(id => {
+  ['vt-basic','vt-portfolio','vt-plan','vt-report','vt-files'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
@@ -5628,47 +5612,58 @@ lcRecalc();
 ddRender();
 lcTipsInit();
 
-/* EC / PC Rules: catalogue, the selection and value of each rule for this funder, and the live (post go-live) copy.
-   Declared here for the same reason as DRAWDOWNS; the functions are further down (ecRender, ecLiveRender).
-   Codes and names follow the Funder & EC rule Mapping page; the PC rows and the values are sample data.
-   live = on BD's list of fields that stay changeable after go-live. */
-const ECPC_CATALOG = [
-  { code: 'ec_01',  name: 'User Identity',                type: 'EC', level: 'User',      live: false, op: '=',  hint: 'e.g. Individual',     def: { op: '=',  v1: 'Individual' } },
-  { code: 'ec_02',  name: 'User Default History',         type: 'EC', level: 'User',      live: true,  op: '<',  hint: 'e.g. 30 days',        def: null, val: { op: '<', v1: '30 days' } },
-  { code: 'ec_03',  name: 'User Activation Time',         type: 'EC', level: 'User',      live: false, op: '<=', hint: 'e.g. 2023-09-30',     def: null, val: { op: '<=', v1: '2023-09-30' } },
-  { code: 'ec_04',  name: 'User Age at Origination',      type: 'EC', level: 'User',      live: true,  op: 'between', hint: 'e.g. 20',        def: { op: 'between', v1: '20', v2: '60' } },
-  { code: 'ec_05',  name: 'User Max Limit',               type: 'EC', level: 'User',      live: true,  op: '<=', hint: 'e.g. 200000 THB',     def: { op: '<=', v1: '200000 THB' } },
-  { code: 'ec_07',  name: 'Loan Arrears',                 type: 'EC', level: 'Loan',      live: true,  op: '<=', hint: 'e.g. 7 days',         def: { op: '<=', v1: '7 days' } },
-  { code: 'ec_08a', name: 'Loan Tenure',                  type: 'EC', level: 'Loan',      live: true,  op: '<=', hint: 'e.g. 12 months',     def: { op: '<=', v1: '12 months' } },
-  { code: 'ec_09',  name: 'Loan Effective Interest Rate', type: 'EC', level: 'Loan',      live: true,  op: '<=', hint: 'e.g. 33% p.a.',       def: { op: '<=', v1: '33% p.a.' } },
-  { code: 'ec_11',  name: 'User Bankruptcy Status',       type: 'EC', level: 'User',      live: false, op: '=',  hint: 'e.g. Not bankrupt',   def: { op: '=',  v1: 'Not bankrupt' } },
-  { code: 'ec_12',  name: 'User Loan Addendum Consent',   type: 'EC', level: 'User',      live: false, op: '>=', hint: 'e.g. version 4',      def: null, val: { op: '>=', v1: 'version 4' } },
-  { code: 'hr_01',  name: 'Loan External Pledging',        type: 'EC', level: 'Loan',      live: false, op: '=',  hint: 'e.g. Not pledged',    def: { op: '=',  v1: 'Not pledged' } },
-  { code: 'hr_02',  name: 'Loan Self-funded',             type: 'EC', level: 'Loan',      live: false, op: '=',  hint: 'e.g. False',          def: { op: '=',  v1: 'False' } },
-  { code: 'int_01a',name: 'Eligible License Type',        type: 'EC', level: 'Loan',      live: false, op: 'in', hint: 'e.g. Type A, Type B', def: { op: 'in', v1: 'Type A, Type B' } },
-  { code: 'pc_01',  name: 'Top 10 Obligor Concentration', type: 'PC', level: 'Portfolio', live: true,  op: '<=', hint: 'e.g. 15% of pool',    def: null, val: { op: '<=', v1: '15% of pool' } },
-  { code: 'pc_02',  name: 'Max Single Obligor Exposure',  type: 'PC', level: 'Portfolio', live: true,  op: '<=', hint: 'e.g. 1% of pool',     def: null, val: { op: '<=', v1: '1% of pool' } },
-  { code: 'pc_03',  name: 'Weighted Avg Interest Rate',   type: 'PC', level: 'Portfolio', live: true,  op: '>=', hint: 'e.g. 20% p.a.',       def: null, val: { op: '>=', v1: '20% p.a.' } }
-];
-/* A value is { op, v1, v2 }: an operator and one value, or two values for "between". Present only for the selected rules. */
-/* The value a rule has in the library (def = rules that start selected, val = the rest). The value is fixed by the library, BD does not enter it. */
-function ecLibVal(c) { return Object.assign({ v2: '' }, c.def || c.val); }
-let ECPC_VAL = {};
-ECPC_CATALOG.forEach(c => { if (c.def) ECPC_VAL[c.code] = Object.assign({ v2: '' }, c.def); });
-let ecLibType = 'EC', ecLibPick = new Set();   // Rule library modal state
-let ecLibMode = 'onboard';                       // 'onboard' = Module 2, 'live' = Lender Detail
+/* ── Files: BD uploads documents under each funder (Create Funder, optional; View Funder, any time) ──
+   Anyone with access to the funder can upload, download and delete. Every upload and delete is logged with who and when.
+   Rules: pdf, doc(x), xls(x), csv, png, jpg, zip; up to 20 MB each; the same name cannot be uploaded twice in the same category. */
+const FF_CATS = ['Term sheet', 'Agreement', 'Rating report', 'Investor report template', 'Other'];
+const FF_EXT = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'png', 'jpg', 'jpeg', 'zip'], FF_MAX = 20 * 1024 * 1024;
+const FF = {
+  'new':  { files: [], el: 'ff-new',  cat: FF_CATS[0], err: '', del: null },
+  'view': { files: [{ name: 'Allstar_TermSheet_v3.pdf', cat: 'Term sheet', size: 482113, by: 'BD user A', at: '2026-11-03 10:12' }, { name: 'Allstar_Facility_Agreement.pdf', cat: 'Agreement', size: 3105442, by: 'BD user A', at: '2026-11-03 10:15' }, { name: 'Rating_report_Nov.xlsx', cat: 'Rating report', size: 91234, by: 'BD user B', at: '2026-11-18 16:40' }], el: 'ff-view', cat: FF_CATS[0], err: '', del: null }
+};
+const ffSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+function ffNow() { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function ffToast(t) { const el = document.getElementById('update-toast'); if (!el) return; el.textContent = t; el.classList.add('visible'); setTimeout(() => el.classList.remove('visible'), 2800); }
+function ffRender(k) {
+  const S = FF[k], el = document.getElementById(S.el); if (!el) return;
+  const rows = S.files.map((f, i) => `<tr><td><span style="margin-right:6px;">📄</span><b style="font-weight:500;color:#111827;">${ecEsc(f.name)}</b></td><td><span class="ff-cat">${f.cat}</span></td><td>${ffSize(f.size)}</td><td>${f.by}</td><td>${f.at}</td>
+    <td style="white-space:nowrap;"><button class="tbl-act-link" onclick="ffDownload('${k}',${i})">Download</button>`
+    + (S.del === i ? `<button class="tbl-act-link" style="color:#DC2626;font-weight:700;" onclick="ffDelete('${k}',${i})">Confirm delete?</button><button class="tbl-act-link" style="color:#6B7280;" onclick="FF['${k}'].del=null;ffRender('${k}')">Cancel</button>` : `<button class="tbl-act-link" style="color:#DC2626;" onclick="FF['${k}'].del=${i};ffRender('${k}')">Delete</button>`) + `</td></tr>`).join('');
+  el.innerHTML = `<div class="form-hint" style="margin:0 0 12px;">Documents for this funder, for example the term sheet and the agreement. Anyone with access to the funder can upload, download and delete. Each upload and delete is logged.</div>
+    <div class="ff-drop" id="ff-drop-${k}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');ffAdd('${k}',event.dataTransfer.files)">
+      <select class="form-select" style="width:200px;" onchange="FF['${k}'].cat=this.value">${FF_CATS.map(c => `<option${c === S.cat ? ' selected' : ''}>${c}</option>`).join('')}</select>
+      <button class="btn-primary-lg" style="font-size:13px;padding:8px 18px;" onclick="document.getElementById('ff-in-${k}').click()">+ Upload file</button>
+      <input type="file" id="ff-in-${k}" multiple style="display:none;" onchange="ffAdd('${k}',this.files);this.value=''">
+      <span style="font-size:12px;color:#6B7280;">or drop files here · pdf, doc, xls, csv, png, jpg, zip · up to 20 MB each</span></div>
+    <div class="ff-err" id="ff-err-${k}">${S.err}</div>`
+    + (S.files.length ? `<table class="ff-tbl"><thead><tr><th>File</th><th style="width:150px;">Category</th><th style="width:80px;">Size</th><th style="width:110px;">Uploaded by</th><th style="width:130px;">Uploaded on</th><th style="width:160px;">Action</th></tr></thead><tbody>${rows}</tbody></table>`
+      : `<div style="border:1px dashed #D1D5DB;border-radius:8px;padding:22px;text-align:center;font-size:13px;color:#9CA3AF;">No files yet.</div>`);
+}
+function ffAdd(k, list) {
+  const S = FF[k], errs = [];
+  [...list].forEach(f => {
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (!FF_EXT.includes(ext)) errs.push(f.name + ': this file type is not allowed');
+    else if (f.size > FF_MAX) errs.push(f.name + ': larger than 20 MB');
+    else if (S.files.some(x => x.name.toLowerCase() === f.name.toLowerCase() && x.cat === S.cat)) errs.push(f.name + ' is already in ' + S.cat + '. Delete the old file first, or rename this one');
+    else S.files.push({ name: f.name, cat: S.cat, size: f.size, by: 'You', at: ffNow() });
+  });
+  S.err = errs.join('. '); S.del = null; ffRender(k);
+  if (!errs.length && list.length) ffToast('✓ ' + list.length + ' file' + (list.length > 1 ? 's' : '') + ' uploaded');
+}
+function ffDownload(k, i) { ffToast('✓ Downloading ' + FF[k].files[i].name + ' (mock)'); }
+function ffDelete(k, i) { const n = FF[k].files[i].name; FF[k].files.splice(i, 1); FF[k].del = null; FF[k].err = ''; ffRender(k); ffToast('✓ ' + n + ' deleted (logged)'); }
+
 /* Life cycle of the live funder (Lender Detail) */
 let LC_LIVE = { last: '2028-09-29', lclose: '2028-10-06', revEnd: '2028-11-01', seniorStart: '2028-11-01', seniorEnd: '2030-10-01', buyback: '2030-10-31' };
 let lcLiveEdit = false, lcLiveDraft = null;
 /* Drawdown Schedule of the live funder (Lender Detail). */
 let DD_LIVE = DRAWDOWNS.map(d => ({ date: d.date, closing: d.closing, report: d.report, amt: d.amt }));
 let ddLiveEdit = false, ddLiveDraft = null;
-let ECPC_LIVE = ecClone(ECPC_VAL);              // Lender Detail copy of a live funder
-ecRender();
-ecLiveRender();
 isRecalc();   // fills the Review row from the default value (the legacy block below throws at load)
 lcLiveRender();
 ddLiveRender();
+ffRender('new'); ffRender('view');
 
 function selectPricing(card) {
   document.querySelectorAll('.radio-card').forEach(c => {
@@ -7205,130 +7200,7 @@ function ddUpdate() {
   }
 }
 
-/* ── EC / PC Rules (Module 2) ──
-   Two sections, EC and PC. "+ Add" opens the library of that type; the picked rules land in the section with an empty value to fill in.
-   The value is an operator (<=, >=, <, >, =, ≠, in, between) plus the value(s). Rows are only rebuilt on add, remove or operator change,
-   so typing in a value never loses focus. */
 function ecEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-function ecClone(map) { const o = {}; Object.keys(map).forEach(k => { o[k] = Object.assign({}, map[k]); }); return o; }
-function ecSelected(type) { return ECPC_CATALOG.filter(c => c.code in ECPC_VAL && (!type || c.type === type)); }
-/* the PC rule code is TBD for now (the PC table of DE has no code column) */
-function ecCodeTxt(c) { return c.type === 'PC' ? 'TBD' : c.code; }
-/* a rule has no value until DE has set it */
-function ecValHtml(v) { return v ? `<span class="ec-code">${ecEsc(ecFmt(v))}</span>` : '<span style="color:#9CA3AF;">-</span>'; }
-function ecFmt(v) { return v.op === 'between' ? 'between ' + v.v1 + ' and ' + v.v2 : v.op + ' ' + v.v1; }
-function ecRender() {
-  ['EC', 'PC'].forEach(t => {
-    const body = document.getElementById('ec-body-' + t);
-    if (!body) return;
-    const rows = ecSelected(t);
-    body.innerHTML = rows.length
-      ? `<table style="width:100%;border-collapse:collapse;"><thead><tr>
-          <th class="ec-th" style="width:90px;">Code</th><th class="ec-th">Name</th><th class="ec-th" style="width:300px;">Value</th><th class="ec-th" style="width:80px;"></th></tr></thead>
-          <tbody>${rows.map(c => `<tr style="border-bottom:1px solid #F3F4F6;">
-            <td class="ec-td"><span class="ec-code">${ecCodeTxt(c)}</span></td>
-            <td class="ec-td" style="font-weight:500;color:#111827;">${c.name}</td>
-            <td class="ec-td">${ecValHtml(ECPC_VAL[c.code])}</td>
-            <td class="ec-td"><button class="tbl-act-link" style="color:#DC2626;" onclick="ecRemove('${c.code}')">Remove</button></td>
-          </tr>`).join('')}</tbody></table>`
-      : `<div class="ec-empty">No ${t} added yet. Click + Add ${t} to pick from the ${t} library.</div>`;
-    const cnt = document.getElementById('ec-count-' + t);
-    if (cnt) cnt.textContent = rows.length ? rows.length + ' added' : '';
-  });
-  ecUpdate();
-}
-function ecRemove(code) { delete ECPC_VAL[code]; ecRender(); }
-function ecUpdate() {
-  const sel = ecSelected();
-  const nEc = sel.filter(c => c.type === 'EC').length, nPc = sel.length - nEc;
-  const st = document.getElementById('ec-status');
-  if (st) {
-    if (!sel.length) { st.style.color = '#D97706'; st.textContent = '⚠ No EC or PC added yet'; }
-    else { st.style.color = '#16A34A'; st.textContent = '✓ ' + nEc + ' EC and ' + nPc + ' PC added'; }
-  }
-  ecRenderReview();
-}
-function ecGroupHtml(type, rows, valueCell, opts) {
-  opts = opts || {};
-  const title = type === 'EC' ? 'Eligibility Criteria (EC)' : 'Portfolio Criteria (PC)';
-  const add = opts.addMode ? `<button class="btn-outline-sm" style="padding:5px 12px;font-size:12px;" onclick="ecLibOpen('${type}','${opts.addMode}')">+ Add ${type}</button>` : '';
-  return `<div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px;"><div class="ec-sub-title">${title}</div>${add}</div>` + (rows.length
-    ? `<table class="rv-table"><thead><tr><th style="width:90px;">Code</th><th>Name</th><th style="width:${opts.action ? 300 : 420}px;">Value</th>${opts.action ? '<th style="width:110px;text-align:right;">Action</th>' : ''}</tr></thead><tbody>${rows.map(c => `<tr><td><span class="ec-code">${ecCodeTxt(c)}</span></td><td>${c.name}${opts.tag ? opts.tag(c) : ''}</td><td>${valueCell(c)}</td>${opts.action ? `<td style="text-align:right;">${opts.action(c)}</td>` : ''}</tr>`).join('')}</tbody></table>`
-    : `<div style="font-size:13px;color:#9CA3AF;padding:4px 0;">No ${type} added</div>`);
-}
-function ecRenderReview() {
-  const el = document.getElementById('rv-ecpc-body');
-  if (!el) return;
-  const cell = c => ecValHtml(ECPC_VAL[c.code]);
-  el.innerHTML = ecGroupHtml('EC', ecSelected('EC'), cell) + ecGroupHtml('PC', ecSelected('PC'), cell);
-}
-
-/* Rule library: pick rules of one type, Save adds them (to the funder being onboarded, or to the live funder in Lender Detail) */
-function ecLibOpen(t, mode) {
-  ecLibType = t; ecLibPick = new Set(); ecLibMode = mode || 'onboard';
-  document.getElementById('ec-lib-title').textContent = t + ' Library';
-  document.getElementById('ec-lib-save').textContent = ecLibMode === 'live' ? 'Submit for approval' : 'Save';
-  document.getElementById('ec-lib-search').value = '';
-  ecLibRender();
-  document.getElementById('ec-lib-modal').classList.add('open');
-}
-function ecLibClose() { document.getElementById('ec-lib-modal').classList.remove('open'); }
-function ecLibRender() {
-  const q = document.getElementById('ec-lib-search').value.trim().toLowerCase();
-  const have = ecLibMode === 'live' ? ECPC_LIVE : ECPC_VAL;
-  const rows = ECPC_CATALOG.filter(c => c.type === ecLibType && (!q || (c.code + ' ' + c.name).toLowerCase().includes(q)));
-  document.getElementById('ec-lib-tbody').innerHTML = rows.length ? rows.map(c => {
-    const added = c.code in have, picked = ecLibPick.has(c.code);
-    return `<tr style="border-bottom:1px solid #F3F4F6;">
-      <td class="ec-td" style="padding-left:28px;"><span class="ec-code">${ecCodeTxt(c)}</span></td>
-      <td class="ec-td" style="font-weight:500;color:#111827;">${c.name}</td>
-      <td class="ec-td" style="text-align:right;padding-right:28px;">${added
-        ? `<button class="ec-pick" disabled>Added</button>`
-        : `<button class="ec-pick${picked ? ' on' : ''}" onclick="ecLibToggle('${c.code}')">${picked ? '✓ Selected' : 'Select'}</button>`}</td>
-    </tr>`;
-  }).join('') : '<tr><td class="ec-td" colspan="3" style="text-align:center;color:#9CA3AF;padding:28px;">No rule matches</td></tr>';
-  document.getElementById('ec-lib-count').textContent = ecLibPick.size ? ecLibPick.size + ' selected' : '';
-}
-function ecLibToggle(code) { if (ecLibPick.has(code)) ecLibPick.delete(code); else ecLibPick.add(code); ecLibRender(); }
-function ecLibSave() {
-  const added = ECPC_CATALOG.filter(c => ecLibPick.has(c.code));
-  ecLibClose();
-  if (ecLibMode === 'live') {
-    // live funder: rules and values live in the DE library. BD can only request an existing rule; it is a ticket, and the table does not
-    // change until the checker approves it (then the rule shows up here, with "-" until DE has set its value).
-    if (!added.length) return;
-    const toast = document.getElementById('update-toast');
-    if (toast) { toast.textContent = '✓ Ticket created to add ' + added.length + ' ' + ecLibType + ' rule' + (added.length > 1 ? 's' : '') + ' — pending maker/checker approval'; toast.classList.add('visible'); setTimeout(() => toast.classList.remove('visible'), 3200); }
-    return;
-  }
-  added.forEach(c => { ECPC_VAL[c.code] = null; });   // DE maintains the values, so a rule added here shows "-" until DE has set its value
-  ecRender();
-}
-
-/* ── EC / PC Rules (Lender Detail, live funder) ──
-   Rules and values are maintained by DE in the rule library, so values cannot be edited here. BD can request two changes, and both are
-   maker/checker tickets: "+ Add" (pick an existing library rule) and "Delete" on a row. The table only changes after the checker approves the
-   ticket (nothing is shown as pending here). A newly added rule shows "-" until DE sets its value. */
-function ecLiveToast(t) {
-  const toast = document.getElementById('update-toast');
-  if (toast) { toast.textContent = t; toast.classList.add('visible'); setTimeout(() => toast.classList.remove('visible'), 3200); }
-}
-function ecLiveRender() {
-  const actions = document.getElementById('ecpc-live-actions');
-  const body = document.getElementById('ecpc-live-body');
-  if (!actions || !body) return;
-  actions.innerHTML = '';
-  const rows = ECPC_CATALOG.filter(c => c.code in ECPC_LIVE);
-  const hint = 'Values come from the DE rule library and cannot be edited here. You can add a rule from the library or delete one; both are submitted for maker/checker approval, and this list only changes once the ticket is approved. A newly added rule shows "-" until DE has set its value.';
-  const cell = c => ECPC_LIVE[c.code] ? `<span class="ec-code">${ecEsc(ecFmt(ECPC_LIVE[c.code]))}</span>` : '<span style="color:#9CA3AF;">-</span>';
-  const action = c => `<button class="tbl-act-link" style="color:#DC2626;" onclick="ecLiveDelete('${c.code}')">Delete</button>`;
-  const opts = { addMode: 'live', action };
-  body.innerHTML = `<div class="form-hint" style="margin-bottom:0;">${hint}</div>`
-    + ecGroupHtml('EC', rows.filter(c => c.type === 'EC'), cell, opts) + ecGroupHtml('PC', rows.filter(c => c.type === 'PC'), cell, opts);
-}
-function ecLiveDelete(code) {
-  ecLiveToast('✓ Ticket created to delete ' + code + ' — pending maker/checker approval. The rule stays here until it is approved.');
-}
 
 /* ── Life cycle (Lender Detail, live funder) ──
    BD can edit Last Cutoff, Last Closing, Revolving End, Senior Amortisation Start, Senior Amortisation End and Final Buyback Date. Changes go through a ticket.
@@ -8054,27 +7926,6 @@ function spSubmit() {
     <div class="modal-footer" style="padding:14px 28px;display:flex;justify-content:flex-end;gap:10px;">
       <button class="btn-outline-sm" style="padding:8px 24px;font-size:13px;" onclick="resetClawbackModal()">Reset</button>
       <button class="btn-primary-lg" style="font-size:13px;padding:8px 24px;" onclick="submitClawbackModal()">Submit</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="ec-lib-modal">
-  <div class="modal" style="width:620px;">
-    <div class="modal-header">
-      <div><div class="modal-title" id="ec-lib-title">EC Library</div></div>
-      <button class="modal-close" onclick="ecLibClose()">✕</button>
-    </div>
-    <div style="padding:14px 28px;border-bottom:1px solid #F3F4F6;"><input type="text" class="form-input" id="ec-lib-search" placeholder="Search rules..." oninput="ecLibRender()" style="padding:10px 14px;" /></div>
-    <div class="modal-body" style="min-height:260px;">
-      <table style="width:100%;border-collapse:collapse;">
-        <thead><tr><th class="ec-th" style="padding-left:28px;width:130px;">Code</th><th class="ec-th">Rules</th><th class="ec-th" style="text-align:right;padding-right:28px;width:140px;">Operation</th></tr></thead>
-        <tbody id="ec-lib-tbody"></tbody>
-      </table>
-    </div>
-    <div class="modal-footer" style="align-items:center;">
-      <span id="ec-lib-count" style="margin-right:auto;font-size:12px;font-weight:600;color:#2563EB;"></span>
-      <button class="btn-outline-sm" style="padding:8px 24px;font-size:13px;" onclick="ecLibClose()">Cancel</button>
-      <button class="btn-primary-lg" style="font-size:13px;padding:8px 24px;" id="ec-lib-save" onclick="ecLibSave()">Save</button>
     </div>
   </div>
 </div>
@@ -9567,6 +9418,17 @@ function ifApplyPrefill(d) {
   .rb-picerr { color:#DC2626; font-size:11.5px; margin-top:3px; min-height:0; }
   .rb-fdot { width:9px; height:9px; border-radius:50%; display:inline-block; }
   .rb-msg { background:#F9FAFB; border:1px solid #E5E7EB; border-radius:8px; padding:12px 14px; font-size:12.5px; color:#374151; line-height:1.6; white-space:pre-wrap; font-family: ui-monospace, Menlo, monospace; }
+  .st-chat { background:#17181A; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:14px; }
+  .st-sep { text-align:center; font-size:11px; color:#6B7280; }
+  .st-row { display:flex; gap:10px; align-items:flex-start; }
+  .st-av { width:34px; height:34px; border-radius:8px; background:#EA580C; color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; flex:none; }
+  .st-name { font-size:12.5px; color:#9CA3AF; margin-bottom:4px; } .st-sys { background:#4A3510; color:#F5B941; border-radius:4px; padding:1px 6px; font-size:11px; margin-left:6px; }
+  .st-bub { background:#232528; color:#F3F4F6; border-radius:8px; padding:11px 14px; font-size:13px; line-height:1.6; max-width:600px; }
+  .st-m { color:#4C9BFF; } .st-red { color:#F87171; font-weight:700; } .st-dim { color:#9CA3AF; }
+  .st-btn { display:block; width:100%; margin:6px 0 4px; border:1px solid #3B82F6; color:#4C9BFF; background:transparent; border-radius:6px; padding:6px 0; text-align:center; cursor:pointer; font-size:13px; }
+  .st-btn:hover { background:rgba(59,130,246,0.12); } .st-btn.done { border-color:#374151; color:#6B7280; cursor:default; background:transparent; }
+  .st-ts { font-size:11px; color:#6B7280; text-align:right; margin-top:4px; }
+  .st-item { padding:6px 0; border-top:1px solid #33363B; } .st-item:first-of-type { border-top:none; }
   .rb-ms-wrap { position:relative; }
   .rb-ms-box { display:flex; flex-wrap:wrap; gap:6px; align-items:center; border:1px solid #D1D5DB; border-radius:8px; padding:6px 10px; background:#fff; min-height:40px; cursor:text; }
   .rb-ms-box.open { border-color:#2563EB; box-shadow:0 0 0 2px rgba(37,99,235,0.15); }
@@ -9641,6 +9503,9 @@ function ifApplyPrefill(d) {
             <div class="rb-h" style="margin-top:26px;">Milestone Lead Time Rules <span class="rb-new">NEW</span></div>
             <div class="rb-sub">How many business days before a milestone to remind, and at what time. A Milestone Reminder config (Notif Config) picks one or more of these as its Daily Reminders, so a lead time is set once and reused.</div>
             <table class="rb-tbl" style="margin-bottom:22px;"><thead><tr><th>Lead time</th><th>Reminder Time</th><th style="width:140px;">Action</th></tr></thead><tbody id="rb-lead-body"></tbody></table>
+            <div class="rb-h" style="margin-top:6px;">EOD Escalation Rules</div>
+            
+            <table class="rb-tbl" style="margin-bottom:22px;"><thead><tr><th>Start Time (SGT)</th><th>Repeat Interval (min)</th><th style="width:140px;">Action</th></tr></thead><tbody id="rb-esc-body"></tbody></table>
 
           </div>
           <div class="rb-pane active" id="rb-pane-notif">
@@ -9668,8 +9533,8 @@ function ifApplyPrefill(d) {
     <div class="modal-body" style="padding:8px 24px 18px;">
       <div class="form-group" style="margin-bottom:14px;"><label class="form-label"><span class="req">*</span> Category</label><select class="form-select" id="rb-lib-cat" style="width:100%;" onchange="rbLibCat()"><option value="daily">Daily Reminder</option><option value="eod">EOD Escalation</option><option value="lead">Milestone Lead Time</option></select></div>
       <div id="rb-lib-lead" class="form-group" style="margin-bottom:14px;display:none;"><label class="form-label"><span class="req">*</span> Business days before</label><input class="form-input" type="number" min="0" max="60" id="rb-lib-n" placeholder="0 = same day" /><div class="form-hint" style="margin-top:4px;">0 means the same day as the milestone. Counted in business days.</div></div>
-      <div id="rb-lib-eod" class="form-group" style="margin-bottom:14px;display:none;"><label class="form-label"><span class="req">*</span> Repeat interval (hours)</label><input class="form-input" type="number" min="1" placeholder="e.g. 1" /></div>
-      <div id="rb-lib-timewrap" class="form-group" style="margin-bottom:4px;"><label class="form-label"><span class="req">*</span> Reminder Time</label><input class="form-input" type="time" id="rb-lib-time" /></div>
+      <div id="rb-lib-eod" class="form-group" style="margin-bottom:14px;display:none;"><label class="form-label"><span class="req">*</span> Repeat Interval (minutes)</label><input class="form-input" type="number" min="1" id="rb-lib-every" placeholder="e.g. 60" /><div class="form-hint" id="rb-lib-everyh" style="margin-top:4px;display:none;">Sent again every N minutes after the start time, until it is acknowledged (60 = every hour).</div></div>
+      <div id="rb-lib-timewrap" class="form-group" style="margin-bottom:4px;"><label class="form-label" id="rb-lib-timelbl"><span class="req">*</span> Reminder Time</label><input class="form-input" type="time" id="rb-lib-time" /></div>
       <div id="rb-lib-err" style="color:#DC2626;font-size:12px;margin-top:10px;"></div>
     </div>
     <div class="modal-footer"><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;" onclick="rbLibClose()">Cancel</button><button class="btn-primary-lg" style="font-size:13px;padding:8px 20px;" onclick="rbLibSave()">Save</button></div>
@@ -9691,7 +9556,7 @@ function ifApplyPrefill(d) {
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Funders <span class="req">*</span></label><div class="rb-ms-wrap" id="rb-fd-wrap"><div class="rb-ms-box" id="rb-fd-box" onclick="rbFdShow(true)" style="cursor:pointer;"><span id="rb-fd-chips" style="display:contents;"></span><span style="flex:1;"></span><span style="color:#6B7280;font-size:12px;">▾</span></div><div class="rb-ms-dd rb-fd-dd" id="rb-fd-dd"></div></div><div class="form-hint" style="margin-top:4px;">All funders are selected by default, which applies the config to every funder in the flow. Pick specific funders to limit it. At least one funder must stay selected.</div></div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Daily Reminders <span class="req">*</span></label><div id="rb-f-leads" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div>
           <div class="form-hint" style="margin-top:6px;">Lead times come from the Rules Library. Tick several to send more than one reminder, for example the day before and on the day. Need another? <span class="rb-link" onclick="rbClose();rbTab('rules');rbOpenLib(undefined, 'lead')">Add a lead time in the Rules Library</span></div></div>
-        <div class="form-group" style="margin-bottom:4px;"><label class="form-label">EOD Escalation</label><div class="form-hint">Not in this version.</div></div>
+        <div class="form-group" style="margin-bottom:4px;"><label class="form-label">EOD Escalation <span class="req">*</span></label><div id="rb-f-escr" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div></div>
       </div>
 
       <div id="rb-f-err" style="color:#DC2626;font-size:12px;margin-top:10px;"></div>
@@ -9712,6 +9577,9 @@ function ifApplyPrefill(d) {
       <div class="rb-msg" id="rb-dgmsg"></div>
       <div style="font-size:12px;font-weight:600;color:#374151;margin:16px 0 6px;" id="rb-msg-title"></div>
       <div class="rb-msg" id="rb-msg"></div>
+      <div style="font-size:12px;font-weight:600;color:#374151;margin:22px 0 4px;">Acknowledge and EOD escalation · what the PIC sees on SeaTalk</div>
+      <div class="rb-sub" id="rb-ack-note" style="margin-bottom:8px;"></div>
+      <div id="rb-ack"></div>
     </div>
     <div class="modal-footer"><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;" onclick="document.getElementById('rb-prev-modal').classList.remove('open')">Close</button></div>
   </div>
@@ -9777,6 +9645,10 @@ function rbCatalog(flow) {
   return { rev: rev, mon: mon, dd: RB_FIXED.dd.map(x => rbMs(x.k)), lc: RB_FIXED.lc.map(x => rbMs(x.k)) };
 }
 /* Rules Library → Milestone Lead Time Rules: reusable "N business days before, at time" entries. A milestone rule picks one or more of them. */
+/* Milestone EOD Escalation Rules (Rules Library): start time and repeat interval, picked by a config */
+let RB_ESCS = [{ id: 1, time: '21:00', every: 5 }, { id: 2, time: '17:00', every: 60 }];   // id 1 is the existing rule of Pending Approval; id 2 is added for milestones
+const rbEveryTxt = n => n >= 60 && n % 60 === 0 ? (n / 60) + ' hour' + (n / 60 > 1 ? 's' : '') : n + ' min';
+const rbEscT = e => e.time + ' SGT, every ' + rbEveryTxt(e.every);
 let RB_LEADS = [
   { id: 1, n: 0,  time: '09:00' },
   { id: 2, n: 1,  time: '09:00' },
@@ -9852,6 +9724,21 @@ RB_RULES.forEach(r => { r.cfg = 10 + r.id; });
   const seen = {};
   RB_RULES.forEach(r => { const key = [r.flow, r.leads.slice().sort().join('+'), (r.funders || []).join('+')].join('|'); if (seen[key] === undefined) seen[key] = r.cfg; else r.cfg = seen[key]; });
 })();   // Config ID shown in Notif Config (5, 6 are the existing pending approval configs)
+/* Every milestone reminder has an Acknowledge button. The EOD escalation rule (start time, repeat interval) is picked per config from the Rules Library */
+(function () {
+  RB_RULES.forEach(r => { r.esc = { on: true, rid: 2, time: '17:00', every: 60 }; });   // every milestone has an Acknowledge button, so every config has an EOD escalation rule
+})();
+/* Default message per milestone (Reminder Bot Config > Milestone Messages). A config rule only keeps its own text (r.text) when it overrides the default. */
+const rbDefText = k => (/Batch Creation/.test(k) ? "Please create this week's batch in Funding Admin." : /Weekly Cutoff/.test(k) ? 'Please check that the cutoff has run and the loan list is ready.' : /Collection Deposit|Weekly Deposit/.test(k) ? 'Please confirm the collection deposit is made.'
+    : k === 'dd:iloan' ? 'Please generate the initial loan list for the new funder.' : k === 'dd:icut' ? 'Please run the initial cutoff.' : k === 'lc:rev' ? 'The revolving period ends soon. Please prepare the switch to the wind-down period.'
+    : k === 'mon:report' ? 'Please prepare the Monthly Servicer Report.' : k === 'mon:pay' ? 'Please make the monthly payment.' : k === 'mon:cutoff' ? 'Please run the monthly cutoff.'
+    : k === 'dd:irep' ? 'Please prepare the initial report.' : k === 'lc:last' ? 'The last cutoff is coming. No new batch can be created after it.' : k === 'lc:lclose' ? 'The last closing is coming. Please confirm the last batch is sold.' : k === 'lc:buy' ? 'The final buyback date is coming. Please prepare the repurchase of the remaining loans.'
+    : /Collection Start/.test(k) ? 'Please start the collection for this period.' : /Collection End/.test(k) ? 'Please confirm the collection for this period has ended.' : /Report Generation/.test(k) ? 'Please generate the collection report.'
+    : /Sale Notice/.test(k) ? 'Please send the sale notice.' : /Sale Date/.test(k) ? 'Please confirm the batch is sold.' : /Interest Invoice/.test(k) ? 'Please issue the interest invoice.' : /Reconciliation/.test(k) ? 'Please complete the internal report reconciliation.'
+    : /Settlement/.test(k) ? 'Please confirm the settlement is made.' : /Cash Sweep/.test(k) ? 'Please run the cash sweep.' : /Confirmation/.test(k) ? 'Please confirm the figures with the investor.' : /Report/.test(k) ? 'Please prepare and send the report.' : '') || 'Please take note of this milestone and plan accordingly.';
+const RB_TPL = {};
+RB_FLOWS.forEach(f => { const c = rbCatalog(f.k); [].concat(c.rev, c.mon, c.dd, c.lc).forEach(m => { if (!(m.k in RB_TPL)) RB_TPL[m.k] = rbDefText(m.k); }); });
+const rbTxtOf = r => RB_TPL[r.ms] || '';
 const rbNextCfg = () => Math.max(10, ...RB_RULES.map(r => r.cfg)) + 1;
 let rbSel = 17;
 /* everyone who is tagged: the milestone's PIC emails (ops flow Milestone Configuration); Life cycle milestones tag @all */
@@ -9888,7 +9775,7 @@ function rbRenderRules() {
       rows.push({ cfg: c, html: `<tr>
       <td>${c}</td>
       <td>${grp.map(x => { const m = rbMs(x.ms); return `<span class="rb-chip src-${m.src}" title="${RB_SRC[m.src].label}">${m.name}</span>`; }).join('')}<div class="rb-meta">${rbFlowShort(r.flow)} · ${fl}</div></td>
-      <td>${rbLeadsText(r)}</td><td>-</td><td>Milestone Reminder</td>
+      <td>${rbLeadsText(r)}</td><td>${r.esc && r.esc.on ? r.esc.time + ' SGT · every ' + rbEveryTxt(r.esc.every) : '-'}</td><td>Milestone Reminder</td>
       <td style="white-space:nowrap;"><span class="rb-link" onclick="rbCfgOpen('mr',${c})">Edit</span><span class="rb-link del" onclick="rbDelete(${c})">Delete</span></td></tr>` });
     });
   }
@@ -9899,6 +9786,8 @@ function rbRenderRules() {
 function rbDelete(c) { RB_RULES = RB_RULES.filter(r => r.cfg !== c); rbRenderRules(); rbPreview(); rbToast('✓ Config deleted'); }
 function rbFilt(k) { rbFilter = rbFilter.includes(k) ? rbFilter.filter(x => x !== k) : rbFilter.concat(k); rbPreview(); }
 function rbPreviewOpen() { rbPreview(); document.getElementById('rb-prev-modal').classList.add('open'); }
+const rbEsc2 = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+/* Default message per milestone: read-only, shown under each milestone in the picker (one text for every config) */
 function rbModalHint() {
   const el = document.getElementById('rb-f-hint'), n = rbMsSel.length;
   rbTagInfo();
@@ -9942,7 +9831,7 @@ function rbMsRender() {
     return `<div class="rb-ms-fold${f.id === rbMsAct ? ' act' : ''}" onmousedown="rbMsFolder('${f.id}',event)"><span class="rb-ms-cb${st}"></span><span class="rb-ms-fn">${f.name}<small>${f.sub}${n ? ' · ' + n + '/' + f.items.length : ''}</small></span><span class="rb-ms-arr">›</span></div>`;
   }).join('');
   const act = shown.find(f => f.id === rbMsAct);
-  const right = !act ? '' : vis(act).map(c => `<div class="rb-ms-opt rb-ms-child${rbMsSel.includes(c.k) ? ' on' : ''}" onmousedown="rbMsToggle('${c.k}',event)"><span class="rb-ms-cb${rbMsSel.includes(c.k) ? ' all' : ''}"></span><span>${c.name}</span></div>`).join('');
+  const right = !act ? '' : vis(act).map(c => `<div class="rb-ms-opt rb-ms-child${rbMsSel.includes(c.k) ? ' on' : ''}" onmousedown="rbMsToggle('${c.k}',event)"><span class="rb-ms-cb${rbMsSel.includes(c.k) ? ' all' : ''}"></span><span class="rb-ms-fn"><span>${c.name}</span><small>${RB_TPL[c.k] ? rbEsc2(RB_TPL[c.k]) : 'No default message'}</small></span></div>`).join('');
   const dd = document.getElementById('rb-ms-dd'); dd.classList.toggle('one', !act);
   dd.innerHTML = shown.length ? `<div class="rb-ms-colL">${left}</div>${act ? `<div class="rb-ms-colR">${right}</div>` : ''}` : '<div class="rb-ms-grp" style="padding:12px 14px;">No milestone matches</div>';
 }
@@ -10006,9 +9895,12 @@ function rbCfgOpen(kind, i) {
   g('rb-c-flow').innerHTML = RB_FLOWS.map(f => `<option value="${f.k}">${f.name}</option>`).join('');
   g('rb-c-flow').value = r.flow; g('rb-c-flow').disabled = (te === 'mr' && rbIsEdit);
   rbCfgPic = [...new Set([].concat(...grp.map(x => x.pic || [])))];
-  rbFillMs(r.flow, grp.length ? grp.map(x => x.ms) : r.ms); rbFillFunders(r.flow, r.funders);
+    rbFillMs(r.flow, grp.length ? grp.map(x => x.ms) : r.ms); rbFillFunders(r.flow, r.funders);
   g('rb-f-leads').innerHTML = RB_LEADS.slice().sort(rbLeadSort).map(l => rbLeadChk(l, r.leads.includes(l.id))).join('');
-  rbCfgTE();
+  const esc = grp.length ? grp[0].esc : { on: true, rid: 2 };
+  const escSel = RB_ESCS.some(e => e.id === esc.rid) ? esc.rid : RB_ESCS[0].id;
+  g('rb-f-escr').innerHTML = RB_ESCS.slice().sort((a, b) => a.time.localeCompare(b.time)).map(e => `<label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="radio" name="rb-f-esc" value="${e.id}"${e.id === escSel ? ' checked' : ''}> ${e.time} · every ${rbEveryTxt(e.every)}</label>`).join('');
+    rbCfgTE();
   g('rb-modal').classList.add('open');
 }
 function rbClose() { document.getElementById('rb-modal').classList.remove('open'); }
@@ -10025,7 +9917,9 @@ function rbSave() {
   const sel = rbMsSel.slice();
   const dups = sel.filter(k => RB_RULES.some(r => r.flow === flow && r.ms === k && r.cfg !== rbEdit));
   if (dups.length) return err('This flow already has a config for: ' + dups.map(k => rbMs(k).name).join(', ') + '. Untick them, or edit those configs instead.');
-  const base = { flow: flow, funders: picked.length === rbFundersOf(flow).length ? [] : picked, leads: leads, on: true };
+  const escPick = document.querySelector('input[name="rb-f-esc"]:checked'), escRule = escPick && RB_ESCS.find(e => e.id === parseInt(escPick.value, 10));
+  if (!escRule) return err('Select an EOD escalation rule. Add one in the Rules Library if the list is empty.');
+  const base = { flow: flow, funders: picked.length === rbFundersOf(flow).length ? [] : picked, leads: leads, on: true, esc: { on: true, rid: escRule.id, time: escRule.time, every: escRule.every } };
   const cfg = rbEdit !== null ? rbEdit : rbNextCfg();
   if (rbEdit !== null) RB_RULES = RB_RULES.filter(r => r.cfg !== rbEdit);
   sel.forEach(k => RB_RULES.push(Object.assign({ id: Math.max(0, ...RB_RULES.map(r => r.id)) + 1, cfg: cfg, ms: k }, base)));
@@ -10073,16 +9967,82 @@ function rbPreview() {
   const due = [].concat(...RB_EVENTS.map(rbEventsFor)).filter(x => x.send === rbSel).sort((a, b) => a.fn.name.localeCompare(b.fn.name));
   const dn = names[RB_WEEK.indexOf(rbSel)];
   document.getElementById('rb-msg-title').textContent = 'Reminder sent on ' + dn + ' ' + rbSel + ' Nov';
+  rbAckRender();
   if (!due.length) { document.getElementById('rb-msg').textContent = 'No reminder is sent on this day.'; return; }
   const line = x => '* ' + x.fn.code + ' – ' + msTitle(x.m.name) + ' (' + x.e.d + ' Nov, ' + dayOf(x.e.d) + ') · ' + rbTags(x.r);
   // one message per reminder time of that day
   const times = [...new Set(due.map(x => x.lead.time))].sort();
-  document.getElementById('rb-msg').textContent = times.map(t => (times.length > 1 ? '── sent at ' + t + ' SGT ──\n' : '') + 'TH Milestone Reminder · ' + rbSel + ' Nov, ' + dayOf(rbSel) + '\nHere are the upcoming milestones to take note of:\n\n' + due.filter(x => x.lead.time === t).sort((a, b) => a.e.d - b.e.d || a.fn.name.localeCompare(b.fn.name)).map(line).join('\n') + '\n\nPlease take note and plan accordingly. Thanks!').join('\n\n');
+  document.getElementById('rb-msg').textContent = times.map(t => (times.length > 1 ? '── sent at ' + t + ' SGT ──\n' : '') + 'TH Milestone Reminder · ' + rbSel + ' Nov, ' + dayOf(rbSel) + '\nHere are the upcoming milestones to take note of:\n\n' + rbGrp(due.filter(x => x.lead.time === t).sort((a, b) => a.e.d - b.e.d || a.fn.name.localeCompare(b.fn.name))) + '\n\nPlease take note and plan accordingly. Thanks!').join('\n\n');
+}
+const rbDayN = d => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][RB_WEEK.indexOf(d)];
+const rbMsT = n => n.replace(/ Date$/, '').replace(/\b[a-z]/g, c => c.toUpperCase());
+/* a reminder lists the milestones grouped by funder: [funder], then one bullet per milestone with its message and the tagged PICs */
+function rbGroupBy(list) { const by = []; list.forEach(x => { let g = by.find(y => y.fn.k === x.fn.k); if (!g) by.push(g = { fn: x.fn, items: [] }); g.items.push(x); }); return by; }
+function rbGrp(list) {
+  return rbGroupBy(list).map(g => '[' + g.fn.code + ']\n' + g.items.map(x => '• ' + rbMsT(x.m.name) + ' (' + x.e.d + ' Nov, ' + rbDayN(x.e.d) + ')' + (rbTxtOf(x.r) ? ': ' + rbTxtOf(x.r) : '') + '\n   → ' + rbTags(x.r) + (x.r.esc && x.r.esc.on ? '   [ Acknowledge ]' : '')).join('\n')).join('\n\n');
+}
+/* ── Acknowledge + EOD escalation: SeaTalk preview (tap Acknowledge to see what happens) ── */
+let rbAck = {}, rbAckAs = 'pic', rbPost = {}, rbPostTap = false;   // rbPost: milestones whose date moved after the reminder (subplan approved)
+function rbAckTap(i) { if (!rbAck[i]) { rbAck[i] = rbAckAs; rbAckRender(); } }   // anyone in the group can tap; the bot records who
+function rbAckReset() { rbAck = {}; rbPost = {}; rbPostTap = false; rbAckRender(); }
+function rbPostSet() { rbPost[0] = !rbPost[0]; rbPostTap = false; rbAckRender(); }
+function rbPostStale() { rbPostTap = true; rbAckRender(); }
+function rbAckSet(v) { rbAckAs = v; rbAckReset(); }
+function rbAckRender() {
+  const el = document.getElementById('rb-ack'); if (!el) return;
+  const all = [].concat(...RB_EVENTS.map(rbEventsFor)).filter(x => x.r.esc && x.r.esc.on).sort((a, b) => a.send - b.send || a.lead.time.localeCompare(b.lead.time));
+  if (!all.length) { el.innerHTML = '<div class="rb-msg">No Milestone Reminder config yet. Add one in Notif Config.</div>'; document.getElementById('rb-ack-note').textContent = ''; return; }
+  const pool = all.filter(x => x.send === x.e.d).length ? all.filter(x => x.send === x.e.d) : all;   // a same-day reminder is the sample
+  const t0 = pool[0], items = pool.filter(x => x.send === t0.send && x.lead.time === t0.lead.time && x.r.esc.time === t0.r.esc.time).slice(0, 3);
+  const esc = t0.r.esc, mention = t => `<span class="st-m">${t}</span>`, tagsOf = x => rbTags(x.r).split(' ');
+  const dayTxt = x => x.send === x.e.d ? 'today' : rbDayN(x.e.d) + ' ' + x.e.d + ' Nov';
+  const at = (() => { const m = parseInt(t0.lead.time.slice(0, 2), 10) * 60 + parseInt(t0.lead.time.slice(3), 10) + 12; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); })();   // the tap comes 12 minutes after the reminder
+  const OTHER = 'Sam Lee';
+  const by = i => rbAck[i] === 'other' ? OTHER + ' (on behalf of ' + tagsOf(items[i])[0] + ')' : tagsOf(items[i])[0];
+  const idx = x => items.indexOf(x);
+  const hdr = `<div class="st-av">⏰</div><div style="flex:1;"><div class="st-name">TH Milestone Reminder<span class="st-sys">System Account</span></div>`;
+  const itemHtml = (x, withDone) => { const i = idx(x);
+    return `<div class="st-item">• <b>${rbMsT(x.m.name)}</b> <span class="st-dim">(${rbPost[i] ? 'was ' : ''}${dayTxt(x)})</span>${rbTxtOf(x.r) ? ': ' + rbEsc2(rbTxtOf(x.r)) : ''}<br><span class="st-dim">→</span> ${tagsOf(x).map(mention).join(' ')}`
+      + (rbPost[i] ? (withDone ? `<div class="st-btn done" style="color:#92400E;border-color:#F59E0B;">Postponed to ${rbDayN(x.e.d + 1)} ${x.e.d + 1} Nov. No need to acknowledge.</div>` : '') : rbAck[i] ? (withDone ? `<div class="st-btn done">✓ Acknowledged by ${by(i)} at ${at}</div>` : '') : `<div class="st-btn" onclick="rbAckTap(${i})">Acknowledge</div>`) + `</div>`; };
+  const group = (list, withDone) => rbGroupBy(list).map(g => `<div style="margin-top:8px;"><b>[${g.fn.code}]</b>${g.items.map(x => itemHtml(x, withDone)).join('')}</div>`).join('');
+  let h = `<div class="st-chat"><div class="st-sep">${rbDayN(t0.send)} ${t0.send} Nov 2026</div>`;
+  // 1. the reminder (grouped by funder)
+  h += `<div class="st-row">${hdr}<div class="st-bub"><b>[Milestone Reminder]</b> Please note the milestones for today and tap Acknowledge on yours:${group(items, true)}<div class="st-ts">${t0.lead.time}</div></div></div></div>`;
+  // 1b. a subplan is approved after the reminder went out: the bot updates the old card (no Acknowledge button) and cancels its EOD escalation
+  items.forEach((x, i) => { if (!rbPost[i]) return;
+    h += `<div class="st-sep">… ${x.fn.code} – ${rbMsT(x.m.name)}: subplan approved, date moves from ${x.e.d} Nov to ${x.e.d + 1} Nov. The bot updates the card above and cancels its EOD escalation …</div>`;
+    if (rbPostTap) h += `<div class="st-row">${hdr}<div class="st-bub">${mention(tagsOf(x)[0])} ${rbMsT(x.m.name)} was moved to ${x.e.d + 1} Nov, no need to acknowledge. A new reminder is sent on ${x.e.d + 1} Nov.<div class="st-ts">${at}</div></div></div></div>`;
+    h += `<div class="st-sep">… ${rbDayN(x.e.d + 1)} ${x.e.d + 1} Nov: the bot sends a new reminder for it, with its own Acknowledge …</div>`; });
+  // 2. the reply after a tap
+  items.forEach((x, i) => { if (rbAck[i] && !rbPost[i]) h += `<div class="st-row">${hdr}<div class="st-bub">${rbAck[i] === 'other' ? `${OTHER} acknowledged on behalf of ${tagsOf(x).map(mention).join(' ')}.` : `${mention(tagsOf(x)[0])} Thank you for acknowledging.`}<br><span class="st-dim">${x.fn.code} – ${rbMsT(x.m.name)} is acknowledged. No more reminders for it today.</span><div class="st-ts">${at}</div></div></div></div>`; });
+  // 3. EOD escalation: only what is still open; @all so people who were not tagged see it too
+  const open = items.filter((x, i) => !rbAck[i] && !rbPost[i]);
+  if (open.length) {
+    const tags = [...new Set([].concat(...open.map(tagsOf)))].filter(t => t !== '@all').map(mention).join(' ');
+    const t0m = parseInt(esc.time.slice(0, 2), 10) * 60 + parseInt(esc.time.slice(3), 10), t = n => { const m = (t0m + n * esc.every) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+    h += `<div class="st-sep">… nobody has tapped Acknowledge for ${open.length === items.length ? 'these' : 'the rest'} by ${esc.time} SGT …</div>`
+      + `<div class="st-row">${hdr}<div class="st-bub">${tags} ${mention('@all')}<br><b class="st-red">[EOD Escalation] Not acknowledged</b><br>These milestones are still open:${group(open, false)}<div class="st-dim" style="margin-top:8px;">Please acknowledge now. This is sent again every ${rbEveryTxt(esc.every)} until it is acknowledged.</div><div class="st-ts">${esc.time}</div></div></div></div>`
+      + `<div class="st-sep">… ${t(1)}, ${t(2)}, … the same message again, until acknowledged</div>`;
+  } else h += `<div class="st-sep">Everything is acknowledged or postponed: no EOD escalation is sent at ${esc.time} SGT.</div>`;
+  h += '</div>';
+  el.innerHTML = h;
+  document.getElementById('rb-ack-note').innerHTML = `Sample: config ${t0.r.cfg}, reminded ${rbSendDay(t0.e.d, t0.lead.n)} Nov at ${t0.lead.time} SGT. Click <b>Acknowledge</b> in the chat. Tap as: <select style="font-size:12px;padding:2px 6px;" onchange="rbAckSet(this.value)"><option value="pic"${rbAckAs === 'pic' ? ' selected' : ''}>the tagged PIC</option><option value="other"${rbAckAs === 'other' ? ' selected' : ''}>someone in the group who is not tagged</option></select> <span class="rb-link" onclick="rbAckReset()">Reset</span> · <span class="rb-link" onclick="rbPostSet()">${rbPost[0] ? 'Undo the date change' : 'Simulate: a subplan moves the first milestone to the next day'}</span>${rbPost[0] ? ' · <span class="rb-link" onclick="rbPostStale()">Tap the old Acknowledge before the card updates</span>' : ''}`
+    + `<ul style="margin:8px 0 0 18px;padding:0;line-height:1.7;"><li><b>Tagged PIC:</b> taps Acknowledge on their own milestone. Each line has its own button and shows who is tagged.</li><li><b>Others in the group (not tagged):</b> nothing to do. They see the message but are not asked to act, but any of them can tap on behalf of the PIC.</li><li><b>Cover (PIC on leave or busy):</b> anyone in the group can tap on behalf of the PIC. The bot records who tapped and for whom, and the milestone counts as acknowledged.</li><li><b>Several PICs on one milestone:</b> one tap is enough.</li><li><b>Milestone date changes after the reminder (for example a subplan is approved):</b> the bot updates the old card, so the Acknowledge button is replaced by "Postponed to (new date)", and cancels its EOD escalation. If someone taps the old button just before the update, the bot ignores the tap and replies that the milestone moved. On the new date the bot sends a new reminder with its own Acknowledge. If the card cannot be updated (older than 7 days, or the bot left the group), the bot sends a short "moved" message instead.</li><li><b>Escalation:</b> tags the PICs of what is still open, plus @all, so the rest of the group sees it.</li></ul>`;
 }
 /* ── Rules Library: Milestone Lead Time Rules ── */
 let rbLibEdit = null;
+function rbEscUsed(id) { return new Set(RB_RULES.filter(r => r.esc && r.esc.on && r.esc.rid === id).map(r => r.cfg)).size + (id === 1 ? 1 : 0); }   // rule 1 is also used by the existing Pending Approval config
+function rbEscDelete(id) {
+  const u = rbEscUsed(id);
+  if (u) { rbToast('Used by ' + u + ' config' + (u > 1 ? 's' : '') + '. Change those configs first.'); return; }
+  RB_ESCS = RB_ESCS.filter(e => e.id !== id); rbRenderLib();
+}
 function rbLibUsed(id) { return new Set(RB_RULES.filter(r => r.leads.includes(id)).map(r => r.cfg)).size; }
 function rbRenderLib() {
+  document.getElementById('rb-esc-body').innerHTML = RB_ESCS.slice().sort((a, b) => a.time.localeCompare(b.time)).map(e => {
+    const u = rbEscUsed(e.id);
+    return `<tr><td>${e.time}</td><td>${e.every}</td><td><span class="rb-link" onclick="rbOpenLib(${e.id}, 'eod')">Edit</span><span class="rb-link ${u ? '' : 'del'}" style="${u ? 'color:#9CA3AF;' : ''}" onclick="rbEscDelete(${e.id})">Delete</span></td></tr>`;
+  }).join('');
   document.getElementById('rb-lead-body').innerHTML = RB_LEADS.slice().sort(rbLeadSort).map(l => {
     const u = rbLibUsed(l.id);
     return `<tr><td>${rbLeadN(l.n)}</td><td>${l.time}</td><td><span class="rb-link" onclick="rbOpenLib(${l.id})">Edit</span><span class="rb-link ${u ? '' : 'del'}" style="${u ? 'color:#9CA3AF;' : ''}" onclick="rbLibDelete(${l.id})">Delete</span></td></tr>`;
@@ -10091,21 +10051,33 @@ function rbRenderLib() {
 function rbLibCat() {
   const c = document.getElementById('rb-lib-cat').value;
   document.getElementById('rb-lib-lead').style.display = c === 'lead' ? '' : 'none';
-  document.getElementById('rb-lib-eod').style.display = c === 'eod' ? '' : 'none';
-  document.getElementById('rb-lib-timewrap').style.display = c === 'eod' ? 'none' : '';
+  document.getElementById('rb-lib-eod').style.display = (c === 'eod' || c === 'eod') ? '' : 'none';
+  document.getElementById('rb-lib-everyh').style.display = c === 'eod' ? '' : 'none';
+  document.getElementById('rb-lib-timewrap').style.display = '';
+  document.getElementById('rb-lib-timelbl').innerHTML = '<span class="req">*</span> ' + (c === 'eod' ? 'Start Time' : 'Reminder Time');
 }
 function rbOpenLib(id, cat) {
   rbLibEdit = id === undefined ? null : id;
-  const l = rbLibEdit === null ? null : rbLead(rbLibEdit);
-  document.getElementById('rb-lib-cat').value = rbLibEdit !== null ? 'lead' : (cat || 'daily');
+  const isEsc = cat === 'eod', l = rbLibEdit === null ? null : (isEsc ? RB_ESCS.find(e => e.id === rbLibEdit) : rbLead(rbLibEdit));
+  document.getElementById('rb-lib-every').value = isEsc && l ? l.every : '';
+  document.getElementById('rb-lib-cat').value = isEsc ? 'eod' : (rbLibEdit !== null ? 'lead' : (cat || 'daily'));
   document.getElementById('rb-lib-cat').disabled = rbLibEdit !== null;
-  document.getElementById('rb-lib-n').value = l ? l.n : ''; document.getElementById('rb-lib-time').value = l ? l.time : '';
+  document.getElementById('rb-lib-n').value = l && !isEsc ? l.n : ''; document.getElementById('rb-lib-time').value = l ? l.time : '';
   document.getElementById('rb-lib-err').textContent = ''; document.getElementById('rb-lib-title').textContent = rbLibEdit === null ? 'Add Rule' : 'Edit Rule';
   rbLibCat(); document.getElementById('rb-lib-modal').classList.add('open');
 }
 function rbLibClose() { document.getElementById('rb-lib-modal').classList.remove('open'); }
 function rbLibSave() {
   const c = document.getElementById('rb-lib-cat').value, err = t => { document.getElementById('rb-lib-err').textContent = t; };
+  if (c === 'eod') {
+    const time = document.getElementById('rb-lib-time').value, every = parseInt(document.getElementById('rb-lib-every').value, 10);
+    if (!time) return err('Select the start time.');
+    if (!(every >= 1 && every <= 1440)) return err('Enter a repeat interval of 1 to 1440 minutes.');
+    if (RB_ESCS.some(e => e.time === time && e.every === every && e.id !== rbLibEdit)) return err('This escalation rule already exists.');
+    if (rbLibEdit === null) RB_ESCS.push({ id: Math.max(0, ...RB_ESCS.map(e => e.id)) + 1, time: time, every: every });
+    else { const e = RB_ESCS.find(x => x.id === rbLibEdit); e.time = time; e.every = every; RB_RULES.forEach(r => { if (r.esc && r.esc.rid === e.id) { r.esc.time = time; r.esc.every = every; } }); }
+    rbLibClose(); rbRenderLib(); rbRenderRules(); rbPreview(); rbToast('✓ EOD escalation rule saved'); return;
+  }
   if (c !== 'lead') { rbLibClose(); rbToast('✓ Rule saved (mock, same as today)'); return; }
   const nRaw = document.getElementById('rb-lib-n').value, n = parseInt(nRaw, 10), time = document.getElementById('rb-lib-time').value;
   if (nRaw === '' || !(n >= 0 && n <= 60)) return err('Enter the business days before, from 0 (same day) to 60.');
