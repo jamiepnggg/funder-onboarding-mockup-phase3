@@ -175,8 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
 .ff-tbl { width:100%; border-collapse:collapse; }
 .ff-tbl th { text-align:left; font-size:11px; font-weight:600; color:#6B7280; padding:8px 12px; border-bottom:1px solid #E5E7EB; background:#F9FAFB; }
 .ff-tbl td { padding:10px 12px; font-size:13px; color:#374151; border-bottom:1px solid #F3F4F6; vertical-align:middle; }
-.ff-tbl td:nth-child(3), .ff-tbl td:nth-child(5) { white-space:nowrap; }
-.ff-cat { display:inline-block; padding:2px 9px; border-radius:10px; font-size:11.5px; font-weight:600; background:#EFF6FF; color:#1D4ED8; }
+.ff-tbl td:nth-child(2), .ff-tbl td:nth-child(3) { white-space:nowrap; }
 .ff-drop { border:2px dashed #CBD5E1; border-radius:8px; padding:16px; background:#F8FAFC; display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
 .ff-drop.over { border-color:#2563EB; background:#EFF6FF; }
 .ff-err { color:#DC2626; font-size:12px; margin-top:6px; min-height:0; }
@@ -5611,28 +5610,25 @@ lcTipsInit();
 /* ── Files: BD uploads documents under each funder (Create Funder, optional; View Funder, any time) ──
    Anyone with access to the funder can upload, download and delete. Every upload and delete is logged with who and when.
    Rules: pdf, doc(x), xls(x), csv, png, jpg, zip; up to 20 MB each; the same name cannot be uploaded twice in the same category. */
-const FF_CATS = ['Term sheet', 'Agreement', 'Rating report', 'Investor report template', 'Other'];
 const FF_EXT = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'png', 'jpg', 'jpeg', 'zip'], FF_MAX = 20 * 1024 * 1024;
 const FF = {
-  'new':  { files: [], el: 'ff-new',  cat: FF_CATS[0], err: '', del: null },
-  'view': { files: [{ name: 'Allstar_TermSheet_v3.pdf', cat: 'Term sheet', size: 482113, by: 'BD user A', at: '2026-11-03 10:12' }, { name: 'Allstar_Facility_Agreement.pdf', cat: 'Agreement', size: 3105442, by: 'BD user A', at: '2026-11-03 10:15' }, { name: 'Rating_report_Nov.xlsx', cat: 'Rating report', size: 91234, by: 'BD user B', at: '2026-11-18 16:40' }], el: 'ff-view', cat: FF_CATS[0], err: '', del: null }
+  'new':  { files: [], el: 'ff-new',  err: '', del: null },
+  'view': { files: [{ name: 'Allstar_TermSheet_v3.pdf', size: 482113, by: 'bd.a@monee.com', at: '2026-11-03 10:12' }, { name: 'Allstar_Facility_Agreement.pdf', size: 3105442, by: 'bd.a@monee.com', at: '2026-11-03 10:15' }, { name: 'Rating_report_Nov.xlsx', size: 91234, by: 'bd.b@monee.com', at: '2026-11-18 16:40' }], el: 'ff-view', err: '', del: null }
 };
 const ffSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 function ffNow() { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
 function ffToast(t) { const el = document.getElementById('update-toast'); if (!el) return; el.textContent = t; el.classList.add('visible'); setTimeout(() => el.classList.remove('visible'), 2800); }
 function ffRender(k) {
   const S = FF[k], el = document.getElementById(S.el); if (!el) return;
-  const rows = S.files.map((f, i) => `<tr><td><span style="margin-right:6px;">📄</span><b style="font-weight:500;color:#111827;">${ecEsc(f.name)}</b></td><td><span class="ff-cat">${f.cat}</span></td><td>${ffSize(f.size)}</td><td>${f.by}</td><td>${f.at}</td>
+  const rows = S.files.map((f, i) => `<tr><td><span style="margin-right:6px;">📄</span><b style="font-weight:500;color:#111827;">${ecEsc(f.name)}</b></td><td>${f.by}</td><td>${f.at}</td>
     <td style="white-space:nowrap;"><button class="tbl-act-link" onclick="ffDownload('${k}',${i})">Download</button>`
     + (S.del === i ? `<button class="tbl-act-link" style="color:#DC2626;font-weight:700;" onclick="ffDelete('${k}',${i})">Confirm delete?</button><button class="tbl-act-link" style="color:#6B7280;" onclick="FF['${k}'].del=null;ffRender('${k}')">Cancel</button>` : `<button class="tbl-act-link" style="color:#DC2626;" onclick="FF['${k}'].del=${i};ffRender('${k}')">Delete</button>`) + `</td></tr>`).join('');
-  el.innerHTML = `<div class="form-hint" style="margin:0 0 12px;">Documents for this funder, for example the term sheet and the agreement. Anyone with access to the funder can upload, download and delete. Each upload and delete is logged.</div>
-    <div class="ff-drop" id="ff-drop-${k}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');ffAdd('${k}',event.dataTransfer.files)">
-      <select class="form-select" style="width:200px;" onchange="FF['${k}'].cat=this.value">${FF_CATS.map(c => `<option${c === S.cat ? ' selected' : ''}>${c}</option>`).join('')}</select>
+  el.innerHTML = `
+    <div id="ff-drop-${k}" style="margin-bottom:10px;" ondragover="event.preventDefault()" ondrop="event.preventDefault();ffAdd('${k}',event.dataTransfer.files)">
       <button class="btn-primary-lg" style="font-size:13px;padding:8px 18px;" onclick="document.getElementById('ff-in-${k}').click()">+ Upload file</button>
-      <input type="file" id="ff-in-${k}" multiple style="display:none;" onchange="ffAdd('${k}',this.files);this.value=''">
-      <span style="font-size:12px;color:#6B7280;">or drop files here · pdf, doc, xls, csv, png, jpg, zip · up to 20 MB each</span></div>
+      <input type="file" id="ff-in-${k}" multiple style="display:none;" onchange="ffAdd('${k}',this.files);this.value=''"></div>
     <div class="ff-err" id="ff-err-${k}">${S.err}</div>`
-    + (S.files.length ? `<table class="ff-tbl"><thead><tr><th>File</th><th style="width:150px;">Category</th><th style="width:80px;">Size</th><th style="width:110px;">Uploaded by</th><th style="width:130px;">Uploaded on</th><th style="width:160px;">Action</th></tr></thead><tbody>${rows}</tbody></table>`
+    + (S.files.length ? `<table class="ff-tbl"><thead><tr><th>File</th><th style="width:200px;">Uploaded by</th><th style="width:130px;">Uploaded on</th><th style="width:160px;">Action</th></tr></thead><tbody>${rows}</tbody></table>`
       : `<div style="border:1px dashed #D1D5DB;border-radius:8px;padding:22px;text-align:center;font-size:13px;color:#9CA3AF;">No files yet.</div>`);
 }
 function ffAdd(k, list) {
@@ -5641,8 +5637,8 @@ function ffAdd(k, list) {
     const ext = (f.name.split('.').pop() || '').toLowerCase();
     if (!FF_EXT.includes(ext)) errs.push(f.name + ': this file type is not allowed');
     else if (f.size > FF_MAX) errs.push(f.name + ': larger than 20 MB');
-    else if (S.files.some(x => x.name.toLowerCase() === f.name.toLowerCase() && x.cat === S.cat)) errs.push(f.name + ' is already in ' + S.cat + '. Delete the old file first, or rename this one');
-    else S.files.push({ name: f.name, cat: S.cat, size: f.size, by: 'You', at: ffNow() });
+    else if (S.files.some(x => x.name.toLowerCase() === f.name.toLowerCase())) errs.push(f.name + ' is already uploaded. Delete the old file first, or rename this one');
+    else S.files.push({ name: f.name, size: f.size, by: 'bd.user@monee.com', at: ffNow() });
   });
   S.err = errs.join('. '); S.del = null; ffRender(k);
   if (!errs.length && list.length) ffToast('✓ ' + list.length + ' file' + (list.length > 1 ? 's' : '') + ' uploaded');
@@ -9724,17 +9720,19 @@ RB_RULES.forEach(r => { r.cfg = 10 + r.id; });
 (function () {
   RB_RULES.forEach(r => { r.esc = { on: true, rid: 2, time: '17:00', every: 60 }; });   // every milestone has an Acknowledge button, so every config has an EOD escalation rule
 })();
-/* Default message per milestone (Reminder Bot Config > Milestone Messages). A config rule only keeps its own text (r.text) when it overrides the default. */
-const rbDefText = k => (/Batch Creation/.test(k) ? "Please create this week's batch in Funding Admin." : /Weekly Cutoff/.test(k) ? 'Please check that the cutoff has run and the loan list is ready.' : /Collection Deposit|Weekly Deposit/.test(k) ? 'Please confirm the collection deposit is made.'
-    : k === 'dd:iloan' ? 'Please generate the initial loan list for the new funder.' : k === 'dd:icut' ? 'Please run the initial cutoff.' : k === 'lc:rev' ? 'The revolving period ends soon. Please prepare the switch to the wind-down period.'
-    : k === 'mon:report' ? 'Please prepare the Monthly Servicer Report.' : k === 'mon:pay' ? 'Please make the monthly payment.' : k === 'mon:cutoff' ? 'Please run the monthly cutoff.'
-    : k === 'dd:irep' ? 'Please prepare the initial report.' : k === 'lc:last' ? 'The last cutoff is coming. No new batch can be created after it.' : k === 'lc:lclose' ? 'The last closing is coming. Please confirm the last batch is sold.' : k === 'lc:buy' ? 'The final buyback date is coming. Please prepare the repurchase of the remaining loans.'
-    : /Collection Start/.test(k) ? 'Please start the collection for this period.' : /Collection End/.test(k) ? 'Please confirm the collection for this period has ended.' : /Report Generation/.test(k) ? 'Please generate the collection report.'
-    : /Sale Notice/.test(k) ? 'Please send the sale notice.' : /Sale Date/.test(k) ? 'Please confirm the batch is sold.' : /Interest Invoice/.test(k) ? 'Please issue the interest invoice.' : /Reconciliation/.test(k) ? 'Please complete the internal report reconciliation.'
-    : /Settlement/.test(k) ? 'Please confirm the settlement is made.' : /Cash Sweep/.test(k) ? 'Please run the cash sweep.' : /Confirmation/.test(k) ? 'Please confirm the figures with the investor.' : /Report/.test(k) ? 'Please prepare and send the report.' : '') || 'Please take note of this milestone and plan accordingly.';
-const RB_TPL = {};
-RB_FLOWS.forEach(f => { const c = rbCatalog(f.k); [].concat(c.rev, c.mon, c.dd, c.lc).forEach(m => { if (!(m.k in RB_TPL)) RB_TPL[m.k] = rbDefText(m.k); }); });
-const rbTxtOf = r => RB_TPL[r.ms] || '';
+/* Default message per milestone: read-only, from the sheet "[Phase1] ABS Ops Flow - Milestone Mapping" (Reminder Message column). The sheet has Flow A only; the other flows and the monthly, drawdown and Life cycle milestones have no default message yet. */
+const RB_SHEET = {
+  abs: {
+    'Weekly Servicer Report Date': 'Please kindly await confirmation of figures in the Servicer Report before circulation to funders and uploading to the Investor Portal.',
+    'Weekly Batch Creation Date': 'Please proceed to create batch in the Funding Admin after confirmation of the figures in the Weekly Servicer Report.',
+    'Weekly Cutoff Date': 'Please ensure that the batch has been successfully cut-off and the corresponding sold loan tape has been successfully generated.',
+    'Weekly Sale Notice Date': 'Please ensure that the relevant sale documents are prepared and uploaded as scheduled, and that the funder has been notified.',
+    'Weekly Collection Deposit Date': 'Please ensure that the expected fund transfers are completed and reflected in the respective bank accounts.',
+    'Weekly Sale Date': 'Please proceed to initiate sale on Funding Admin upon confirmation of successful fund transfer from bank.'
+  }
+};
+const rbTpl = (flow, k) => ((RB_SHEET[flow] || {})[k.replace(/^rev:/, '')]) || '';
+const rbTxtOf = r => rbTpl(r.flow, r.ms);
 const rbNextCfg = () => Math.max(10, ...RB_RULES.map(r => r.cfg)) + 1;
 let rbSel = 17;
 /* everyone who is tagged: the milestone's PIC emails (ops flow Milestone Configuration); Life cycle milestones tag @all */
@@ -9827,7 +9825,7 @@ function rbMsRender() {
     return `<div class="rb-ms-fold${f.id === rbMsAct ? ' act' : ''}" onmousedown="rbMsFolder('${f.id}',event)"><span class="rb-ms-cb${st}"></span><span class="rb-ms-fn">${f.name}<small>${f.sub}${n ? ' · ' + n + '/' + f.items.length : ''}</small></span><span class="rb-ms-arr">›</span></div>`;
   }).join('');
   const act = shown.find(f => f.id === rbMsAct);
-  const right = !act ? '' : vis(act).map(c => `<div class="rb-ms-opt rb-ms-child${rbMsSel.includes(c.k) ? ' on' : ''}" onmousedown="rbMsToggle('${c.k}',event)"><span class="rb-ms-cb${rbMsSel.includes(c.k) ? ' all' : ''}"></span><span class="rb-ms-fn"><span>${c.name}</span><small>${RB_TPL[c.k] ? rbEsc2(RB_TPL[c.k]) : 'No default message'}</small></span></div>`).join('');
+  const right = !act ? '' : vis(act).map(c => `<div class="rb-ms-opt rb-ms-child${rbMsSel.includes(c.k) ? ' on' : ''}" onmousedown="rbMsToggle('${c.k}',event)"><span class="rb-ms-cb${rbMsSel.includes(c.k) ? ' all' : ''}"></span><span class="rb-ms-fn"><span>${c.name}</span><small>${rbTpl(rbMsFlow, c.k) ? rbEsc2(rbTpl(rbMsFlow, c.k)) : 'No default message'}</small></span></div>`).join('');
   const dd = document.getElementById('rb-ms-dd'); dd.classList.toggle('one', !act);
   dd.innerHTML = shown.length ? `<div class="rb-ms-colL">${left}</div>${act ? `<div class="rb-ms-colR">${right}</div>` : ''}` : '<div class="rb-ms-grp" style="padding:12px 14px;">No milestone matches</div>';
 }
@@ -9978,12 +9976,13 @@ function rbGrp(list) {
   return rbGroupBy(list).map(g => '[' + g.fn.code + ']\n' + g.items.map(x => '• ' + rbMsT(x.m.name) + ' (' + x.e.d + ' Nov, ' + rbDayN(x.e.d) + ')' + (rbTxtOf(x.r) ? ': ' + rbTxtOf(x.r) : '') + '\n   → ' + rbTags(x.r) + (x.r.esc && x.r.esc.on ? '   [ Acknowledge ]' : '')).join('\n')).join('\n\n');
 }
 /* ── Acknowledge + EOD escalation: SeaTalk preview (tap Acknowledge to see what happens) ── */
-let rbAck = {}, rbAckAs = 'pic', rbPost = {}, rbPostTap = false;   // rbPost: milestones whose date moved after the reminder (subplan approved)
+let rbAck = {}, rbAckAs = 'pic', rbPost = {}, rbPostTap = false, rbPostMode = 'tap';   // rbPostMode: 'tap' = the card stays until someone taps the old Acknowledge, then the button changes to Postponed (solution 2); 'reply' = the card never changes, a late tap gets a reply (solution 1).  // rbPost: milestones whose date moved after the reminder (subplan approved)
 function rbAckTap(i) { if (!rbAck[i]) { rbAck[i] = rbAckAs; rbAckRender(); } }   // anyone in the group can tap; the bot records who
 function rbAckReset() { rbAck = {}; rbPost = {}; rbPostTap = false; rbAckRender(); }
 function rbPostSet() { rbPost[0] = !rbPost[0]; rbPostTap = false; rbAckRender(); }
 function rbPostStale() { rbPostTap = true; rbAckRender(); }
 function rbAckSet(v) { rbAckAs = v; rbAckReset(); }
+function rbPostModeSet(v) { rbPostMode = v; rbPostTap = false; rbAckRender(); }
 function rbAckRender() {
   const el = document.getElementById('rb-ack'); if (!el) return;
   const all = [].concat(...RB_EVENTS.map(rbEventsFor)).filter(x => x.r.esc && x.r.esc.on).sort((a, b) => a.send - b.send || a.lead.time.localeCompare(b.lead.time));
@@ -9998,32 +9997,30 @@ function rbAckRender() {
   const idx = x => items.indexOf(x);
   const hdr = `<div class="st-av">⏰</div><div style="flex:1;"><div class="st-name">TH Milestone Reminder<span class="st-sys">System Account</span></div>`;
   const itemHtml = (x, withDone) => { const i = idx(x);
-    return `<div class="st-item">• <b>${rbMsT(x.m.name)}</b> <span class="st-dim">(${rbPost[i] ? 'was ' : ''}${dayTxt(x)})</span>${rbTxtOf(x.r) ? ': ' + rbEsc2(rbTxtOf(x.r)) : ''}<br><span class="st-dim">→</span> ${tagsOf(x).map(mention).join(' ')}`
-      + (rbPost[i] ? (withDone ? `<div class="st-btn done" style="color:#92400E;border-color:#F59E0B;">Postponed to ${rbDayN(x.e.d + 1)} ${x.e.d + 1} Nov. No need to acknowledge.</div>` : '') : rbAck[i] ? (withDone ? `<div class="st-btn done">✓ Acknowledged by ${by(i)} at ${at}</div>` : '') : `<div class="st-btn" onclick="rbAckTap(${i})">Acknowledge</div>`) + `</div>`; };
+    return `<div class="st-item">• <b>${rbMsT(x.m.name)}</b> <span class="st-dim">(${rbPost[i] && rbPostMode === 'tap' && rbPostTap ? 'was ' : ''}${dayTxt(x)})</span>${rbTxtOf(x.r) ? ': ' + rbEsc2(rbTxtOf(x.r)) : ''}<br><span class="st-dim">→</span> ${tagsOf(x).map(mention).join(' ')}`
+      + (rbPost[i] && (rbPostMode === 'reply' || !rbPostTap) ? `<div class="st-btn" onclick="rbPostStale()">Acknowledge</div>` : rbPost[i] ? (withDone ? `<div class="st-btn done" style="color:#92400E;border-color:#F59E0B;">Postponed to ${rbDayN(x.e.d + 1).slice(0, 3)} ${x.e.d + 1} Nov</div>` : '') : rbAck[i] ? (withDone ? `<div class="st-btn done">✓ Acknowledged by ${by(i)} at ${at}</div>` : '') : `<div class="st-btn" onclick="rbAckTap(${i})">Acknowledge</div>`) + `</div>`; };
   const group = (list, withDone) => rbGroupBy(list).map(g => `<div style="margin-top:8px;"><b>[${g.fn.code}]</b>${g.items.map(x => itemHtml(x, withDone)).join('')}</div>`).join('');
   let h = `<div class="st-chat"><div class="st-sep">${rbDayN(t0.send)} ${t0.send} Nov 2026</div>`;
   // 1. the reminder (grouped by funder)
-  h += `<div class="st-row">${hdr}<div class="st-bub"><b>[Milestone Reminder]</b> Please note the milestones for today and tap Acknowledge on yours:${group(items, true)}<div class="st-ts">${t0.lead.time}</div></div></div></div>`;
+  h += `<div class="st-row">${hdr}<div class="st-bub"><b>[Milestone Reminder]</b> Please tap Acknowledge on yours:${group(items, true)}<div class="st-ts">${t0.lead.time}</div></div></div></div>`;
   // 1b. a subplan is approved after the reminder went out: the bot updates the old card (no Acknowledge button) and cancels its EOD escalation
   items.forEach((x, i) => { if (!rbPost[i]) return;
-    h += `<div class="st-sep">… ${x.fn.code} – ${rbMsT(x.m.name)}: subplan approved, date moves from ${x.e.d} Nov to ${x.e.d + 1} Nov. The bot updates the card above and cancels its EOD escalation …</div>`;
-    if (rbPostTap) h += `<div class="st-row">${hdr}<div class="st-bub">${mention(tagsOf(x)[0])} ${rbMsT(x.m.name)} was moved to ${x.e.d + 1} Nov, no need to acknowledge. A new reminder is sent on ${x.e.d + 1} Nov.<div class="st-ts">${at}</div></div></div></div>`;
-    h += `<div class="st-sep">… ${rbDayN(x.e.d + 1)} ${x.e.d + 1} Nov: the bot sends a new reminder for it, with its own Acknowledge …</div>`; });
-  // 2. the reply after a tap
-  items.forEach((x, i) => { if (rbAck[i] && !rbPost[i]) h += `<div class="st-row">${hdr}<div class="st-bub">${rbAck[i] === 'other' ? `${OTHER} acknowledged on behalf of ${tagsOf(x).map(mention).join(' ')}.` : `${mention(tagsOf(x)[0])} Thank you for acknowledging.`}<br><span class="st-dim">${x.fn.code} – ${rbMsT(x.m.name)} is acknowledged. No more reminders for it today.</span><div class="st-ts">${at}</div></div></div></div>`; });
+    h += `<div class="st-sep">… ${x.fn.code} – ${rbMsT(x.m.name)}: date moved to ${x.e.d + 1} Nov: ${rbPostMode === 'tap' && rbPostTap ? 'card updated on tap' : 'card stays as is'}, EOD escalation cancelled …</div>`;
+    if (rbPostTap && rbPostMode === 'reply') h += `<div class="st-row">${hdr}<div class="st-bub">${mention(tagsOf(x)[0])} ${rbMsT(x.m.name)} moved to ${x.e.d + 1} Nov. No need to acknowledge.<div class="st-ts">${at}</div></div></div></div>`;
+    h += `<div class="st-sep">… ${rbDayN(x.e.d + 1)} ${x.e.d + 1} Nov: new reminder sent …</div>`; });
   // 3. EOD escalation: only what is still open; @all so people who were not tagged see it too
   const open = items.filter((x, i) => !rbAck[i] && !rbPost[i]);
   if (open.length) {
     const tags = [...new Set([].concat(...open.map(tagsOf)))].filter(t => t !== '@all').map(mention).join(' ');
     const t0m = parseInt(esc.time.slice(0, 2), 10) * 60 + parseInt(esc.time.slice(3), 10), t = n => { const m = (t0m + n * esc.every) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-    h += `<div class="st-sep">… nobody has tapped Acknowledge for ${open.length === items.length ? 'these' : 'the rest'} by ${esc.time} SGT …</div>`
-      + `<div class="st-row">${hdr}<div class="st-bub">${tags} ${mention('@all')}<br><b class="st-red">[EOD Escalation] Not acknowledged</b><br>These milestones are still open:${group(open, false)}<div class="st-dim" style="margin-top:8px;">Please acknowledge now. This is sent again every ${rbEveryTxt(esc.every)} until it is acknowledged.</div><div class="st-ts">${esc.time}</div></div></div></div>`
-      + `<div class="st-sep">… ${t(1)}, ${t(2)}, … the same message again, until acknowledged</div>`;
-  } else h += `<div class="st-sep">Everything is acknowledged or postponed: no EOD escalation is sent at ${esc.time} SGT.</div>`;
+    h += `<div class="st-sep">… not acknowledged by ${esc.time} SGT …</div>`
+      + `<div class="st-row">${hdr}<div class="st-bub">${tags} ${mention('@all')}<br><b class="st-red">[EOD Escalation] Not acknowledged</b><br>Still open:${group(open, false)}<div class="st-dim" style="margin-top:8px;">Repeats every ${rbEveryTxt(esc.every)} until acknowledged.</div><div class="st-ts">${esc.time}</div></div></div></div>`
+      + `<div class="st-sep">… ${t(1)}, ${t(2)}, … repeats</div>`;
+  } else h += `<div class="st-sep">All acknowledged: no EOD escalation at ${esc.time} SGT.</div>`;
   h += '</div>';
   el.innerHTML = h;
-  document.getElementById('rb-ack-note').innerHTML = `Sample: config ${t0.r.cfg}, reminded ${rbSendDay(t0.e.d, t0.lead.n)} Nov at ${t0.lead.time} SGT. Click <b>Acknowledge</b> in the chat. Tap as: <select style="font-size:12px;padding:2px 6px;" onchange="rbAckSet(this.value)"><option value="pic"${rbAckAs === 'pic' ? ' selected' : ''}>the tagged PIC</option><option value="other"${rbAckAs === 'other' ? ' selected' : ''}>someone in the group who is not tagged</option></select> <span class="rb-link" onclick="rbAckReset()">Reset</span> · <span class="rb-link" onclick="rbPostSet()">${rbPost[0] ? 'Undo the date change' : 'Simulate: a subplan moves the first milestone to the next day'}</span>${rbPost[0] ? ' · <span class="rb-link" onclick="rbPostStale()">Tap the old Acknowledge before the card updates</span>' : ''}`
-    + `<ul style="margin:8px 0 0 18px;padding:0;line-height:1.7;"><li><b>Tagged PIC:</b> taps Acknowledge on their own milestone. Each line has its own button and shows who is tagged.</li><li><b>Others in the group (not tagged):</b> nothing to do. They see the message but are not asked to act, but any of them can tap on behalf of the PIC.</li><li><b>Cover (PIC on leave or busy):</b> anyone in the group can tap on behalf of the PIC. The bot records who tapped and for whom, and the milestone counts as acknowledged.</li><li><b>Several PICs on one milestone:</b> one tap is enough.</li><li><b>Milestone date changes after the reminder (for example a subplan is approved):</b> the bot updates the old card, so the Acknowledge button is replaced by "Postponed to (new date)", and cancels its EOD escalation. If someone taps the old button just before the update, the bot ignores the tap and replies that the milestone moved. On the new date the bot sends a new reminder with its own Acknowledge. If the card cannot be updated (older than 7 days, or the bot left the group), the bot sends a short "moved" message instead.</li><li><b>Escalation:</b> tags the PICs of what is still open, plus @all, so the rest of the group sees it.</li></ul>`;
+  document.getElementById('rb-ack-note').innerHTML = `Sample: config ${t0.r.cfg}, sent ${rbSendDay(t0.e.d, t0.lead.n)} Nov ${t0.lead.time} SGT. Tap as: <select style="font-size:12px;padding:2px 6px;" onchange="rbAckSet(this.value)"><option value="pic"${rbAckAs === 'pic' ? ' selected' : ''}>tagged PIC</option><option value="other"${rbAckAs === 'other' ? ' selected' : ''}>someone else in the group</option></select> <span class="rb-link" onclick="rbAckReset()">Reset</span> · <span class="rb-link" onclick="rbPostSet()">${rbPost[0] ? 'Undo date change' : 'Simulate: date moves a day'}</span><br>If the date moves: <select style="font-size:12px;padding:2px 6px;" onchange="rbPostModeSet(this.value)"><option value="reply"${rbPostMode === 'reply' ? ' selected' : ''}>Solution 1: card cannot change, a late tap gets a reply</option><option value="tap"${rbPostMode === 'tap' ? ' selected' : ''}>Solution 2: a tap on the old button changes it to Postponed</option></select>${rbPost[0] ? ' · <span class="rb-link" onclick="rbPostStale()">Tap the old button</span>' : ''}`
+    + `<ul style="margin:8px 0 0 18px;padding:0;line-height:1.7;"><li><b>Tap:</b> the tagged PIC, or anyone in the group on their behalf. The button on the reminder changes to "Acknowledged by (name) at (time)". No separate reply. One tap is enough.</li><li><b>Date moves:</b> the EOD escalation for the old date is cancelled and a new reminder goes out on the new date. The old card stays as it is until someone taps its Acknowledge. <b>Solution 1</b> (the button cannot change): the bot replies \"(Milestone) moved to (new date). No need to acknowledge.\" <b>Solution 2</b>: the bot changes that button to \"Postponed to (new date)\".</li><li><b>EOD escalation:</b> tags the PICs still open, plus @all.</li></ul>`;
 }
 /* ── Rules Library: Milestone Lead Time Rules ── */
 let rbLibEdit = null;
