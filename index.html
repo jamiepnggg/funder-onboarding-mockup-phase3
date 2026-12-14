@@ -9976,13 +9976,12 @@ function rbGrp(list) {
   return rbGroupBy(list).map(g => '[' + g.fn.code + ']\n' + g.items.map(x => '• ' + rbMsT(x.m.name) + ' (' + x.e.d + ' Nov, ' + rbDayN(x.e.d) + ')' + (rbTxtOf(x.r) ? ': ' + rbTxtOf(x.r) : '') + '\n   → ' + rbTags(x.r) + (x.r.esc && x.r.esc.on ? '   [ Acknowledge ]' : '')).join('\n')).join('\n\n');
 }
 /* ── Acknowledge + EOD escalation: SeaTalk preview (tap Acknowledge to see what happens) ── */
-let rbAck = {}, rbAckAs = 'pic', rbPost = {}, rbPostTap = false, rbPostMode = 'tap';   // rbPostMode: 'tap' = the card stays until someone taps the old Acknowledge, then the button changes to Postponed (solution 2); 'reply' = the card never changes, a late tap gets a reply (solution 1).  // rbPost: milestones whose date moved after the reminder (subplan approved)
+let rbAck = {}, rbAckAs = 'pic', rbPost = {}, rbPostTap = false;   // rbPost: milestones whose date moved after the reminder (subplan approved). The old card stays until someone taps its Acknowledge (rbPostTap), then the button changes to Postponed.
 function rbAckTap(i) { if (!rbAck[i]) { rbAck[i] = rbAckAs; rbAckRender(); } }   // anyone in the group can tap; the bot records who
 function rbAckReset() { rbAck = {}; rbPost = {}; rbPostTap = false; rbAckRender(); }
 function rbPostSet() { rbPost[0] = !rbPost[0]; rbPostTap = false; rbAckRender(); }
 function rbPostStale() { rbPostTap = true; rbAckRender(); }
 function rbAckSet(v) { rbAckAs = v; rbAckReset(); }
-function rbPostModeSet(v) { rbPostMode = v; rbPostTap = false; rbAckRender(); }
 function rbAckRender() {
   const el = document.getElementById('rb-ack'); if (!el) return;
   const all = [].concat(...RB_EVENTS.map(rbEventsFor)).filter(x => x.r.esc && x.r.esc.on).sort((a, b) => a.send - b.send || a.lead.time.localeCompare(b.lead.time));
@@ -9997,16 +9996,15 @@ function rbAckRender() {
   const idx = x => items.indexOf(x);
   const hdr = `<div class="st-av">⏰</div><div style="flex:1;"><div class="st-name">TH Milestone Reminder<span class="st-sys">System Account</span></div>`;
   const itemHtml = (x, withDone) => { const i = idx(x);
-    return `<div class="st-item">• <b>${rbMsT(x.m.name)}</b> <span class="st-dim">(${rbPost[i] && rbPostMode === 'tap' && rbPostTap ? 'was ' : ''}${dayTxt(x)})</span>${rbTxtOf(x.r) ? ': ' + rbEsc2(rbTxtOf(x.r)) : ''}<br><span class="st-dim">→</span> ${tagsOf(x).map(mention).join(' ')}`
-      + (rbPost[i] && (rbPostMode === 'reply' || !rbPostTap) ? `<div class="st-btn" onclick="rbPostStale()">Acknowledge</div>` : rbPost[i] ? (withDone ? `<div class="st-btn done" style="color:#92400E;border-color:#F59E0B;">Postponed to ${rbDayN(x.e.d + 1).slice(0, 3)} ${x.e.d + 1} Nov</div>` : '') : rbAck[i] ? (withDone ? `<div class="st-btn done">✓ Acknowledged by ${by(i)} at ${at}</div>` : '') : `<div class="st-btn" onclick="rbAckTap(${i})">Acknowledge</div>`) + `</div>`; };
+    return `<div class="st-item">• <b>${rbMsT(x.m.name)}</b> <span class="st-dim">(${rbPost[i] && rbPostTap ? 'was ' : ''}${dayTxt(x)})</span>${rbTxtOf(x.r) ? ': ' + rbEsc2(rbTxtOf(x.r)) : ''}<br><span class="st-dim">→</span> ${tagsOf(x).map(mention).join(' ')}`
+      + (rbPost[i] && !rbPostTap ? `<div class="st-btn" onclick="rbPostStale()">Acknowledge</div>` : rbPost[i] ? (withDone ? `<div class="st-btn done" style="color:#92400E;border-color:#F59E0B;">Postponed to ${rbDayN(x.e.d + 1).slice(0, 3)} ${x.e.d + 1} Nov</div>` : '') : rbAck[i] ? (withDone ? `<div class="st-btn done">✓ Acknowledged by ${by(i)} at ${at}</div>` : '') : `<div class="st-btn" onclick="rbAckTap(${i})">Acknowledge</div>`) + `</div>`; };
   const group = (list, withDone) => rbGroupBy(list).map(g => `<div style="margin-top:8px;"><b>[${g.fn.code}]</b>${g.items.map(x => itemHtml(x, withDone)).join('')}</div>`).join('');
   let h = `<div class="st-chat"><div class="st-sep">${rbDayN(t0.send)} ${t0.send} Nov 2026</div>`;
   // 1. the reminder (grouped by funder)
   h += `<div class="st-row">${hdr}<div class="st-bub"><b>[Milestone Reminder]</b> Please tap Acknowledge on yours:${group(items, true)}<div class="st-ts">${t0.lead.time}</div></div></div></div>`;
   // 1b. a subplan is approved after the reminder went out: the bot updates the old card (no Acknowledge button) and cancels its EOD escalation
   items.forEach((x, i) => { if (!rbPost[i]) return;
-    h += `<div class="st-sep">… ${x.fn.code} – ${rbMsT(x.m.name)}: date moved to ${x.e.d + 1} Nov: ${rbPostMode === 'tap' && rbPostTap ? 'card updated on tap' : 'card stays as is'}, EOD escalation cancelled …</div>`;
-    if (rbPostTap && rbPostMode === 'reply') h += `<div class="st-row">${hdr}<div class="st-bub">${mention(tagsOf(x)[0])} ${rbMsT(x.m.name)} moved to ${x.e.d + 1} Nov. No need to acknowledge.<div class="st-ts">${at}</div></div></div></div>`;
+    h += `<div class="st-sep">… ${x.fn.code} – ${rbMsT(x.m.name)}: date moved to ${x.e.d + 1} Nov: ${rbPostTap ? 'card updated on tap' : 'card stays as is'}, EOD escalation cancelled …</div>`;
     h += `<div class="st-sep">… ${rbDayN(x.e.d + 1)} ${x.e.d + 1} Nov: new reminder sent …</div>`; });
   // 3. EOD escalation: only what is still open; @all so people who were not tagged see it too
   const open = items.filter((x, i) => !rbAck[i] && !rbPost[i]);
@@ -10019,8 +10017,8 @@ function rbAckRender() {
   } else h += `<div class="st-sep">All acknowledged: no EOD escalation at ${esc.time} SGT.</div>`;
   h += '</div>';
   el.innerHTML = h;
-  document.getElementById('rb-ack-note').innerHTML = `Sample: config ${t0.r.cfg}, sent ${rbSendDay(t0.e.d, t0.lead.n)} Nov ${t0.lead.time} SGT. Tap as: <select style="font-size:12px;padding:2px 6px;" onchange="rbAckSet(this.value)"><option value="pic"${rbAckAs === 'pic' ? ' selected' : ''}>tagged PIC</option><option value="other"${rbAckAs === 'other' ? ' selected' : ''}>someone else in the group</option></select> <span class="rb-link" onclick="rbAckReset()">Reset</span> · <span class="rb-link" onclick="rbPostSet()">${rbPost[0] ? 'Undo date change' : 'Simulate: date moves a day'}</span><br>If the date moves: <select style="font-size:12px;padding:2px 6px;" onchange="rbPostModeSet(this.value)"><option value="reply"${rbPostMode === 'reply' ? ' selected' : ''}>Solution 1: card cannot change, a late tap gets a reply</option><option value="tap"${rbPostMode === 'tap' ? ' selected' : ''}>Solution 2: a tap on the old button changes it to Postponed</option></select>${rbPost[0] ? ' · <span class="rb-link" onclick="rbPostStale()">Tap the old button</span>' : ''}`
-    + `<ul style="margin:8px 0 0 18px;padding:0;line-height:1.7;"><li><b>Tap:</b> the tagged PIC, or anyone in the group on their behalf. The button on the reminder changes to "Acknowledged by (name) at (time)". No separate reply. One tap is enough.</li><li><b>Date moves:</b> the EOD escalation for the old date is cancelled and a new reminder goes out on the new date. The old card stays as it is until someone taps its Acknowledge. <b>Solution 1</b> (the button cannot change): the bot replies \"(Milestone) moved to (new date). No need to acknowledge.\" <b>Solution 2</b>: the bot changes that button to \"Postponed to (new date)\".</li><li><b>EOD escalation:</b> tags the PICs still open, plus @all.</li></ul>`;
+  document.getElementById('rb-ack-note').innerHTML = `Sample: config ${t0.r.cfg}, sent ${rbSendDay(t0.e.d, t0.lead.n)} Nov ${t0.lead.time} SGT. Tap as: <select style="font-size:12px;padding:2px 6px;" onchange="rbAckSet(this.value)"><option value="pic"${rbAckAs === 'pic' ? ' selected' : ''}>tagged PIC</option><option value="other"${rbAckAs === 'other' ? ' selected' : ''}>someone else in the group</option></select> <span class="rb-link" onclick="rbAckReset()">Reset</span> · <span class="rb-link" onclick="rbPostSet()">${rbPost[0] ? 'Undo date change' : 'Simulate: date moves a day'}</span>${rbPost[0] ? ' · <span class="rb-link" onclick="rbPostStale()">Tap the old button</span>' : ''}`
+    + `<ul style="margin:8px 0 0 18px;padding:0;line-height:1.7;"><li><b>Tap:</b> the tagged PIC, or anyone in the group on their behalf. The button on the reminder changes to "Acknowledged by (name) at (time)". No separate reply. One tap is enough.</li><li><b>Date moves:</b> the EOD escalation for the old date is cancelled and a new reminder goes out on the new date. The old card stays as it is until someone taps its Acknowledge. Then the bot changes that button to \"Postponed to (new date)\".</li><li><b>EOD escalation:</b> tags the PICs still open, plus @all.</li></ul>`;
 }
 /* ── Rules Library: Milestone Lead Time Rules ── */
 let rbLibEdit = null;
