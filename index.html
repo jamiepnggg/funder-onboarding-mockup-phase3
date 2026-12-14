@@ -9548,7 +9548,7 @@ function ifApplyPrefill(d) {
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Funders <span class="req">*</span></label><div class="rb-ms-wrap" id="rb-fd-wrap"><div class="rb-ms-box" id="rb-fd-box" onclick="rbFdShow(true)" style="cursor:pointer;"><span id="rb-fd-chips" style="display:contents;"></span><span style="flex:1;"></span><span style="color:#6B7280;font-size:12px;">▾</span></div><div class="rb-ms-dd rb-fd-dd" id="rb-fd-dd"></div></div><div class="form-hint" style="margin-top:4px;">All funders are selected by default, which applies the config to every funder in the flow. Pick specific funders to limit it. At least one funder must stay selected.</div></div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Daily Reminders <span class="req">*</span></label><div id="rb-f-leads" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div>
           <div class="form-hint" style="margin-top:6px;">Lead times come from the Rules Library. Tick several to send more than one reminder, for example the day before and on the day. Need another? <span class="rb-link" onclick="rbClose();rbTab('rules');rbOpenLib(undefined, 'lead')">Add a lead time in the Rules Library</span></div></div>
-        <div class="form-group" style="margin-bottom:4px;"><label class="form-label">EOD Escalation <span class="req">*</span></label><div id="rb-f-escr" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div></div>
+        <div class="form-group" style="margin-bottom:4px;"><label class="form-label">EOD Escalation</label><label style="display:flex;gap:6px;align-items:center;cursor:pointer;font-size:13px;color:#374151;"><input type="checkbox" id="rb-f-escon" onchange="rbEscTog()"> Send EOD escalation</label><div class="form-hint" style="margin-top:4px;">If not ticked, no escalation is sent. The reminder still has its Acknowledge button.</div><div id="rb-f-escr" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;margin-top:8px;"></div></div>
       </div>
 
       <div id="rb-f-err" style="color:#DC2626;font-size:12px;margin-top:10px;"></div>
@@ -9894,10 +9894,12 @@ function rbCfgOpen(kind, i) {
   const esc = grp.length ? grp[0].esc : { on: true, rid: 2 };
   const escSel = RB_ESCS.some(e => e.id === esc.rid) ? esc.rid : RB_ESCS[0].id;
   g('rb-f-escr').innerHTML = RB_ESCS.slice().sort((a, b) => a.time.localeCompare(b.time)).map(e => `<label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="radio" name="rb-f-esc" value="${e.id}"${e.id === escSel ? ' checked' : ''}> ${e.time} · every ${rbEveryTxt(e.every)}</label>`).join('');
+  g('rb-f-escon').checked = !!esc.on; rbEscTog();
     rbCfgTE();
   g('rb-modal').classList.add('open');
 }
 function rbClose() { document.getElementById('rb-modal').classList.remove('open'); }
+function rbEscTog() { document.getElementById('rb-f-escr').style.display = document.getElementById('rb-f-escon').checked ? 'flex' : 'none'; }
 function rbSave() {
   const g = id => document.getElementById(id), v = id => g(id).value, err = t => { g('rb-f-err').textContent = t; };
   const te = v('rb-c-te');
@@ -9911,9 +9913,10 @@ function rbSave() {
   const sel = rbMsSel.slice();
   const dups = sel.filter(k => RB_RULES.some(r => r.flow === flow && r.ms === k && r.cfg !== rbEdit));
   if (dups.length) return err('This flow already has a config for: ' + dups.map(k => rbMs(k).name).join(', ') + '. Untick them, or edit those configs instead.');
-  const escPick = document.querySelector('input[name="rb-f-esc"]:checked'), escRule = escPick && RB_ESCS.find(e => e.id === parseInt(escPick.value, 10));
-  if (!escRule) return err('Select an EOD escalation rule. Add one in the Rules Library if the list is empty.');
-  const base = { flow: flow, funders: picked.length === rbFundersOf(flow).length ? [] : picked, leads: leads, on: true, esc: { on: true, rid: escRule.id, time: escRule.time, every: escRule.every } };
+  const escOn = document.getElementById('rb-f-escon').checked;
+  const escPick = document.querySelector('input[name="rb-f-esc"]:checked'), escRule = escOn ? (escPick && RB_ESCS.find(e => e.id === parseInt(escPick.value, 10))) : null;
+  if (escOn && !escRule) return err('Select an EOD escalation rule. Add one in the Rules Library if the list is empty.');
+  const base = { flow: flow, funders: picked.length === rbFundersOf(flow).length ? [] : picked, leads: leads, on: true, esc: escRule ? { on: true, rid: escRule.id, time: escRule.time, every: escRule.every } : { on: false } };
   const cfg = rbEdit !== null ? rbEdit : rbNextCfg();
   if (rbEdit !== null) RB_RULES = RB_RULES.filter(r => r.cfg !== rbEdit);
   sel.forEach(k => RB_RULES.push(Object.assign({ id: Math.max(0, ...RB_RULES.map(r => r.id)) + 1, cfg: cfg, ms: k }, base)));
@@ -9984,11 +9987,12 @@ function rbPostStale() { rbPostTap = true; rbAckRender(); }
 function rbAckSet(v) { rbAckAs = v; rbAckReset(); }
 function rbAckRender() {
   const el = document.getElementById('rb-ack'); if (!el) return;
-  const all = [].concat(...RB_EVENTS.map(rbEventsFor)).filter(x => x.r.esc && x.r.esc.on).sort((a, b) => a.send - b.send || a.lead.time.localeCompare(b.lead.time));
+  const all = [].concat(...RB_EVENTS.map(rbEventsFor)).sort((a, b) => a.send - b.send || a.lead.time.localeCompare(b.lead.time));
   if (!all.length) { el.innerHTML = '<div class="rb-msg">No Milestone Reminder config yet. Add one in Notif Config.</div>'; document.getElementById('rb-ack-note').textContent = ''; return; }
-  const pool = all.filter(x => x.send === x.e.d).length ? all.filter(x => x.send === x.e.d) : all;   // a same-day reminder is the sample
-  const t0 = pool[0], items = pool.filter(x => x.send === t0.send && x.lead.time === t0.lead.time && x.r.esc.time === t0.r.esc.time).slice(0, 3);
-  const esc = t0.r.esc, mention = t => `<span class="st-m">${t}</span>`, tagsOf = x => rbTags(x.r).split(' ');
+  const pick0 = all.some(x => x.r.esc && x.r.esc.on) ? all.filter(x => x.r.esc && x.r.esc.on) : all;   // prefer a config that has the escalation ticked
+  const pool = pick0.filter(x => x.send === x.e.d).length ? pick0.filter(x => x.send === x.e.d) : pick0;   // a same-day reminder is the sample
+  const t0 = pool[0], items = pool.filter(x => x.send === t0.send && x.lead.time === t0.lead.time && !!(x.r.esc && x.r.esc.on) === !!(t0.r.esc && t0.r.esc.on) && (x.r.esc || {}).time === (t0.r.esc || {}).time).slice(0, 3);
+  const esc = t0.r.esc || { on: false }, mention = t => `<span class="st-m">${t}</span>`, tagsOf = x => rbTags(x.r).split(' ');
   const dayTxt = x => x.send === x.e.d ? 'today' : rbDayN(x.e.d) + ' ' + x.e.d + ' Nov';
   const at = (() => { const m = parseInt(t0.lead.time.slice(0, 2), 10) * 60 + parseInt(t0.lead.time.slice(3), 10) + 12; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); })();   // the tap comes 12 minutes after the reminder
   const OTHER = 'Sam Lee';
@@ -10004,11 +10008,12 @@ function rbAckRender() {
   h += `<div class="st-row">${hdr}<div class="st-bub"><b>[Milestone Reminder]</b> Please tap Acknowledge on yours:${group(items, true)}<div class="st-ts">${t0.lead.time}</div></div></div></div>`;
   // 1b. a subplan is approved after the reminder went out: the bot updates the old card (no Acknowledge button) and cancels its EOD escalation
   items.forEach((x, i) => { if (!rbPost[i]) return;
-    h += `<div class="st-sep">… ${x.fn.code} – ${rbMsT(x.m.name)}: date moved to ${x.e.d + 1} Nov: ${rbPostTap ? 'card updated on tap' : 'card stays as is'}, EOD escalation cancelled …</div>`;
+    h += `<div class="st-sep">… ${x.fn.code} – ${rbMsT(x.m.name)}: date moved to ${x.e.d + 1} Nov: ${rbPostTap ? 'card updated on tap' : 'card stays as is'}, ${esc.on ? 'EOD escalation cancelled' : 'no EOD escalation to cancel'} …</div>`;
     h += `<div class="st-sep">… ${rbDayN(x.e.d + 1)} ${x.e.d + 1} Nov: new reminder sent …</div>`; });
-  // 3. EOD escalation: only what is still open; @all so people who were not tagged see it too
+  // 3. EOD escalation: only what is still open; @all so people who were not tagged see it too. Optional per config.
   const open = items.filter((x, i) => !rbAck[i] && !rbPost[i]);
-  if (open.length) {
+  if (!esc.on) h += `<div class="st-sep">EOD escalation is not ticked in this config: nothing is sent after the reminder.</div>`;
+  else if (open.length) {
     const tags = [...new Set([].concat(...open.map(tagsOf)))].filter(t => t !== '@all').map(mention).join(' ');
     const t0m = parseInt(esc.time.slice(0, 2), 10) * 60 + parseInt(esc.time.slice(3), 10), t = n => { const m = (t0m + n * esc.every) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
     h += `<div class="st-sep">… not acknowledged by ${esc.time} SGT …</div>`
@@ -10018,7 +10023,7 @@ function rbAckRender() {
   h += '</div>';
   el.innerHTML = h;
   document.getElementById('rb-ack-note').innerHTML = `Sample: config ${t0.r.cfg}, sent ${rbSendDay(t0.e.d, t0.lead.n)} Nov ${t0.lead.time} SGT. Tap as: <select style="font-size:12px;padding:2px 6px;" onchange="rbAckSet(this.value)"><option value="pic"${rbAckAs === 'pic' ? ' selected' : ''}>tagged PIC</option><option value="other"${rbAckAs === 'other' ? ' selected' : ''}>someone else in the group</option></select> <span class="rb-link" onclick="rbAckReset()">Reset</span> · <span class="rb-link" onclick="rbPostSet()">${rbPost[0] ? 'Undo date change' : 'Simulate: date moves a day'}</span>${rbPost[0] ? ' · <span class="rb-link" onclick="rbPostStale()">Tap the old button</span>' : ''}`
-    + `<ul style="margin:8px 0 0 18px;padding:0;line-height:1.7;"><li><b>Tap:</b> the tagged PIC, or anyone in the group on their behalf. The button on the reminder changes to "Acknowledged by (name) at (time)". No separate reply. One tap is enough.</li><li><b>Date moves:</b> the EOD escalation for the old date is cancelled and a new reminder goes out on the new date. The old card stays as it is until someone taps its Acknowledge. Then the bot changes that button to \"Postponed to (new date)\".</li><li><b>EOD escalation:</b> tags the PICs still open, plus @all.</li></ul>`;
+    + `<ul style="margin:8px 0 0 18px;padding:0;line-height:1.7;"><li><b>Tap:</b> the tagged PIC, or anyone in the group on their behalf. The button on the reminder changes to "Acknowledged by (name) at (time)". No separate reply. One tap is enough.</li><li><b>Date moves:</b> the EOD escalation for the old date is cancelled and a new reminder goes out on the new date. The old card stays as it is until someone taps its Acknowledge. Then the bot changes that button to \"Postponed to (new date)\".</li><li><b>EOD escalation:</b> optional, ticked per config. If ticked, it tags the PICs still open, plus @all. If not ticked, nothing is sent.</li></ul>`;
 }
 /* ── Rules Library: Milestone Lead Time Rules ── */
 let rbLibEdit = null;
