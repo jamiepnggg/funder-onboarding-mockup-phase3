@@ -9503,15 +9503,9 @@ function ifApplyPrefill(d) {
           <div class="rb-pane active" id="rb-pane-notif">
             <div style="display:flex;align-items:center;justify-content:space-between;">
               <div><div class="rb-h">Notif Config <span style="font-size:12px;font-weight:400;color:#6B7280;">· pending approval tickets and milestones</span></div><div class="rb-sub" style="margin:2px 0 0;">The weekly milestone digest needs no config: every Monday at 09:30 SGT it lists all milestones of that week on SeaTalk.</div></div>
-              <div><button class="btn-outline-sm" style="padding:7px 14px;font-size:12.5px;margin-right:8px;" onclick="rbPreviewOpen()">Preview milestone messages</button><button class="btn-primary-lg" style="padding:7px 16px;font-size:12.5px;" onclick="rbCfgOpen()">+ Add Config</button></div>
+              <div><button class="btn-outline-sm" style="padding:7px 14px;font-size:12.5px;margin-right:8px;" onclick="rbPreviewOpen()">Preview this week's milestones</button><button class="btn-outline-sm" style="padding:7px 14px;font-size:12.5px;margin-right:8px;" onclick="rbMsgOpen()">Preview SeaTalk messages</button><button class="btn-primary-lg" style="padding:7px 16px;font-size:12.5px;" onclick="rbCfgOpen()">+ Add Config</button></div>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;margin:10px 0 12px;font-size:12.5px;color:#374151;">
-              <span>Target Event</span>
-              <select class="form-select" id="rb-flt-te" style="width:210px;padding:6px 10px;" onchange="rbTE=this.value;rbRenderRules()"><option value="all">All</option><option value="pa">Pending Approval</option><option value="mr">Milestone Reminder</option></select>
-              <span style="margin-left:8px;">Ops flow</span>
-              <select class="form-select" id="rb-flt-fl" style="width:170px;padding:6px 10px;" onchange="rbFlowF=this.value;rbRenderRules()"><option value="all">All</option></select>
-              <span class="rb-meta" id="rb-flt-note" style="margin:0 0 0 6px;"></span>
-            </div>
+            <div style="height:12px;"></div>
             <table class="rb-tbl" style="margin-bottom:22px;"><thead><tr><th style="width:80px;">Config ID</th><th>Modules</th><th>Daily Reminders</th><th>EOD Escalation</th><th>Target Event</th><th style="width:110px;">Action</th></tr></thead><tbody id="rb-cfg-body"></tbody></table>
           </div>
         </div>
@@ -9539,16 +9533,16 @@ function ifApplyPrefill(d) {
       <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Config ID</label><input class="form-input" id="rb-c-id" readonly style="background:#F3F4F6;color:#6B7280;" /></div>
       <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Target Event <span class="req">*</span></label><select class="form-select" id="rb-c-te" style="width:100%;" onchange="rbCfgTE()"><option value="pa">Pending Approval</option><option value="mr">Milestone Reminder</option></select></div>
 
-      <div id="rb-sec-pa"><div class="form-hint">Unchanged from today: pick the Operation Modules, the Daily Reminders and the EOD Escalation Interval for pending approval tickets.</div></div>
+      <div id="rb-sec-pa"></div>
 
       <div id="rb-sec-mr">
-        <div class="form-hint" style="margin:-4px 0 12px;">Reminds DE, BE or ops of a saved milestone of a funder (ABS Plan or Life cycle), and replaces the weekly schedule email. It is only sent for Ready and Live funders. A Life cycle milestone is skipped for a funder whose date is not filled in.</div>
-        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Ops flow <span class="req">*</span></label><select class="form-select" id="rb-c-flow" style="width:100%;" onchange="rbCfgFlow()"></select><div class="form-hint" style="margin-top:4px;">Each ops flow has its own funders and its own revolving milestones. Monthly milestones exist only in Flow B.</div></div>
-        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Milestone <span class="req">*</span></label><div class="rb-ms-wrap"><div class="rb-ms-box" id="rb-ms-box" onclick="document.getElementById('rb-ms-q').focus()"><span id="rb-ms-chips" style="display:contents;"></span><input id="rb-ms-q" placeholder="Select milestones" autocomplete="off" onfocus="rbMsShow(true)" oninput="rbMsRender()" /></div><div class="rb-ms-dd" id="rb-ms-dd"></div></div><div class="form-hint" id="rb-f-hint" style="margin-top:4px;"></div></div>
-        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Funders <span class="req">*</span></label><div class="rb-ms-wrap" id="rb-fd-wrap"><div class="rb-ms-box" id="rb-fd-box" onclick="rbFdShow(true)" style="cursor:pointer;"><span id="rb-fd-chips" style="display:contents;"></span><span style="flex:1;"></span><span style="color:#6B7280;font-size:12px;">▾</span></div><div class="rb-ms-dd rb-fd-dd" id="rb-fd-dd"></div></div><div class="form-hint" style="margin-top:4px;">All funders are selected by default, which applies the config to every funder in the flow. Pick specific funders to limit it. At least one funder must stay selected.</div></div>
+        
+        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Ops flow <span class="req">*</span></label><select class="form-select" id="rb-c-flow" style="width:100%;" onchange="rbCfgFlow()"></select></div>
+        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Milestone <span class="req">*</span></label><div class="rb-ms-wrap"><div class="rb-ms-box" id="rb-ms-box" onclick="document.getElementById('rb-ms-q').focus()"><span id="rb-ms-chips" style="display:contents;"></span><input id="rb-ms-q" placeholder="Select milestones" autocomplete="off" onfocus="rbMsShow(true)" oninput="rbMsRender()" /></div><div class="rb-ms-dd" id="rb-ms-dd"></div></div></div>
+        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Funders <span class="req">*</span></label><div class="rb-ms-wrap" id="rb-fd-wrap"><div class="rb-ms-box" id="rb-fd-box" onclick="rbFdShow(true)" style="cursor:pointer;"><span id="rb-fd-chips" style="display:contents;"></span><span style="flex:1;"></span><span style="color:#6B7280;font-size:12px;">▾</span></div><div class="rb-ms-dd rb-fd-dd" id="rb-fd-dd"></div></div></div>
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Daily Reminders <span class="req">*</span></label><div id="rb-f-leads" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div>
-          <div class="form-hint" style="margin-top:6px;">Lead times come from the Rules Library. Tick several to send more than one reminder, for example the day before and on the day. Need another? <span class="rb-link" onclick="rbClose();rbTab('rules');rbOpenLib(undefined, 'lead')">Add a lead time in the Rules Library</span></div></div>
-        <div class="form-group" style="margin-bottom:4px;"><label class="form-label">EOD Escalation</label><div id="rb-f-escr" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div><div class="form-hint" style="margin-top:6px;">Optional. Pick one, or leave empty to send no escalation. The reminder still has its Acknowledge button.</div></div>
+          </div>
+        <div class="form-group" style="margin-bottom:4px;"><label class="form-label">EOD Escalation</label><div id="rb-f-escr" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div></div>
       </div>
 
       <div id="rb-f-err" style="color:#DC2626;font-size:12px;margin-top:10px;"></div>
@@ -9558,22 +9552,30 @@ function ifApplyPrefill(d) {
 </div>
 <div class="modal-overlay" id="rb-prev-modal">
   <div class="modal" style="width:1060px;max-width:96vw;">
-    <div class="modal-header"><span class="modal-title">Preview · TH · 16 to 22 Nov 2026</span><button class="modal-close" onclick="document.getElementById('rb-prev-modal').classList.remove('open')">✕</button></div>
+    <div class="modal-header"><span class="modal-title">This week's milestones · TH · 16 to 22 Nov 2026</span><button class="modal-close" onclick="document.getElementById('rb-prev-modal').classList.remove('open')">✕</button></div>
     <div class="modal-body" style="padding:12px 24px 18px;max-height:76vh;overflow-y:auto;">
-      <div class="rb-sub">What the weekly digest (fixed) and the Milestone Reminder configs would send this week. Every funder in the region goes into the same message, whatever its ops flow (A, B or C). Red marks an initial milestone of a new funder or drawdown, with an earlier SLA and extra support. A daily reminder that lands on the same day at the same time goes out as one message, even for different funders or different milestones. A different time is a separate message.</div>
-      <div id="rb-dg-line" style="font-size:12.5px;color:#374151;margin-bottom:10px;"></div>
+      <div class="rb-sub">The milestones of every funder in the region this week, whatever its ops flow (A, B or C). Red marks an initial milestone of a new funder or drawdown, with an earlier SLA and extra support. For this portal only, SeaTalk cannot show a calendar.</div>
       <div id="rb-fbar" style="margin-bottom:12px;"></div>
-      <div style="font-size:12px;font-weight:600;color:#374151;margin:2px 0 6px;">Weekly digest · calendar preview <span style="font-weight:400;color:#6B7280;">(for this portal only, SeaTalk cannot show a calendar. Click a day to see its daily reminder.)</span></div>
       <div class="rb-cal" id="rb-cal"></div>
-      <div style="font-size:12px;font-weight:600;color:#374151;margin:18px 0 6px;">Weekly digest · the text message sent on SeaTalk</div>
-      <div class="rb-msg" id="rb-dgmsg"></div>
-      <div style="font-size:12px;font-weight:600;color:#374151;margin:16px 0 6px;" id="rb-msg-title"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;" onclick="document.getElementById('rb-prev-modal').classList.remove('open')">Close</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="rb-msg-modal">
+  <div class="modal" style="width:860px;max-width:96vw;">
+    <div class="modal-header"><span class="modal-title">SeaTalk messages · TH · 16 to 22 Nov 2026</span><button class="modal-close" onclick="document.getElementById('rb-msg-modal').classList.remove('open')">✕</button></div>
+    <div class="modal-body" style="padding:12px 24px 18px;max-height:76vh;overflow-y:auto;">
+      <div class="rb-sub">What the weekly digest (fixed) and the Milestone Reminder configs would send this week. A daily reminder that lands on the same day at the same time goes out as one message, even for different funders or different milestones. A different time is a separate message.</div>
+      <div id="rb-fbar2" style="margin-bottom:12px;"></div>
+      <div id="rb-dg-line" style="font-size:12.5px;color:#374151;margin-bottom:8px;"></div>
+      <div id="rb-dgchat"></div>
+      <div style="display:flex;align-items:center;gap:10px;margin:18px 0 6px;"><span style="font-size:12px;font-weight:600;color:#374151;" id="rb-msg-title"></span><select class="form-select" id="rb-day-sel" style="width:130px;padding:4px 8px;font-size:12px;" onchange="rbSel=parseInt(this.value,10);rbPreview()"></select></div>
       <div class="rb-msg" id="rb-msg"></div>
       <div style="font-size:12px;font-weight:600;color:#374151;margin:22px 0 4px;">Acknowledge and EOD escalation · what the PIC sees on SeaTalk</div>
       <div class="rb-sub" id="rb-ack-note" style="margin-bottom:8px;"></div>
       <div id="rb-ack"></div>
     </div>
-    <div class="modal-footer"><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;" onclick="document.getElementById('rb-prev-modal').classList.remove('open')">Close</button></div>
+    <div class="modal-footer"><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;" onclick="document.getElementById('rb-msg-modal').classList.remove('open')">Close</button></div>
   </div>
 </div>
 <script>
@@ -9755,8 +9757,6 @@ const RB_PA = [   // existing configs (pending approval tickets), unchanged
 const rbFlowShort = k => 'Flow ' + rbFlowLetter(k) + ' · ' + RB_FLOWS.find(f => f.k === k).name.split('· ')[1];
 function rbRenderRules() {
   const g = id => document.getElementById(id);
-  g('rb-flt-fl').innerHTML = '<option value="all">All</option>' + RB_FLOWS.map(f => `<option value="${f.k}">${f.name}</option>`).join('');
-  g('rb-flt-fl').value = rbFlowF; g('rb-flt-te').value = rbTE;
   const rows = [];
   const showPA = (rbTE === 'all' || rbTE === 'pa') && rbFlowF === 'all';
   if (showPA) RB_PA.forEach(p => rows.push({ cfg: p.cfg, html: `<tr><td>${p.cfg}</td><td>${p.mods.map(m => `<span class="rb-chip">${m}</span>`).join('')}</td><td>${p.daily}</td><td>-</td><td>Pending Approval</td><td style="white-space:nowrap;"><span class="rb-link">Edit</span><span class="rb-link del">Delete</span></td></tr>` }));
@@ -9774,20 +9774,15 @@ function rbRenderRules() {
     });
   }
   rows.sort((a, b) => a.cfg - b.cfg);
-  g('rb-cfg-body').innerHTML = rows.map(r => r.html).join('') || '<tr><td colspan="6" style="color:#9CA3AF;text-align:center;padding:18px;">No config for this filter. Use + Add Config.</td></tr>';
-  g('rb-flt-note').textContent = rbFlowF !== 'all' ? 'Pending approval configs are not tied to an ops flow, so they are hidden here.' : '';
+  g('rb-cfg-body').innerHTML = rows.map(r => r.html).join('') || '<tr><td colspan="6" style="color:#9CA3AF;text-align:center;padding:18px;">No config yet. Use + Add Config.</td></tr>';
 }
 function rbDelete(c) { RB_RULES = RB_RULES.filter(r => r.cfg !== c); rbRenderRules(); rbPreview(); rbToast('✓ Config deleted'); }
 function rbFilt(k) { rbFilter = rbFilter.includes(k) ? rbFilter.filter(x => x !== k) : rbFilter.concat(k); rbPreview(); }
 function rbPreviewOpen() { rbPreview(); document.getElementById('rb-prev-modal').classList.add('open'); }
+function rbMsgOpen() { rbPreview(); document.getElementById('rb-msg-modal').classList.add('open'); }
 const rbEsc2 = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 /* Default message per milestone: read-only, shown under each milestone in the picker (one text for every config) */
-function rbModalHint() {
-  const el = document.getElementById('rb-f-hint'), n = rbMsSel.length;
-  rbTagInfo();
-  if (!n) { el.textContent = 'Pick one or more. Several milestones share one config, with the same funders and reminders.'; return; }
-  el.textContent = 'Sent for Ready and Live funders only. A Life cycle milestone is skipped for a funder whose date is empty' + (n > 1 ? '. These ' + n + ' milestones share this one config.' : '');
-}
+function rbModalHint() { rbTagInfo(); }   // the hint text under the Milestone field was removed
 let rbEdit = null, rbIsEdit = false;
 /* The config modal has no "Who is tagged" part (removed): ops flow milestones take their PIC from the table, and a milestone with no PIC, or a Life cycle one, tags @all */
 function rbTagInfo() {
@@ -9936,7 +9931,7 @@ function rbPreview() {
   const fullDay = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const dayOf = d => fullDay[RB_WEEK.indexOf(d)];
   const msTitle = n => n.replace(/ Date$/, '').replace(/\b[a-z]/g, c => c.toUpperCase());   // 'Weekly Cutoff Date' -> 'Weekly Cutoff'
-  document.getElementById('rb-fbar').innerHTML = '<span style="font-size:12px;color:#6B7280;margin-right:10px;">Funders</span>' + RB_FUNDERS.filter(rbIsReady).map(f => `<span class="rb-fbtn${rbFilter.includes(f.k) ? ' on' : ''}" onclick="rbFilt('${f.k}')"><span class="rb-fdot" style="background:${f.c};"></span>${f.name}<span style="color:#9CA3AF;font-weight:400;">· ${rbFlowLetter(f.flow)}</span></span>`).join('');
+  document.getElementById('rb-fbar').innerHTML = document.getElementById('rb-fbar2').innerHTML = '<span style="font-size:12px;color:#6B7280;margin-right:10px;">Funders</span>' + RB_FUNDERS.filter(rbIsReady).map(f => `<span class="rb-fbtn${rbFilter.includes(f.k) ? ' on' : ''}" onclick="rbFilt('${f.k}')"><span class="rb-fdot" style="background:${f.c};"></span>${f.name}<span style="color:#9CA3AF;font-weight:400;">· ${rbFlowLetter(f.flow)}</span></span>`).join('');
   const dg = RB_DIGEST;
   /* the digest lists every milestone of the week for the ticked funders, whether or not a reminder config exists */
   const dayEvs = d => RB_EVENTS.filter(e => e.d === d && rbFilter.includes(e.f) && rbIsReady(rbFunder(e.f)) && rbLcSet(rbFunder(e.f), e.ms)).map(e => { const m = rbMs(e.ms); return { e: e, m: m, fn: rbFunder(e.f), special: !!e.initial || m.src === 'dd' }; }).sort((a, b) => RB_FUNDERS.findIndex(f => f.k === a.fn.k) - RB_FUNDERS.findIndex(f => f.k === b.fn.k));
@@ -9952,15 +9947,17 @@ function rbPreview() {
     byF.forEach(g => dl.push('* ' + g.fn.code + ' – ' + g.ms.join(' & ')));
   });
   if (any) dl.push('', 'Please take note of the respective dates and plan accordingly. Thanks!');
-  document.getElementById('rb-dgmsg').textContent = any ? dl.join('\n') : 'Nothing to send for this selection.';
+  const dgHtml = dl.map((t, i) => i === 0 ? '<b>' + rbEsc2(t.replace(' · @All', '')) + '</b> <span class="st-m">@All</span>' : rbEsc2(t)).join('<br>');
+  document.getElementById('rb-dgchat').innerHTML = any ? `<div class="st-chat"><div class="st-sep">${rbDayN(RB_WEEK[0])} ${RB_WEEK[0]} Nov 2026</div><div class="st-row"><div class="st-av">⏰</div><div style="flex:1;"><div class="st-name">TH Milestone Reminder<span class="st-sys">System Account</span></div><div class="st-bub">${dgHtml}<div class="st-ts">${dg.time}</div></div></div></div></div>` : '<div class="rb-msg">Nothing to send for this selection.</div>';
   // calendar preview for the portal (the message above is what SeaTalk receives)
   const cal = document.getElementById('rb-cal');
   cal.innerHTML = RB_WEEK.map((d, i) => `<div class="rb-cal-hd">${names[i]}</div>`).join('') + RB_WEEK.map((d, i) =>
-    `<div class="rb-cal-day${i > 4 ? ' we' : ''}${rbSel === d ? ' sel' : ''}" onclick="rbSel=${d};rbPreview()"><div class="dn">${d} Nov</div>${dayEvs(d).map(x => `<div class="rb-ev${x.special ? ' sp' : ''}"><span class="rb-fn" style="background:${x.fn.bg};color:${x.fn.c};">${x.fn.name}</span><br>${x.special ? '* ' : ''}${x.m.name}</div>`).join('')}</div>`).join('');
+    `<div class="rb-cal-day${i > 4 ? ' we' : ''}"><div class="dn">${d} Nov</div>${dayEvs(d).map(x => `<div class="rb-ev${x.special ? ' sp' : ''}"><span class="rb-fn" style="background:${x.fn.bg};color:${x.fn.c};">${x.fn.name}</span><br>${x.special ? '* ' : ''}${x.m.name}</div>`).join('')}</div>`).join('');
   // the reminder message sent on the selected day: every milestone whose reminder lands on that day
   const due = [].concat(...RB_EVENTS.map(rbEventsFor)).filter(x => x.send === rbSel).sort((a, b) => a.fn.name.localeCompare(b.fn.name));
   const dn = names[RB_WEEK.indexOf(rbSel)];
-  document.getElementById('rb-msg-title').textContent = 'Reminder sent on ' + dn + ' ' + rbSel + ' Nov';
+  document.getElementById('rb-msg-title').textContent = 'Daily reminder sent on:';
+  document.getElementById('rb-day-sel').innerHTML = RB_WEEK.map((d, i) => `<option value="${d}"${d === rbSel ? ' selected' : ''}>${names[i]} ${d} Nov</option>`).join('');
   rbAckRender();
   if (!due.length) { document.getElementById('rb-msg').textContent = 'No reminder is sent on this day.'; return; }
   const line = x => '* ' + x.fn.code + ' – ' + msTitle(x.m.name) + ' (' + x.e.d + ' Nov, ' + dayOf(x.e.d) + ') · ' + rbTags(x.r);
