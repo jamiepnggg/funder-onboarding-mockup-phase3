@@ -9987,7 +9987,7 @@ function rbAckRender() {
   const pool = pick0.filter(x => x.send === x.e.d).length ? pick0.filter(x => x.send === x.e.d) : pick0;   // a same-day reminder is the sample
   const t0 = pool[0], items = pool.filter(x => x.send === t0.send && x.lead.time === t0.lead.time && !!(x.r.esc && x.r.esc.on) === !!(t0.r.esc && t0.r.esc.on) && (x.r.esc || {}).time === (t0.r.esc || {}).time).slice(0, 3);
   const esc = t0.r.esc || { on: false }, mention = t => `<span class="st-m">${t}</span>`, tagsOf = x => rbTags(x.r).split(' ');
-  const dayTxt = x => x.send === x.e.d ? 'today' : rbDayN(x.e.d) + ' ' + x.e.d + ' Nov';
+  const dayTxt = x => x.e.d + ' Nov, ' + rbDayN(x.e.d);   // same as the plain text: (16 Nov, Monday)
   const at = (() => { const m = parseInt(t0.lead.time.slice(0, 2), 10) * 60 + parseInt(t0.lead.time.slice(3), 10) + 12; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); })();   // the tap comes 12 minutes after the reminder
   const OTHER = 'Sam Lee';
   const by = i => rbAck[i] === 'other' ? OTHER + ' (on behalf of ' + tagsOf(items[i])[0] + ')' : tagsOf(items[i])[0];
@@ -9999,7 +9999,7 @@ function rbAckRender() {
   const group = (list, withDone) => rbGroupBy(list).map(g => `<div style="margin-top:8px;"><b>[${g.fn.code}]</b>${g.items.map(x => itemHtml(x, withDone)).join('')}</div>`).join('');
   let h = `<div class="st-chat"><div class="st-sep">${rbDayN(t0.send)} ${t0.send} Nov 2026</div>`;
   // 1. the reminder (grouped by funder)
-  h += `<div class="st-row">${hdr}<div class="st-bub"><b>[Milestone Reminder]</b> Please tap Acknowledge on yours:${group(items, true)}<div class="st-ts">${t0.lead.time}</div></div></div></div>`;
+  h += `<div class="st-row">${hdr}<div class="st-bub"><b>TH Milestone Reminder · ${t0.send} Nov, ${rbDayN(t0.send)}</b><br>Here are the upcoming milestones to take note of:${group(items, true)}<div style="margin-top:10px;">Please take note and plan accordingly. Thanks!</div><div class="st-ts">${t0.lead.time}</div></div></div></div>`;
   // 1b. a subplan is approved after the reminder went out: the bot updates the old card (no Acknowledge button) and cancels its EOD escalation
   items.forEach((x, i) => { if (!rbPost[i]) return;
     h += `<div class="st-sep">… ${x.fn.code} – ${rbMsT(x.m.name)}: date moved to ${x.e.d + 1} Nov: ${rbPostTap ? 'card updated on tap' : 'card stays as is'}, ${esc.on ? 'EOD escalation cancelled' : 'no EOD escalation to cancel'} …</div>`;
