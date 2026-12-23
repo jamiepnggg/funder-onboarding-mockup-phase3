@@ -2390,6 +2390,8 @@ tr.drag-over { border-top: 2px solid #2563EB; }
         <div class="sidebar-group-hd" style="margin-top:4px;">Event System</div>
         <div class="sidebar-group-hd" style="margin-top:4px;">Clone Center</div>
         <div class="sidebar-group-hd" style="margin-top:4px;">ABS Auto Report Manage ▾</div>
+        <div class="sidebar-group-hd" style="margin-top:4px;">ABS Management ▾</div>
+        <div class="sidebar-item" onclick="switchFlow('batch')">Batch List</div>
       </div>
     </div>
     <!-- Main -->
@@ -4750,6 +4752,9 @@ function switchFlow(target) {
   } else if (target === 'reminder') {
     document.getElementById('flow-reminder').classList.add('active');
     if (typeof rbPreview === 'function') { rbRenderRules(); rbPreview(); }
+  } else if (target === 'batch') {
+    document.getElementById('flow-batch').classList.add('active');
+    btShowList();
   } else if (target === 'wf-template') {
     document.getElementById('flow-wf-template').classList.add('active');
     wftShowList();
@@ -9451,6 +9456,78 @@ function ifApplyPrefill(d) {
   .rb-flowline { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:#374151; margin:2px 0 14px; }
   .rb-flowline .b { background:#fff; border:1px solid #D1D5DB; border-radius:6px; padding:6px 10px; } .rb-flowline .a { color:#9CA3AF; }
 </style>
+<!-- ══ Flow: ABS Management > Batch List (Live testing period) ══ -->
+<div id="flow-batch" class="flow">
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-logo"><div class="sidebar-logo-icon">S</div><div><div class="sidebar-logo-text">SEO Money</div><div class="sidebar-logo-sub">Funding · Admin</div></div></div>
+      <div class="sidebar-nav">
+        <div class="sidebar-group-hd">Routing Management ▾</div>
+        <div class="sidebar-group-hd" style="padding-left:26px;">Lender Management ▾</div>
+        <div class="sidebar-item" onclick="switchFlow('list')">Lender List</div>
+        <div class="sidebar-group-hd" style="margin-top:4px;">Report Management ▾</div>
+        <div class="sidebar-group-hd" style="margin-top:4px;">Whitelist Configuration</div>
+        <div class="sidebar-group-hd" style="margin-top:4px;">Ticket Center ▾</div>
+        <div class="sidebar-item" onclick="switchFlow('reminder')">Reminder Bot Config</div>
+        <div class="sidebar-group-hd" style="margin-top:4px;">ABS Auto Report Manage ▾</div>
+        <div class="sidebar-group-hd" style="margin-top:4px;">ABS Management ▾</div>
+        <div class="sidebar-item active" onclick="btShowList()">Batch List</div>
+      </div>
+    </div>
+    <div class="sidebar-main">
+      <div class="list-topnav">
+        <div class="list-topnav-crumb"><a href="#" onclick="switchFlow('list');return false;">Home</a><span class="sep">/</span><a href="#">ABS Management</a><span class="sep">/</span><a href="#" onclick="btShowList();return false;">Batch List</a><span id="bt-crumb-tail" style="display:contents;"></span></div>
+        <div class="list-topnav-right"><span>Ziqi Xu</span><span style="background:#EFF6FF;color:#2563EB;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;">Admin</span></div>
+      </div>
+      <div class="list-main">
+        <div id="bt-list">
+          <div class="section-card"><div class="section-body" style="padding:20px 24px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><div class="rb-h" style="font-size:17px;">Batch List</div><button class="btn-primary-lg" style="font-size:13px;padding:8px 18px;" onclick="btOpen()">+ Create Batch</button></div>
+            <table class="rb-tbl"><thead><tr><th>Batch No</th><th>Funder</th><th>Batch Tag</th><th>Batch Target Selling Date</th><th>Status</th><th style="width:90px;">Action</th></tr></thead><tbody id="bt-body"></tbody></table>
+          </div></div>
+        </div>
+        <div id="bt-detail" style="display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;"><div class="rb-h" style="font-size:17px;" id="bt-d-title">Batch Detail</div><button class="btn-outline-sm" style="padding:6px 14px;font-size:12px;" onclick="btShowList()">← Back to Batch List</button></div>
+          <div class="view-section">
+            <div class="view-section-hd"><span class="view-section-title">Batch Info</span></div>
+            <div class="view-section-body"><div class="view-grid" id="bt-d-grid"></div></div>
+          </div>
+          <div class="view-section">
+            <div class="view-section-hd"><span class="view-section-title">Operations</span></div>
+            <div class="view-section-body" id="bt-d-ops" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="bt-modal">
+  <div class="modal" style="width:520px;">
+    <div class="modal-header"><span class="modal-title">Create Batch</span><button class="modal-close" onclick="btClose()">✕</button></div>
+    <div class="modal-body" style="padding:8px 24px 18px;">
+      <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Funder <span class="req">*</span></label><select class="form-select" id="bt-f" style="width:100%;"><option>TH_SPL_Pacific_ABS_01</option><option>TH_SPL_Starlight_ABS_01</option></select></div>
+      <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Batch Tag <span class="req">*</span></label><select class="form-select" id="bt-tag" style="width:100%;" onchange="btTag()"><option>Normal</option><option>Live Test</option></select></div>
+      <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Batch Target Selling Date <span class="req">*</span></label><input type="date" class="form-input" id="bt-sell" value="2026-11-20" /></div>
+      <div id="bt-live" style="display:none;">
+        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Live Testing Start Date <span class="req">*</span></label><input type="date" class="form-input" id="bt-ls" /></div>
+        <div class="form-group" style="margin-bottom:4px;"><label class="form-label">Live Testing End Date <span class="req">*</span></label><input type="date" class="form-input" id="bt-le" /></div>
+      </div>
+      <div id="bt-err" style="color:#DC2626;font-size:12px;margin-top:10px;"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;" onclick="btClose()">Cancel</button><button class="btn-primary-lg" style="font-size:13px;padding:8px 20px;" onclick="btSave()">Create</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="bt-edit-modal">
+  <div class="modal" style="width:480px;">
+    <div class="modal-header"><span class="modal-title">Edit Live Testing Period</span><button class="modal-close" onclick="btEditClose()">✕</button></div>
+    <div class="modal-body" style="padding:8px 24px 18px;">
+      <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Live Testing Start Date <span class="req">*</span></label><input type="date" class="form-input" id="bt-es" /></div>
+      <div class="form-group" style="margin-bottom:4px;"><label class="form-label">Live Testing End Date <span class="req">*</span></label><input type="date" class="form-input" id="bt-ee" /></div>
+      <div id="bt-eerr" style="color:#DC2626;font-size:12px;margin-top:10px;"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;" onclick="btEditClose()">Cancel</button><button class="btn-primary-lg" style="font-size:13px;padding:8px 20px;" onclick="btEditSave()">Save</button></div>
+  </div>
+</div>
 <div id="flow-reminder" class="flow">
   <div class="app-layout">
     <div class="sidebar">
@@ -9465,6 +9542,8 @@ function ifApplyPrefill(d) {
         <div class="sidebar-item" style="cursor:default;">Ticket Center</div>
         <div class="sidebar-item active">Reminder Bot Config</div>
         <div class="sidebar-group-hd" style="margin-top:4px;">ABS Auto Report Manage ▾</div>
+        <div class="sidebar-group-hd" style="margin-top:4px;">ABS Management ▾</div>
+        <div class="sidebar-item" onclick="switchFlow('batch')">Batch List</div>
       </div>
     </div>
     <div class="sidebar-main">
@@ -10349,5 +10428,67 @@ function obConfirmOk() {
     <div class="modal-footer"><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;" onclick="obConfirmClose()">Cancel</button><button class="btn-primary-lg" style="font-size:13px;padding:8px 20px;" id="ob-confirm-ok" onclick="obConfirmOk()">Save draft</button></div>
   </div>
 </div>
+<script>
+/* ABS Management > Batch List: Live testing period (Create Batch popup + Batch Info). */
+const BT = [
+  { no:'TH_SPL_Pacific_ABS_01-3500-20261109-0012', f:'TH_SPL_Pacific_ABS_01', tag:'Live Test', sell:'2026-11-09', ls:'2026-11-09', le:'2026-11-16', st:'Selling' },
+  { no:'TH_SPL_Starlight_ABS_01-3500-20261102-0008', f:'TH_SPL_Starlight_ABS_01', tag:'Normal', sell:'2026-11-02', st:'Sold' }
+];
+const btD = d => { if (!d) return '-'; const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const x = d.split('-'); return +x[2] + ' ' + m[+x[1]-1] + ' ' + x[0]; };
+let btCur = 0;
+function btOp(st) { BT[btCur].st = st; btView(btCur); rbToast(st === 'Revoked' ? '✓ Batch revoked (clawed back)' : '✓ Batch set to Selling'); }
+function btEditOpen() {
+  const b = BT[btCur]; document.getElementById('bt-es').value = b.ls; document.getElementById('bt-ee').value = b.le;
+  document.getElementById('bt-eerr').textContent = ''; document.getElementById('bt-edit-modal').classList.add('open');
+}
+function btEditClose() { document.getElementById('bt-edit-modal').classList.remove('open'); }
+function btEditSave() {
+  const s = document.getElementById('bt-es').value, e = document.getElementById('bt-ee').value, err = document.getElementById('bt-eerr');
+  if (!s || !e) { err.textContent = 'Live Testing Start Date and End Date are required.'; return; }
+  if (e < s) { err.textContent = 'Live Testing End Date cannot be before the Start Date.'; return; }
+  BT[btCur].ls = s; BT[btCur].le = e; btEditClose(); btView(btCur); rbToast('✓ Live testing period updated');
+}
+function btShowList() {
+  document.querySelectorAll('.flow').forEach(f => f.classList.remove('active'));
+  document.getElementById('flow-batch').classList.add('active');
+  document.getElementById('bt-list').style.display = ''; document.getElementById('bt-detail').style.display = 'none';
+  document.getElementById('bt-crumb-tail').innerHTML = '';
+  document.getElementById('bt-body').innerHTML = BT.map((b, i) => `<tr><td>${b.no}</td><td>${b.f}</td><td><span class="rb-chip">${b.tag}</span></td><td>${btD(b.sell)}</td><td>${b.st}</td><td><span class="rb-link" onclick="btView(${i})">View</span></td></tr>`).join('');
+  window.scrollTo(0, 0);
+}
+function btView(i) {
+  const b = BT[i];
+  const fld = (l, v) => `<div class="view-field"><div class="view-label">${l}</div><div class="view-value">${v}</div></div>`;
+  document.getElementById('bt-d-title').textContent = b.no;
+  document.getElementById('bt-d-grid').innerHTML = fld('Batch No', b.no) + fld('Funder', b.f) + fld('Batch Tag', b.tag) + fld('Status', b.st)
+    + fld('Batch Target Selling Date', btD(b.sell))
+    + (b.tag === 'Live Test' ? fld('Live Testing Period', btD(b.ls) + ' to ' + btD(b.le)) : '')
+    + fld('Created By', 'bd.user@monee.com');
+  btCur = i;
+  const clawed = b.st === 'Revoked', live = b.tag === 'Live Test';
+  document.getElementById('bt-d-ops').innerHTML = `<button class="btn-primary-lg" style="font-size:13px;padding:8px 22px;" onclick="btOp('Selling')">Sell</button><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;color:#DC2626;border-color:#DC2626;" onclick="btOp('Revoked')">Revoke</button>`
+    + (live ? `<button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;${clawed ? 'opacity:.45;cursor:not-allowed;' : ''}" ${clawed ? 'disabled title="Locked: this batch is already clawed back"' : ''} onclick="btEditOpen()">Edit Live Testing Period</button>` : '');
+  document.getElementById('bt-crumb-tail').innerHTML = '<span class="sep">/</span><span class="current">Batch Detail</span>';
+  document.getElementById('bt-list').style.display = 'none'; document.getElementById('bt-detail').style.display = '';
+}
+function btOpen() {
+  document.getElementById('bt-tag').value = 'Normal'; ['bt-ls','bt-le'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('bt-err').textContent = ''; btTag();
+  document.getElementById('bt-modal').classList.add('open');
+}
+function btClose() { document.getElementById('bt-modal').classList.remove('open'); }
+function btTag() { document.getElementById('bt-live').style.display = document.getElementById('bt-tag').value === 'Live Test' ? '' : 'none'; }
+function btSave() {
+  const v = id => document.getElementById(id).value, err = document.getElementById('bt-err'), live = v('bt-tag') === 'Live Test';
+  if (!v('bt-sell')) { err.textContent = 'Please pick the Batch Target Selling Date.'; return; }
+  if (live) {
+    if (!v('bt-ls') || !v('bt-le')) { err.textContent = 'Live Testing Start Date and End Date are required.'; return; }
+    if (v('bt-le') < v('bt-ls')) { err.textContent = 'Live Testing End Date cannot be before the Start Date.'; return; }
+  }
+  const n = String(BT.length + 13).padStart(4, '0'), fd = v('bt-f');
+  BT.unshift({ no: fd + '-3500-' + v('bt-sell').replace(/-/g, '') + '-' + n, f: fd, tag: v('bt-tag'), sell: v('bt-sell'), ls: live ? v('bt-ls') : '', le: live ? v('bt-le') : '', st: 'Pending' });
+  btClose(); btShowList(); rbToast('✓ Batch created');
+}
+</script>
 </body>
 </html>
