@@ -9509,7 +9509,6 @@ function ifApplyPrefill(d) {
       <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Batch Tag <span class="req">*</span></label><select class="form-select" id="bt-tag" style="width:100%;" onchange="btTag()"><option>Normal</option><option>Live Test</option></select></div>
       <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Batch Target Selling Date <span class="req">*</span></label><input type="date" class="form-input" id="bt-sell" value="2026-11-20" /></div>
       <div id="bt-live" style="display:none;">
-        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Live Testing Start Date <span class="req">*</span></label><input type="date" class="form-input" id="bt-ls" /></div>
         <div class="form-group" style="margin-bottom:4px;"><label class="form-label">Live Testing End Date <span class="req">*</span></label><input type="date" class="form-input" id="bt-le" /></div>
       </div>
       <div id="bt-err" style="color:#DC2626;font-size:12px;margin-top:10px;"></div>
@@ -9519,9 +9518,8 @@ function ifApplyPrefill(d) {
 </div>
 <div class="modal-overlay" id="bt-edit-modal">
   <div class="modal" style="width:480px;">
-    <div class="modal-header"><span class="modal-title">Edit Live Testing Period</span><button class="modal-close" onclick="btEditClose()">✕</button></div>
+    <div class="modal-header"><span class="modal-title">Edit Live Testing End Date</span><button class="modal-close" onclick="btEditClose()">✕</button></div>
     <div class="modal-body" style="padding:8px 24px 18px;">
-      <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Live Testing Start Date <span class="req">*</span></label><input type="date" class="form-input" id="bt-es" /></div>
       <div class="form-group" style="margin-bottom:4px;"><label class="form-label">Live Testing End Date <span class="req">*</span></label><input type="date" class="form-input" id="bt-ee" /></div>
       <div id="bt-eerr" style="color:#DC2626;font-size:12px;margin-top:10px;"></div>
     </div>
@@ -10084,11 +10082,11 @@ function rbLtRender() {
   const c = RB_LT[0]; if (!c) { el.innerHTML = '<div class="rb-msg">No Live Test Clawback config yet. Add one in Notif Config.</div>'; return; }
   const t = c.leads.map(rbLead).map(l => l.time).sort()[0], mention = x => `<span class="st-m">${x}</span>`;
   const hdr = `<div class="st-av">⏰</div><div style="flex:1;"><div class="st-name">TH Milestone Reminder<span class="st-sys">System Account</span></div>`;
-  const batch = 'TH_SPL_Pacific_ABS_01-3500-20261109-0012', item = (b, d) => `<div class="st-item">• <b>Batch ${b}</b> <span class="st-dim">(live testing ${d})</span><br><span class="st-dim">→</span> ${mention('@bd.user')}<br><span class="st-m">Open batch detail</span> <span class="st-dim">· download the to-be-clawed-back loan list</span></div>`;
+  const batch = 'TH_SPL_Pacific_ABS_01-3500-20261109-0012', item = (b, d) => `<div class="st-item">• <b>Batch ${b}</b> <span class="st-dim">(live testing ended ${d})</span><br><span class="st-dim">→</span> ${mention('@bd.user')}<br><span class="st-m">Open batch detail</span> <span class="st-dim">· download the to-be-clawed-back loan list</span></div>`;
   let h = `<div class="st-chat"><div class="st-sep">Tuesday 17 Nov 2026</div>`
-    + `<div class="st-row">${hdr}<div class="st-bub"><b>TH Live Test Reminder · 17 Nov, Tuesday</b><br>Live testing has ended. Please claw back these live testing batches:<div style="margin-top:8px;"><b>[TH_SPL_Pacific_ABS_01]</b>${item(batch, '9 Nov – 16 Nov')}</div><div style="margin-top:10px;">Please claw back the batch. This reminder repeats every day until it is clawed back.</div><div class="st-ts">${t}</div></div></div></div>`;
+    + `<div class="st-row">${hdr}<div class="st-bub"><b>TH Live Test Reminder · 17 Nov, Tuesday</b><br>Live testing has ended. Please claw back these live testing batches:<div style="margin-top:8px;"><b>[TH_SPL_Pacific_ABS_01]</b>${item(batch, '16 Nov')}</div><div style="margin-top:10px;">Please claw back the batch. This reminder repeats every day until it is clawed back.</div><div class="st-ts">${t}</div></div></div></div>`;
   if (c.esc && c.esc.on) h += `<div class="st-sep">… not clawed back by ${c.esc.time} SGT …</div>`
-    + `<div class="st-row">${hdr}<div class="st-bub">${mention('@bd.user')} ${mention('@all')}<br><b class="st-red">[EOD Escalation] Not clawed back</b><br>Still open:<div style="margin-top:8px;"><b>[TH_SPL_Pacific_ABS_01]</b>${item(batch, '9 Nov – 16 Nov')}</div><div class="st-dim" style="margin-top:8px;">Repeats every ${rbEveryTxt(c.esc.every)} until clawed back.</div><div class="st-ts">${c.esc.time}</div></div></div></div>`;
+    + `<div class="st-row">${hdr}<div class="st-bub">${mention('@bd.user')} ${mention('@all')}<br><b class="st-red">[EOD Escalation] Not clawed back</b><br>Still open:<div style="margin-top:8px;"><b>[TH_SPL_Pacific_ABS_01]</b>${item(batch, '16 Nov')}</div><div class="st-dim" style="margin-top:8px;">Repeats every ${rbEveryTxt(c.esc.every)} until clawed back.</div><div class="st-ts">${c.esc.time}</div></div></div></div>`;
   else h += `<div class="st-sep">No EOD escalation selected in this config: nothing more is sent that day.</div>`;
   el.innerHTML = h + '</div>';
 }
@@ -10431,22 +10429,21 @@ function obConfirmOk() {
 <script>
 /* ABS Management > Batch List: Live testing period (Create Batch popup + Batch Info). */
 const BT = [
-  { no:'TH_SPL_Pacific_ABS_01-3500-20261109-0012', f:'TH_SPL_Pacific_ABS_01', tag:'Live Test', sell:'2026-11-09', ls:'2026-11-09', le:'2026-11-16', st:'Selling' },
+  { no:'TH_SPL_Pacific_ABS_01-3500-20261109-0012', f:'TH_SPL_Pacific_ABS_01', tag:'Live Test', sell:'2026-11-09', le:'2026-11-16', st:'Selling' },
   { no:'TH_SPL_Starlight_ABS_01-3500-20261102-0008', f:'TH_SPL_Starlight_ABS_01', tag:'Normal', sell:'2026-11-02', st:'Sold' }
 ];
 const btD = d => { if (!d) return '-'; const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const x = d.split('-'); return +x[2] + ' ' + m[+x[1]-1] + ' ' + x[0]; };
 let btCur = 0;
 function btOp(st) { BT[btCur].st = st; btView(btCur); rbToast(st === 'Revoked' ? '✓ Batch revoked (clawed back)' : '✓ Batch set to Selling'); }
 function btEditOpen() {
-  const b = BT[btCur]; document.getElementById('bt-es').value = b.ls; document.getElementById('bt-ee').value = b.le;
+  const b = BT[btCur]; document.getElementById('bt-ee').value = b.le;
   document.getElementById('bt-eerr').textContent = ''; document.getElementById('bt-edit-modal').classList.add('open');
 }
 function btEditClose() { document.getElementById('bt-edit-modal').classList.remove('open'); }
 function btEditSave() {
-  const s = document.getElementById('bt-es').value, e = document.getElementById('bt-ee').value, err = document.getElementById('bt-eerr');
-  if (!s || !e) { err.textContent = 'Live Testing Start Date and End Date are required.'; return; }
-  if (e < s) { err.textContent = 'Live Testing End Date cannot be before the Start Date.'; return; }
-  BT[btCur].ls = s; BT[btCur].le = e; btEditClose(); btView(btCur); rbToast('✓ Live testing period updated');
+  const e = document.getElementById('bt-ee').value, err = document.getElementById('bt-eerr');
+  if (!e) { err.textContent = 'Live Testing End Date is required.'; return; }
+  BT[btCur].le = e; btEditClose(); btView(btCur); rbToast('✓ Live testing end date updated');
 }
 function btShowList() {
   document.querySelectorAll('.flow').forEach(f => f.classList.remove('active'));
@@ -10462,17 +10459,17 @@ function btView(i) {
   document.getElementById('bt-d-title').textContent = b.no;
   document.getElementById('bt-d-grid').innerHTML = fld('Batch No', b.no) + fld('Funder', b.f) + fld('Batch Tag', b.tag) + fld('Status', b.st)
     + fld('Batch Target Selling Date', btD(b.sell))
-    + (b.tag === 'Live Test' ? fld('Live Testing Period', btD(b.ls) + ' to ' + btD(b.le)) : '')
+    + (b.tag === 'Live Test' ? fld('Live Testing End Date', btD(b.le)) : '')
     + fld('Created By', 'bd.user@monee.com');
   btCur = i;
   const clawed = b.st === 'Revoked', live = b.tag === 'Live Test';
   document.getElementById('bt-d-ops').innerHTML = `<button class="btn-primary-lg" style="font-size:13px;padding:8px 22px;" onclick="btOp('Selling')">Sell</button><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;color:#DC2626;border-color:#DC2626;" onclick="btOp('Revoked')">Revoke</button>`
-    + (live ? `<button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;${clawed ? 'opacity:.45;cursor:not-allowed;' : ''}" ${clawed ? 'disabled title="Locked: this batch is already clawed back"' : ''} onclick="btEditOpen()">Edit Live Testing Period</button>` : '');
+    + (live ? `<button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;${clawed ? 'opacity:.45;cursor:not-allowed;' : ''}" ${clawed ? 'disabled title="Locked: this batch is already clawed back"' : ''} onclick="btEditOpen()">Edit Live Testing End Date</button>` : '');
   document.getElementById('bt-crumb-tail').innerHTML = '<span class="sep">/</span><span class="current">Batch Detail</span>';
   document.getElementById('bt-list').style.display = 'none'; document.getElementById('bt-detail').style.display = '';
 }
 function btOpen() {
-  document.getElementById('bt-tag').value = 'Normal'; ['bt-ls','bt-le'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('bt-tag').value = 'Normal'; document.getElementById('bt-le').value = '';
   document.getElementById('bt-err').textContent = ''; btTag();
   document.getElementById('bt-modal').classList.add('open');
 }
@@ -10482,11 +10479,10 @@ function btSave() {
   const v = id => document.getElementById(id).value, err = document.getElementById('bt-err'), live = v('bt-tag') === 'Live Test';
   if (!v('bt-sell')) { err.textContent = 'Please pick the Batch Target Selling Date.'; return; }
   if (live) {
-    if (!v('bt-ls') || !v('bt-le')) { err.textContent = 'Live Testing Start Date and End Date are required.'; return; }
-    if (v('bt-le') < v('bt-ls')) { err.textContent = 'Live Testing End Date cannot be before the Start Date.'; return; }
+    if (!v('bt-le')) { err.textContent = 'Live Testing End Date is required.'; return; }
   }
   const n = String(BT.length + 13).padStart(4, '0'), fd = v('bt-f');
-  BT.unshift({ no: fd + '-3500-' + v('bt-sell').replace(/-/g, '') + '-' + n, f: fd, tag: v('bt-tag'), sell: v('bt-sell'), ls: live ? v('bt-ls') : '', le: live ? v('bt-le') : '', st: 'Pending' });
+  BT.unshift({ no: fd + '-3500-' + v('bt-sell').replace(/-/g, '') + '-' + n, f: fd, tag: v('bt-tag'), sell: v('bt-sell'), le: live ? v('bt-le') : '', st: 'Pending' });
   btClose(); btShowList(); rbToast('✓ Batch created');
 }
 </script>
