@@ -10005,7 +10005,7 @@ function rbLtRender() {
   const c = RB_LT[0]; if (!c) { el.innerHTML = '<div class="rb-msg">No Live Test Clawback config yet. Add one in Notif Config.</div>'; return; }
   const t = c.leads.map(rbLead).map(l => l.time).sort()[0], mention = x => `<span class="st-m">${x}</span>`;
   const hdr = `<div class="st-av">⏰</div><div style="flex:1;"><div class="st-name">TH Milestone Reminder<span class="st-sys">System Account</span></div>`;
-  const batch = 'TH_SPL_Pacific_ABS_01-3500-20261109-0012', item = (b, d) => `<div class="st-item">• <b>Batch ${b}</b> <span class="st-dim">(live testing ${d})</span><br><span class="st-dim">→</span> ${mention('@bd.user')}</div>`;
+  const batch = 'TH_SPL_Pacific_ABS_01-3500-20261109-0012', item = (b, d) => `<div class="st-item">• <b>Batch ${b}</b> <span class="st-dim">(live testing ${d})</span><br><span class="st-dim">→</span> ${mention('@bd.user')}<br><span class="st-m">Open batch detail</span> <span class="st-dim">· download the to-be-clawed-back loan list</span></div>`;
   let h = `<div class="st-chat"><div class="st-sep">Tuesday 17 Nov 2026</div>`
     + `<div class="st-row">${hdr}<div class="st-bub"><b>TH Live Test Reminder · 17 Nov, Tuesday</b><br>Live testing has ended. Please claw back these live testing batches:<div style="margin-top:8px;"><b>[TH_SPL_Pacific_ABS_01]</b>${item(batch, '9 Nov – 16 Nov')}</div><div style="margin-top:10px;">Please claw back the batch. This reminder repeats every day until it is clawed back.</div><div class="st-ts">${t}</div></div></div></div>`;
   if (c.esc && c.esc.on) h += `<div class="st-sep">… not clawed back by ${c.esc.time} SGT …</div>`
