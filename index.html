@@ -9516,16 +9516,6 @@ function ifApplyPrefill(d) {
     <div class="modal-footer"><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;" onclick="btClose()">Cancel</button><button class="btn-primary-lg" style="font-size:13px;padding:8px 20px;" onclick="btSave()">Create</button></div>
   </div>
 </div>
-<div class="modal-overlay" id="bt-edit-modal">
-  <div class="modal" style="width:480px;">
-    <div class="modal-header"><span class="modal-title">Edit Live Testing End Date</span><button class="modal-close" onclick="btEditClose()">✕</button></div>
-    <div class="modal-body" style="padding:8px 24px 18px;">
-      <div class="form-group" style="margin-bottom:4px;"><label class="form-label">Live Testing End Date <span class="req">*</span></label><input type="date" class="form-input" id="bt-ee" /></div>
-      <div id="bt-eerr" style="color:#DC2626;font-size:12px;margin-top:10px;"></div>
-    </div>
-    <div class="modal-footer"><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;" onclick="btEditClose()">Cancel</button><button class="btn-primary-lg" style="font-size:13px;padding:8px 20px;" onclick="btEditSave()">Save</button></div>
-  </div>
-</div>
 <div id="flow-reminder" class="flow">
   <div class="app-layout">
     <div class="sidebar">
@@ -9608,7 +9598,7 @@ function ifApplyPrefill(d) {
     <div class="modal-header"><span class="modal-title" id="rb-modal-title">Add Config</span><button class="modal-close" onclick="rbClose()">✕</button></div>
     <div class="modal-body" style="padding:8px 24px 18px;max-height:70vh;overflow-y:auto;">
       <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Config ID</label><input class="form-input" id="rb-c-id" readonly style="background:#F3F4F6;color:#6B7280;" /></div>
-      <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Target Event <span class="req">*</span></label><select class="form-select" id="rb-c-te" style="width:100%;" onchange="rbCfgTE()"><option value="pa">Pending Approval</option><option value="mr">Milestone Reminder</option><option value="lt">Live Test Clawback</option></select></div>
+      <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Target Event <span class="req">*</span></label><select class="form-select" id="rb-c-te" style="width:100%;" onchange="rbCfgTE()"><option value="pa">Pending Approval</option><option value="mr">Milestone Reminder</option></select></div>
 
       <div id="rb-sec-pa"></div>
 
@@ -9620,11 +9610,6 @@ function ifApplyPrefill(d) {
         <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Daily Reminders <span class="req">*</span></label><div id="rb-f-leads" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div>
           </div>
         <div class="form-group" style="margin-bottom:4px;"><label class="form-label">EOD Escalation</label><div id="rb-f-escr" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div></div>
-      </div>
-
-      <div id="rb-sec-lt" style="display:none;">
-        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Reminder Time <span class="req">*</span></label><div id="rb-lt-leads" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div></div>
-        <div class="form-group" style="margin-bottom:4px;"><label class="form-label">EOD Escalation</label><div id="rb-lt-escr" style="display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#374151;"></div></div>
       </div>
 
       <div id="rb-f-err" style="color:#DC2626;font-size:12px;margin-top:10px;"></div>
@@ -9653,7 +9638,7 @@ function ifApplyPrefill(d) {
       <div id="rb-dgchat"></div>
       <div style="display:flex;align-items:center;gap:10px;margin:18px 0 6px;"><span style="font-size:12px;font-weight:600;color:#374151;" id="rb-msg-title"></span><select class="form-select" id="rb-day-sel" style="width:130px;padding:4px 8px;font-size:12px;" onchange="rbSel=parseInt(this.value,10);rbPreview()"></select></div>
       <div class="rb-msg" id="rb-msg"></div>
-      <div style="font-size:12px;font-weight:600;color:#374151;margin:22px 0 6px;">Live test clawback · what the batch creator sees on SeaTalk</div>
+      <div style="font-size:12px;font-weight:600;color:#374151;margin:22px 0 6px;">Live test clawback · sent every day at 09:00 SGT, no config · what the batch creator sees on SeaTalk</div>
       <div id="rb-lt-chat"></div>
       <div style="font-size:12px;font-weight:600;color:#374151;margin:22px 0 4px;">Acknowledge and EOD escalation · what the PIC sees on SeaTalk</div>
       <div class="rb-sub" id="rb-ack-note" style="margin-bottom:8px;"></div>
@@ -9819,7 +9804,7 @@ const RB_SHEET = {
 };
 const rbTpl = (flow, k) => ((RB_SHEET[flow] || {})[k.replace(/^rev:/, '')]) || '';
 const rbTxtOf = r => rbTpl(r.flow, r.ms);
-const rbNextCfg = () => Math.max(10, ...RB_RULES.map(r => r.cfg), ...RB_LT.map(r => r.cfg)) + 1;
+const rbNextCfg = () => Math.max(10, ...RB_RULES.map(r => r.cfg)) + 1;
 let rbSel = 17;
 /* everyone who is tagged: the milestone's PIC emails (ops flow Milestone Configuration); Life cycle milestones tag @all */
 const rbPicOf = r => { const c = rbColOf(r.flow, r.ms); return c ? (c.pic || []) : (r.pic || []); };
@@ -9834,8 +9819,6 @@ function rbTab(t) {
   document.querySelectorAll('.rb-pane').forEach(e => e.classList.toggle('active', e.id === 'rb-pane-' + t));
 }
 function rbToast(t) { const el = document.getElementById('update-toast'); if (el) { el.textContent = t; el.classList.add('visible'); setTimeout(() => el.classList.remove('visible'), 2600); } }
-/* Live Test Clawback: reminds the batch creator to claw back a live testing batch once its live testing period has ended. Not tied to an ops flow or a milestone: it follows the batch, and stops when the batch is clawed back. */
-let RB_LT = [{ cfg: 28, leads: [1], esc: { on: true, rid: 2, time: '17:00', every: 60 } }];
 const RB_PA = [   // existing configs (pending approval tickets), unchanged
   { cfg: 5, mods: ['ABS Batch Release', 'abs batch settle', 'Funder Fee Config'], daily: '18:54, 18:55' },
   { cfg: 6, mods: ['Simple Traffic Control', 'Rule Config'], daily: '18:00' }
@@ -9859,11 +9842,10 @@ function rbRenderRules() {
       <td style="white-space:nowrap;"><span class="rb-link" onclick="rbCfgOpen('mr',${c})">Edit</span><span class="rb-link del" onclick="rbDelete(${c})">Delete</span></td></tr>` });
     });
   }
-  if (rbTE === 'all' || rbTE === 'lt') RB_LT.forEach(c => rows.push({ cfg: c.cfg, html: `<tr><td>${c.cfg}</td><td><span class="rb-chip">Live testing batches</span><div class="rb-meta">All funders · tags the batch creator</div></td><td>${c.leads.map(rbLead).map(l => l.time).sort().join(', ')}</td><td>${c.esc && c.esc.on ? c.esc.time + ' SGT · every ' + rbEveryTxt(c.esc.every) : '-'}</td><td>Live Test Clawback</td><td style="white-space:nowrap;"><span class="rb-link" onclick="rbCfgOpen('lt',${c.cfg})">Edit</span><span class="rb-link del" onclick="rbDelete(${c.cfg})">Delete</span></td></tr>` }));
   rows.sort((a, b) => a.cfg - b.cfg);
   g('rb-cfg-body').innerHTML = rows.map(r => r.html).join('') || '<tr><td colspan="6" style="color:#9CA3AF;text-align:center;padding:18px;">No config yet. Use + Add Config.</td></tr>';
 }
-function rbDelete(c) { RB_RULES = RB_RULES.filter(r => r.cfg !== c); RB_LT = RB_LT.filter(r => r.cfg !== c); rbRenderRules(); rbPreview(); rbToast('✓ Config deleted'); }
+function rbDelete(c) { RB_RULES = RB_RULES.filter(r => r.cfg !== c); rbRenderRules(); rbPreview(); rbToast('✓ Config deleted'); }
 function rbFilt(k) { rbFilter = rbFilter.includes(k) ? rbFilter.filter(x => x !== k) : rbFilter.concat(k); rbPreview(); }
 function rbPreviewOpen() { rbPreview(); document.getElementById('rb-prev-modal').classList.add('open'); }
 function rbMsgOpen() { rbPreview(); document.getElementById('rb-msg-modal').classList.add('open'); }
@@ -9956,7 +9938,7 @@ function rbFillFunders(flow, sel) {
 function rbCfgFlow() { const flow = document.getElementById('rb-c-flow').value; rbFillMs(flow, ''); rbFillFunders(flow, []); }
 function rbCfgTE() {
   const te = document.getElementById('rb-c-te').value;
-  ['pa', 'mr', 'lt'].forEach(k => { document.getElementById('rb-sec-' + k).style.display = k === te ? '' : 'none'; });
+  ['pa', 'mr'].forEach(k => { document.getElementById('rb-sec-' + k).style.display = k === te ? '' : 'none'; });
   document.getElementById('rb-f-err').textContent = '';
 }
 function rbCfgOpen(kind, i) {
@@ -9976,9 +9958,6 @@ function rbCfgOpen(kind, i) {
   const esc = grp.length ? grp[0].esc : { on: true, rid: 2 };
   const escSel = RB_ESCS.some(e => e.id === esc.rid) ? esc.rid : RB_ESCS[0].id;
   g('rb-f-escr').innerHTML = RB_ESCS.slice().sort((a, b) => a.time.localeCompare(b.time)).map(e => `<label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" name="rb-f-esc" value="${e.id}" onchange="rbEscPick(this)"${esc.on && e.id === escSel ? ' checked' : ''}> ${e.time} · every ${rbEveryTxt(e.every)}</label>`).join('');
-  const lt = (te === 'lt' && rbIsEdit) ? RB_LT.find(x => x.cfg === i) : null, ltLeads = lt ? lt.leads : [6], ltEsc = lt ? lt.esc : { on: true, rid: 2 };
-  g('rb-lt-leads').innerHTML = RB_LEADS.filter(l => l.n === 0).sort((a, b) => a.time.localeCompare(b.time)).map(l => `<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" name="rb-lt-lead" value="${l.id}"${ltLeads.includes(l.id) ? ' checked' : ''}> ${l.time}</label>`).join('');
-  g('rb-lt-escr').innerHTML = RB_ESCS.slice().sort((a, b) => a.time.localeCompare(b.time)).map(e => `<label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" name="rb-lt-esc" value="${e.id}" onchange="rbEscPick(this)"${ltEsc.on && e.id === ltEsc.rid ? ' checked' : ''}> ${e.time} · every ${rbEveryTxt(e.every)}</label>`).join('');
     rbCfgTE();
   g('rb-modal').classList.add('open');
 }
@@ -9988,14 +9967,6 @@ function rbSave() {
   const g = id => document.getElementById(id), v = id => g(id).value, err = t => { g('rb-f-err').textContent = t; };
   const te = v('rb-c-te');
   if (te === 'pa') { rbClose(); rbToast('✓ Config saved (mock, same as today)'); return; }
-  if (te === 'lt') {
-    const ls = [...document.querySelectorAll('input[name="rb-lt-lead"]:checked')].map(e => parseInt(e.value, 10));
-    if (!ls.length) return err('Tick at least one reminder time.');
-    const ep = document.querySelector('input[name="rb-lt-esc"]:checked'), er = ep ? RB_ESCS.find(e => e.id === parseInt(ep.value, 10)) : null;
-    const c = rbEdit !== null ? rbEdit : rbNextCfg();
-    RB_LT = RB_LT.filter(x => x.cfg !== c); RB_LT.push({ cfg: c, leads: ls, esc: er ? { on: true, rid: er.id, time: er.time, every: er.every } : { on: false } });
-    rbClose(); rbRenderRules(); rbPreview(); rbToast('✓ Live Test Clawback config saved'); return;
-  }
   const flow = v('rb-c-flow');
   if (!rbMsSel.length) return err('Select at least one milestone.');
   const picked = rbFdSel.slice();
@@ -10079,16 +10050,11 @@ function rbPostStale() { rbPostTap = true; rbAckRender(); }
 function rbAckSet(v) { rbAckAs = v; rbAckReset(); }
 function rbLtRender() {
   const el = document.getElementById('rb-lt-chat'); if (!el) return;
-  const c = RB_LT[0]; if (!c) { el.innerHTML = '<div class="rb-msg">No Live Test Clawback config yet. Add one in Notif Config.</div>'; return; }
-  const t = c.leads.map(rbLead).map(l => l.time).sort()[0], mention = x => `<span class="st-m">${x}</span>`;
+  const mention = x => `<span class="st-m">${x}</span>`;
   const hdr = `<div class="st-av">⏰</div><div style="flex:1;"><div class="st-name">TH Milestone Reminder<span class="st-sys">System Account</span></div>`;
-  const batch = 'TH_SPL_Pacific_ABS_01-3500-20261109-0012', item = (b, d) => `<div class="st-item">• <b>Batch ${b}</b> <span class="st-dim">(live testing ended ${d})</span><br><span class="st-dim">→</span> ${mention('@bd.user')}<br><span class="st-m">Open batch detail</span> <span class="st-dim">· download the to-be-clawed-back loan list</span></div>`;
-  let h = `<div class="st-chat"><div class="st-sep">Tuesday 17 Nov 2026</div>`
-    + `<div class="st-row">${hdr}<div class="st-bub"><b>TH Live Test Reminder · 17 Nov, Tuesday</b><br>Live testing has ended. Please claw back these live testing batches:<div style="margin-top:8px;"><b>[TH_SPL_Pacific_ABS_01]</b>${item(batch, '16 Nov')}</div><div style="margin-top:10px;">Please claw back the batch. This reminder repeats every day until it is clawed back.</div><div class="st-ts">${t}</div></div></div></div>`;
-  if (c.esc && c.esc.on) h += `<div class="st-sep">… not clawed back by ${c.esc.time} SGT …</div>`
-    + `<div class="st-row">${hdr}<div class="st-bub">${mention('@bd.user')} ${mention('@all')}<br><b class="st-red">[EOD Escalation] Not clawed back</b><br>Still open:<div style="margin-top:8px;"><b>[TH_SPL_Pacific_ABS_01]</b>${item(batch, '16 Nov')}</div><div class="st-dim" style="margin-top:8px;">Repeats every ${rbEveryTxt(c.esc.every)} until clawed back.</div><div class="st-ts">${c.esc.time}</div></div></div></div>`;
-  else h += `<div class="st-sep">No EOD escalation selected in this config: nothing more is sent that day.</div>`;
-  el.innerHTML = h + '</div>';
+  const batch = 'TH_SPL_Pacific_ABS_01-3500-20261109-0012';
+  el.innerHTML = `<div class="st-chat"><div class="st-sep">Tuesday 17 Nov 2026</div>`
+    + `<div class="st-row">${hdr}<div class="st-bub"><b>TH Live Test Reminder · 17 Nov, Tuesday</b><br>Live testing has ended. Please claw back these live testing batches:<div style="margin-top:8px;"><b>[TH_SPL_Pacific_ABS_01]</b><div class="st-item">• <b>Batch ${batch}</b> <span class="st-dim">(live testing ended 16 Nov)</span><br><span class="st-dim">→</span> ${mention('@bd.user')}<br><span class="st-m">Open batch detail</span> <span class="st-dim">· download the to-be-clawed-back loan list</span></div></div><div style="margin-top:10px;">Please claw back the batch. This reminder repeats every day until it is clawed back.</div><div class="st-ts">09:00</div></div></div></div></div>`;
 }
 function rbAckRender() {
   const el = document.getElementById('rb-ack'); if (!el) return;
@@ -10435,16 +10401,6 @@ const BT = [
 const btD = d => { if (!d) return '-'; const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const x = d.split('-'); return +x[2] + ' ' + m[+x[1]-1] + ' ' + x[0]; };
 let btCur = 0;
 function btOp(st) { BT[btCur].st = st; btView(btCur); rbToast(st === 'Revoked' ? '✓ Batch revoked (clawed back)' : '✓ Batch set to Selling'); }
-function btEditOpen() {
-  const b = BT[btCur]; document.getElementById('bt-ee').value = b.le;
-  document.getElementById('bt-eerr').textContent = ''; document.getElementById('bt-edit-modal').classList.add('open');
-}
-function btEditClose() { document.getElementById('bt-edit-modal').classList.remove('open'); }
-function btEditSave() {
-  const e = document.getElementById('bt-ee').value, err = document.getElementById('bt-eerr');
-  if (!e) { err.textContent = 'Live Testing End Date is required.'; return; }
-  BT[btCur].le = e; btEditClose(); btView(btCur); rbToast('✓ Live testing end date updated');
-}
 function btShowList() {
   document.querySelectorAll('.flow').forEach(f => f.classList.remove('active'));
   document.getElementById('flow-batch').classList.add('active');
@@ -10462,9 +10418,7 @@ function btView(i) {
     + (b.tag === 'Live Test' ? fld('Live Testing End Date', btD(b.le)) : '')
     + fld('Created By', 'bd.user@monee.com');
   btCur = i;
-  const clawed = b.st === 'Revoked', live = b.tag === 'Live Test';
-  document.getElementById('bt-d-ops').innerHTML = `<button class="btn-primary-lg" style="font-size:13px;padding:8px 22px;" onclick="btOp('Selling')">Sell</button><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;color:#DC2626;border-color:#DC2626;" onclick="btOp('Revoked')">Revoke</button>`
-    + (live ? `<button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;${clawed ? 'opacity:.45;cursor:not-allowed;' : ''}" ${clawed ? 'disabled title="Locked: this batch is already clawed back"' : ''} onclick="btEditOpen()">Edit Live Testing End Date</button>` : '');
+  document.getElementById('bt-d-ops').innerHTML = `<button class="btn-primary-lg" style="font-size:13px;padding:8px 22px;" onclick="btOp('Selling')">Sell</button><button class="btn-outline-sm" style="padding:8px 20px;font-size:13px;color:#DC2626;border-color:#DC2626;" onclick="btOp('Revoked')">Revoke</button>`;
   document.getElementById('bt-crumb-tail').innerHTML = '<span class="sep">/</span><span class="current">Batch Detail</span>';
   document.getElementById('bt-list').style.display = 'none'; document.getElementById('bt-detail').style.display = '';
 }
